@@ -45,7 +45,7 @@ export function App() {
     <div className={`app${settingsOpen ? ' settings-open' : ''}`}>
       <header className="app-head">
         <div className="brand">
-          <h1>{load.kind === 'ready' ? load.league.name : 'Playoff Solver'}</h1>
+          <h1>{load.kind === 'ready' ? load.league.name : 'Playoff Picture'}</h1>
           {load.kind === 'ready' && (
             <p className="muted">
               {load.league.season} · week {load.league.lastFinalWeek} final ·{' '}

@@ -11,7 +11,7 @@ import { isRecord } from '../providers/guards';
 import { NameMode } from '../ui/names';
 import { ThemeMode } from '../ui/theme';
 
-const PREFIX = 'playoff-solver';
+const PREFIX = 'playoff-picture';
 const LAST_LEAGUE = `${PREFIX}:last-league`;
 const NAME_MODE = `${PREFIX}:name-display`;
 const THEME_MODE = `${PREFIX}:theme`;

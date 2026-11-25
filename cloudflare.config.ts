@@ -2,7 +2,7 @@ import type { CloudflareConfig } from 'cf/config';
 
 export default {
   worker: {
-    name: 'playoff-solver',
+    name: 'playoff-picture',
     compatibilityDate: '2026-11-19',
     observability: {
       enabled: true,
