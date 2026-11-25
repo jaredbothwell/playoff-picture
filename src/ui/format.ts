@@ -1,6 +1,6 @@
 import type { Game, Team } from '../domain/league';
 import { Outcome } from '../domain/scenario';
-import { TeamStatus, type TeamRecord } from '../solver/types';
+import { TeamStatus, type SeedRange, type TeamRecord } from '../solver/types';
 
 export function pct(p: number): string {
   if (p <= 0) return '0%';
@@ -10,6 +10,18 @@ export function pct(p: number): string {
   return `${(p * 100).toFixed(1)}%`;
 }
 
+export function seedOdds(p: number, range: SeedRange, first: number, last: number): string {
+  if (range.best >= first && range.worst <= last) return '100%';
+  if (range.worst < first || range.best > last) return '0%';
+  return pct(Math.min(Math.max(p, 0.0001), 0.9999));
+}
+
+export function seedShare(p: number, range: SeedRange, seed: number): string {
+  if (range.best === seed && range.worst === seed) return '100';
+  const rounded = Math.round(p * 100);
+  return rounded >= 100 ? '>99' : String(rounded);
+}
+
 export function signedPct(p: number): string {
   const sign = p > 0 ? '+' : p < 0 ? '−' : '';
   return `${sign}${(Math.abs(p) * 100).toFixed(1)}`;
@@ -17,6 +29,11 @@ export function signedPct(p: number): string {
 
 export function recordText(r: TeamRecord): string {
   return r.ties > 0 ? `${r.wins}-${r.losses}-${r.ties}` : `${r.wins}-${r.losses}`;
+}
+
+export function lockedNote(lockedResults: number): string | undefined {
+  if (lockedResults === 0) return undefined;
+  return `Includes ${lockedResults} locked ${lockedResults === 1 ? 'result' : 'results'}`;
 }
 
 export function ordinal(n: number): string {

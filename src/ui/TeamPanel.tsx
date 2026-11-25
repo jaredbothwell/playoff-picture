@@ -5,9 +5,12 @@ import type { SeedRange, SolveResult, Timeline, TeamSummary } from '../solver/ty
 import { ClinchTree } from './ClinchTree';
 import {
   ordinal,
+  lockedNote,
   outcomeText,
   pct,
   recordText,
+  seedOdds,
+  seedShare,
   seedSpan,
   signedPct,
   statusClass,
@@ -81,10 +84,10 @@ function SeedDistribution({
           <div
             key={seed}
             className={`dist-col${possible ? '' : ' impossible'}`}
-            title={`${ordinal(seed)}: ${pct(p)}`}
+            title={`${ordinal(seed)}: ${seedOdds(p, summary.range, seed, seed)}`}
           >
             <span className="dist-value">
-              {p >= 0.005 ? Math.round(p * 100) : possible ? '·' : ''}
+              {p >= 0.005 ? seedShare(p, summary.range, seed) : possible ? '·' : ''}
             </span>
             <span className="dist-track">
               <span
@@ -204,7 +207,8 @@ function RoundOne({ props }: { readonly props: Props }) {
   return (
     <div className="round-one">
       <p>
-        First-round bye: <strong>{pct(summary.byeProb)}</strong>
+        First-round bye:{' '}
+        <strong>{seedOdds(summary.byeProb, summary.range, 1, league.playoff.byes)}</strong>
       </p>
       {top.length > 0 ? (
         <ul>
@@ -241,7 +245,12 @@ export function TeamPanel(props: Props) {
           </h2>
           <p className="muted">{team?.altName}</p>
           <p className="panel-meta">
-            <span>{recordText(summary.record)}</span>
+            <span
+              className={summary.lockedResults > 0 ? 'locked-record' : undefined}
+              title={lockedNote(summary.lockedResults)}
+            >
+              {recordText(summary.record)}
+            </span>
             <span>{summary.record.pointsFor.toFixed(1)} PF</span>
             <span>{ordinal(summary.currentSeed)} in standings now</span>
           </p>
@@ -253,11 +262,15 @@ export function TeamPanel(props: Props) {
 
       <div className="kpis">
         <div>
-          <span className="kpi-value">{pct(summary.playoffProb)}</span>
+          <span className="kpi-value">
+            {seedOdds(summary.playoffProb, summary.range, 1, league.playoff.teams)}
+          </span>
           <span className="kpi-label">Playoffs</span>
         </div>
         <div>
-          <span className="kpi-value">{pct(summary.byeProb)}</span>
+          <span className="kpi-value">
+            {seedOdds(summary.byeProb, summary.range, 1, league.playoff.byes)}
+          </span>
           <span className="kpi-label">Bye</span>
         </div>
         <div>

@@ -34,7 +34,9 @@ export interface TeamRecord {
 export interface TeamSummary {
   readonly teamId: string;
   readonly record: TeamRecord;
+  readonly lockedResults: number;
   readonly currentSeed: number;
+  readonly actualSeed: number;
   readonly remainingGames: number;
   readonly seedProbabilities: readonly number[];
   readonly playoffProb: number;

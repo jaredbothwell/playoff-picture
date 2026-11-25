@@ -7,7 +7,7 @@ import { compile, defaultCompileOptions, type Problem } from './compile';
 import { solveExact } from './exact';
 import { solve } from './solve';
 import { buildClinchTree } from './tree';
-import { SolveMethod, TeamStatus } from './types';
+import { SolveMethod, TeamStatus, type SolveResult } from './types';
 
 describe('sleeper fixture', () => {
   const league = sleeperFixture();
@@ -78,6 +78,38 @@ describe('sleeper fixture', () => {
     expect(locked.teams.map((t) => [t.range.best, t.range.worst])).toEqual(
       home?.seedRange.map((r) => [r.best, r.worst]),
     );
+  });
+
+  it('counts locked results in the record', () => {
+    const open = solve(league, emptyScenario, testSettings).result;
+    const game = league.games.find((g) => g.status.kind === 'scheduled');
+    if (!game) throw new Error('fixture has no scheduled games');
+    const locked = solve(
+      league,
+      { gameLocks: { [game.id]: 'home' }, medianLocks: {} },
+      testSettings,
+    ).result;
+    const before = (id: string) => open.teams.find((t) => t.teamId === id);
+    const after = (id: string) => locked.teams.find((t) => t.teamId === id);
+    expect(after(game.home)?.record.wins).toBe((before(game.home)?.record.wins ?? 0) + 1);
+    expect(after(game.away)?.record.losses).toBe((before(game.away)?.record.losses ?? 0) + 1);
+    expect(after(game.home)?.lockedResults).toBe(1);
+    expect(after(game.away)?.lockedResults).toBe(1);
+    expect(before(game.home)?.lockedResults).toBe(0);
+  });
+
+  it('ranks the current standings with locked wins included', () => {
+    const eightOf = (result: SolveResult) => result.teams.find((t) => t.teamId === '8');
+    const open = eightOf(solve(league, emptyScenario, testSettings).result);
+    const gameLocks = Object.fromEntries(
+      league.games
+        .filter((g) => g.status.kind === 'scheduled' && (g.home === '8' || g.away === '8'))
+        .map((g) => [g.id, g.home === '8' ? 'home' : 'away'] as const),
+    );
+    const locked = eightOf(solve(league, { gameLocks, medianLocks: {} }, testSettings).result);
+    expect(locked?.record.wins).toBe((open?.record.wins ?? 0) + Object.keys(gameLocks).length);
+    expect(locked?.currentSeed).toBeLessThan(open?.currentSeed ?? 0);
+    expect(locked?.actualSeed).toBe(open?.actualSeed);
   });
 
   it('locking a result narrows the scenario count', () => {

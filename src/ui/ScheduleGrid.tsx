@@ -79,18 +79,18 @@ function Cell({ game, teamId, props }: CellProps) {
   const opponent = teams.get(opponentId);
   const median = scenario.medianLocks[medianKey(game.week, teamId)];
 
-  const cycle = (tie: boolean): Outcome | null => {
-    if (tie) return state === CellState.Tie ? null : Outcome.Tie;
-    if (state === CellState.Open || state === CellState.Tie) return winOutcome;
-    if (state === CellState.Win) return lossOutcome;
-    return null;
+  const next: Readonly<Record<CellState, Outcome | null>> = {
+    [CellState.Open]: winOutcome,
+    [CellState.Win]: lossOutcome,
+    [CellState.Loss]: Outcome.Tie,
+    [CellState.Tie]: null,
   };
 
   const title = [
     `${teams.get(teamId)?.name} vs ${opponent?.name}`,
     winProb !== null ? `Win chance ${pct(winProb)}` : null,
     swing >= 0.001 ? `Swings focused team's odds by ${signedPct(swing).replace('+', '')}%` : null,
-    'Click: win, loss, clear. Shift-click: tie.',
+    'Click to cycle: win, loss, tie, clear.',
   ]
     .filter((line) => line !== null)
     .join('\n');
@@ -102,7 +102,7 @@ function Cell({ game, teamId, props }: CellProps) {
           type="button"
           className="cell-btn"
           title={title}
-          onClick={(e) => onLock(game.id, cycle(e.shiftKey))}
+          onClick={() => onLock(game.id, next[state])}
         >
           <span className="cell-mark">
             {state === CellState.Win

@@ -1,5 +1,5 @@
 import type { TeamSummary } from '../solver/types';
-import { ordinal, pct, seedSpan } from './format';
+import { ordinal, seedOdds, seedSpan } from './format';
 
 interface Props {
   readonly team: TeamSummary;
@@ -24,7 +24,7 @@ export function SeedRangeBar({ team, playoffTeams, byes }: Props) {
           <span
             key={seed}
             className={`seed-cell zone-${zone}${possible ? ' possible' : ''}${seed === team.currentSeed ? ' current' : ''}`}
-            title={`${ordinal(seed)}: ${possible ? pct(p) : 'impossible'}`}
+            title={`${ordinal(seed)}: ${possible ? seedOdds(p, range, seed, seed) : 'impossible'}`}
           >
             <span
               className="seed-fill"

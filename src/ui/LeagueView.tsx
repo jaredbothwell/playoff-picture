@@ -3,7 +3,7 @@ import type { NameMode } from '../app/display';
 import type { League } from '../domain/league';
 import type { MedianOutcome, Outcome, Scenario, SolverSettings } from '../domain/scenario';
 import type { TreeState } from '../app/store';
-import { PointsMode } from '../domain/scenario';
+import { PointsMode, ProbabilityModel } from '../domain/scenario';
 import type { SolveResult, Timeline } from '../solver/types';
 import { BiggestGames } from './BiggestGames';
 import { ScheduleGrid } from './ScheduleGrid';
@@ -43,7 +43,7 @@ export const LeagueView = memo(function LeagueView(props: Props) {
   const order = result
     ? result.teams
         .slice()
-        .sort((a, b) => a.currentSeed - b.currentSeed)
+        .sort((a, b) => a.actualSeed - b.actualSeed)
         .map((t) => t.teamId)
     : league.teams.map((t) => t.id);
   const lockCount =
@@ -95,14 +95,20 @@ export const LeagueView = memo(function LeagueView(props: Props) {
             <div className="section-head">
               <h2>Remaining schedule</h2>
               <span className="hint">
-                Click a game: win, loss, clear. Shift-click for a tie.
+                Click a game to cycle win, loss, tie, clear.{' '}
+                {settings.probabilityModel === ProbabilityModel.CoinFlip
+                  ? 'Percents are win chances, 50% for every game.'
+                  : "Percents are win chances from each team's scoring this season."}
                 <span className="desktop-only"> ★ marks who to root for.</span>
               </span>
-              {lockCount > 0 && (
-                <button type="button" className="text-btn" onClick={props.onClearLocks}>
-                  Clear {lockCount} locked
-                </button>
-              )}
+              <button
+                type="button"
+                className="clear-locks"
+                hidden={lockCount === 0}
+                onClick={props.onClearLocks}
+              >
+                Clear {lockCount} locked
+              </button>
             </div>
             <ScheduleGrid
               league={league}

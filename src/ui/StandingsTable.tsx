@@ -1,6 +1,14 @@
 import type { Team } from '../domain/league';
 import type { SolveResult } from '../solver/types';
-import { pct, recordText, seedSpan, statusClass, statusLabel, statusShortLabel } from './format';
+import {
+  lockedNote,
+  recordText,
+  seedOdds,
+  seedSpan,
+  statusClass,
+  statusLabel,
+  statusShortLabel,
+} from './format';
 import { SeedRangeBar } from './SeedRangeBar';
 import { TeamAvatar } from './TeamAvatar';
 
@@ -66,7 +74,11 @@ export function StandingsTable({
                     {t.teamId === myTeamId && <span className="mine-tag">you</span>}
                   </button>
                 </td>
-                <td className="num" data-label="Record">
+                <td
+                  className={`num${t.lockedResults > 0 ? ' locked-record' : ''}`}
+                  data-label="Record"
+                  title={lockedNote(t.lockedResults)}
+                >
                   {recordText(t.record)}
                 </td>
                 <td className="num muted" data-label="PF">
@@ -82,16 +94,16 @@ export function StandingsTable({
                   </div>
                 </td>
                 <td className="num strong" data-label="Playoffs">
-                  {pct(t.playoffProb)}
+                  {seedOdds(t.playoffProb, t.range, 1, playoffTeams)}
                 </td>
                 <td className="num" data-label="Bye">
-                  {pct(t.byeProb)}
+                  {seedOdds(t.byeProb, t.range, 1, byes)}
                 </td>
                 <td className="num" data-label="#1">
-                  {pct(t.firstProb)}
+                  {seedOdds(t.firstProb, t.range, 1, 1)}
                 </td>
                 <td className="num muted" data-label="Last">
-                  {pct(t.lastProb)}
+                  {seedOdds(t.lastProb, t.range, rows.length, rows.length)}
                 </td>
                 <td>
                   <span className={`badge ${statusClass[t.status]}`}>

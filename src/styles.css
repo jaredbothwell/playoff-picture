@@ -404,11 +404,39 @@ button {
 }
 
 .section-head h2 {
+  flex: none;
   font-size: 16px;
+  white-space: nowrap;
 }
 
-.section-head .text-btn {
+.section-head .hint {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.clear-locks {
+  flex: none;
+  align-self: center;
+  min-width: 9.25em;
   margin-left: auto;
+  padding: 5px 10px;
+  border: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.clear-locks[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.clear-locks:hover {
+  background: var(--accent);
+  color: var(--inverse);
 }
 
 .table-wrap {
@@ -764,6 +792,10 @@ button {
 
 .median-btn.loss {
   color: var(--danger);
+}
+
+.locked-record {
+  color: var(--accent);
 }
 
 /* Biggest games */

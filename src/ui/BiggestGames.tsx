@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { Team } from '../domain/league';
 import { Outcome } from '../domain/scenario';
 import type { GameImpact, OutcomeImpact, SeedRange, SolveResult } from '../solver/types';
-import { ordinal, pct, seedSpan, signedPct, teamName } from './format';
+import { ordinal, seedOdds, seedSpan, signedPct, teamName } from './format';
 import { TeamAvatar } from './TeamAvatar';
 
 const ImpactView = { Odds: 'odds', Seeds: 'seeds' } as const;
@@ -105,7 +105,7 @@ function Legend({ matchup }: { readonly matchup: Matchup }) {
 }
 
 function OddsChart({ matchup, props }: { readonly matchup: Matchup; readonly props: Props }) {
-  const { result, teams, focusTeamId } = props;
+  const { result, teams, focusTeamId, playoffTeams } = props;
   const { home, away, homeName, awayName } = matchup;
   const rows = result.teams
     .map((team, t) => ({
@@ -113,6 +113,9 @@ function OddsChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
       now: team.playoffProb,
       ifHome: home.playoffProb[t],
       ifAway: away.playoffProb[t],
+      nowText: seedOdds(team.playoffProb, team.range, 1, playoffTeams),
+      homeText: seedOdds(home.playoffProb[t], home.seedRange[t], 1, playoffTeams),
+      awayText: seedOdds(away.playoffProb[t], away.seedRange[t], 1, playoffTeams),
     }))
     .sort((a, b) => Math.abs(b.ifHome - b.ifAway) - Math.abs(a.ifHome - a.ifAway));
   const moves = (row: (typeof rows)[number]) =>
@@ -122,7 +125,7 @@ function OddsChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
   const unchanged = rows
     .filter((row) => !moves(row))
     .sort((a, b) => b.now - a.now)
-    .map((row) => ({ teamId: row.teamId, label: pct(row.now) }));
+    .map((row) => ({ teamId: row.teamId, label: row.nowText }));
 
   return (
     <>
@@ -143,7 +146,7 @@ function OddsChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
             {changed.map((row) => {
               const lo = Math.min(row.ifHome, row.ifAway);
               const hi = Math.max(row.ifHome, row.ifAway);
-              const label = `${teamName(teams, row.teamId)} playoff odds: now ${pct(row.now)}; if ${homeName} wins ${pct(row.ifHome)} (${signedPct(row.ifHome - row.now)}); if ${awayName} wins ${pct(row.ifAway)} (${signedPct(row.ifAway - row.now)})`;
+              const label = `${teamName(teams, row.teamId)} playoff odds: now ${row.nowText}; if ${homeName} wins ${row.homeText} (${signedPct(row.ifHome - row.now)}); if ${awayName} wins ${row.awayText} (${signedPct(row.ifAway - row.now)})`;
               return (
                 <div
                   key={row.teamId}

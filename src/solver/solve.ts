@@ -3,11 +3,13 @@ import type { Scenario, SolverSettings } from '../domain/scenario';
 import { bestSeed, TeamPath, worstSeed } from './bounds';
 import {
   AWAY,
+  cloneRecords,
   codeOutcomes,
   compile,
   defaultCompileOptions,
   HOME,
   medianWinners,
+  NO_LOCK,
   resultCode,
   type Problem,
 } from './compile';
@@ -82,11 +84,64 @@ function snap(p: number): number {
   return p;
 }
 
-function currentSeeds(problem: Problem): Int32Array {
+function actualSeeds(problem: Problem): Int32Array {
   const ranker = new Ranker(problem);
   const { score2, h2hPts, h2hGames } = problem.finalOnly;
   ranker.rank(score2, h2hPts, h2hGames, problem.pf, true);
   return ranker.seed.slice();
+}
+
+function currentSeeds(problem: Problem): Int32Array {
+  const ranker = new Ranker(problem);
+  const { score2, h2hPts, h2hGames } = cloneRecords(problem.base);
+  for (const mw of problem.medianWeeks) {
+    for (const t of mw.teams) {
+      if (mw.locks[t] === 1) score2[t] += 2;
+    }
+  }
+  ranker.rank(score2, h2hPts, h2hGames, problem.pf, true);
+  return ranker.seed.slice();
+}
+
+function addLockedResults(
+  problem: Problem,
+  records: Map<string, TeamRecord>,
+): Map<string, { record: TeamRecord; locked: number }> {
+  const { teamIds } = problem;
+  const tally = new Map(
+    teamIds.map((id) => [
+      id,
+      {
+        record: { ...(records.get(id) ?? { wins: 0, losses: 0, ties: 0, pointsFor: 0 }) },
+        locked: 0,
+      },
+    ]),
+  );
+  const add = (t: number, result: 'wins' | 'losses' | 'ties') => {
+    const entry = tally.get(teamIds[t]);
+    if (!entry) return;
+    entry.record[result]++;
+    entry.locked++;
+  };
+  for (const g of problem.scheduled) {
+    if (g.lock === NO_LOCK) continue;
+    if (g.lock === HOME) {
+      add(g.home, 'wins');
+      add(g.away, 'losses');
+    } else if (g.lock === AWAY) {
+      add(g.away, 'wins');
+      add(g.home, 'losses');
+    } else {
+      add(g.home, 'ties');
+      add(g.away, 'ties');
+    }
+  }
+  for (const mw of problem.medianWeeks) {
+    for (const t of mw.teams) {
+      if (mw.locks[t] !== NO_LOCK) add(t, mw.locks[t] === 1 ? 'wins' : 'losses');
+    }
+  }
+  return tally;
 }
 
 function statusFor(
@@ -161,8 +216,9 @@ function summarize(
   },
 ): TeamSummary[] {
   const { n, teamIds, playoffTeams: p, byes } = problem;
-  const records = teamRecords(league);
+  const records = addLockedResults(problem, teamRecords(league));
   const seeds = currentSeeds(problem);
+  const actual = actualSeeds(problem);
   const remaining = openCounts(problem);
   for (const g of problem.scheduled) {
     if (g.openIndex < 0) {
@@ -184,8 +240,10 @@ function summarize(
       .sort((a, b) => b.probability - a.probability);
     return {
       teamId,
-      record: records.get(teamId) ?? { wins: 0, losses: 0, ties: 0, pointsFor: 0 },
+      record: records.get(teamId)?.record ?? { wins: 0, losses: 0, ties: 0, pointsFor: 0 },
+      lockedResults: records.get(teamId)?.locked ?? 0,
       currentSeed: seeds[t] + 1,
+      actualSeed: actual[t] + 1,
       remainingGames: remaining[t],
       seedProbabilities,
       playoffProb: sumTo(p),
