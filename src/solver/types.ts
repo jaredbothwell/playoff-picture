@@ -54,6 +54,7 @@ export interface OutcomeImpact {
   readonly probability: number;
   readonly playoffProb: readonly number[];
   readonly expectedSeed: readonly number[];
+  readonly seedRange: readonly SeedRange[];
 }
 
 export interface GameImpact {

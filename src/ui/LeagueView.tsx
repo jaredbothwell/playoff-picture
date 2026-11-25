@@ -118,14 +118,13 @@ export const LeagueView = memo(function LeagueView(props: Props) {
           </section>
           {result && (
             <section className="pane-section">
-              <div className="section-head">
-                <h2>Biggest games</h2>
-                <span className="hint">
-                  Next week first. Playoff odds for the teams each result moves most, in percentage
-                  points.
-                </span>
-              </div>
-              <BiggestGames result={result} teams={teams} focusTeamId={focusTeamId} />
+              <BiggestGames
+                result={result}
+                teams={teams}
+                focusTeamId={focusTeamId}
+                playoffTeams={league.playoff.teams}
+                byes={league.playoff.byes}
+              />
             </section>
           )}
         </main>

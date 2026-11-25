@@ -107,7 +107,7 @@ function range(best: number, worst: number, exact: boolean): SeedRange {
   return { best: best + 1, worst: worst + 1, exact };
 }
 
-function gameImpacts(problem: Problem, stats: Stats): GameImpact[] {
+function gameImpacts(problem: Problem, stats: Stats, exactRanges: boolean): GameImpact[] {
   const { n, openGames, teamIds } = problem;
   return openGames.map((g, gi) => {
     const outcomes = g.allowed
@@ -120,11 +120,15 @@ function gameImpacts(problem: Problem, stats: Stats): GameImpact[] {
         const expectedSeed = Array.from({ length: n }, (_, t) =>
           w > 0 ? stats.gameSeedW[slot * n + t] / w + 1 : 0,
         );
+        const seedRange = Array.from({ length: n }, (_, t) =>
+          range(stats.gameBest[slot * n + t], stats.gameWorst[slot * n + t], exactRanges),
+        );
         return {
           outcome: codeOutcomes[code],
           probability: stats.total > 0 ? w / stats.total : 0,
           playoffProb,
           expectedSeed,
+          seedRange,
         };
       })
       .filter((o) => o.probability > 0);
@@ -253,7 +257,7 @@ export function solve(
         elapsedMs: performance.now() - started,
         teamIds: problem.teamIds,
         teams,
-        games: gameImpacts(problem, stats),
+        games: gameImpacts(problem, stats, exact),
         clinchTreeAvailable: keepLeaves,
         notes: notesFor(league, problem, SolveMethod.Exact),
       },
@@ -302,7 +306,7 @@ export function solve(
       elapsedMs: performance.now() - started,
       teamIds: problem.teamIds,
       teams,
-      games: gameImpacts(problem, stats),
+      games: gameImpacts(problem, stats, false),
       clinchTreeAvailable: false,
       notes: notesFor(league, problem, SolveMethod.Sampled),
     },

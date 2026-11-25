@@ -41,6 +41,8 @@ export function solveExact(
   const subW = new Float64Array(depth + 1);
   const subIn = new Float64Array((depth + 1) * n);
   const subSeed = new Float64Array((depth + 1) * n);
+  const subBest = new Int32Array((depth + 1) * n).fill(n);
+  const subWorst = new Int32Array((depth + 1) * n).fill(-1);
   const progress: TeamProgress = {
     openWins: new Int32Array(n),
     openLosses: new Int32Array(n),
@@ -84,6 +86,8 @@ export function solveExact(
       for (let t = 0; t < n; t++) {
         subIn[off + t] += weight * stats.inProb[t];
         subSeed[off + t] += weight * stats.meanSeed[t];
+        if (ranker.best[t] < subBest[off + t]) subBest[off + t] = ranker.best[t];
+        if (ranker.worst[t] > subWorst[off + t]) subWorst[off + t] = ranker.worst[t];
       }
       if (leafStatus) {
         const offset = leaf * n;
@@ -107,16 +111,29 @@ export function solveExact(
       subW[u + 1] = 0;
       subIn.fill(0, child, child + n);
       subSeed.fill(0, child, child + n);
+      subBest.fill(n, child, child + n);
+      subWorst.fill(-1, child, child + n);
       apply(unit, opt, 1);
       visit(u + 1, weight * opt.weight);
       apply(unit, opt, -1);
       for (let k = 0; k < unit.games.length; k++) {
-        stats.addOutcome(unit.games[k], opt.outcomes[k], subW[u + 1], subIn, subSeed, child);
+        stats.addOutcome(
+          unit.games[k],
+          opt.outcomes[k],
+          subW[u + 1],
+          subIn,
+          subSeed,
+          subBest,
+          subWorst,
+          child,
+        );
       }
       subW[u] += subW[u + 1];
       for (let t = 0; t < n; t++) {
         subIn[own + t] += subIn[child + t];
         subSeed[own + t] += subSeed[child + t];
+        if (subBest[child + t] < subBest[own + t]) subBest[own + t] = subBest[child + t];
+        if (subWorst[child + t] > subWorst[own + t]) subWorst[own + t] = subWorst[child + t];
       }
     }
   };

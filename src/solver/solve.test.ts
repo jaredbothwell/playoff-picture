@@ -54,6 +54,32 @@ describe('sleeper fixture', () => {
     }
   });
 
+  it("per-result seed ranges combine to each team's overall range", () => {
+    const { result } = solve(league, emptyScenario, testSettings);
+    expect(result.games.length).toBeGreaterThan(0);
+    for (const game of result.games) {
+      result.teams.forEach((team, t) => {
+        const ranges = game.outcomes.map((o) => o.seedRange[t]);
+        expect(Math.min(...ranges.map((r) => r.best))).toBe(team.range.best);
+        expect(Math.max(...ranges.map((r) => r.worst))).toBe(team.range.worst);
+      });
+    }
+  });
+
+  it('a locked result has the same seed ranges as that result in the open solve', () => {
+    const open = solve(league, emptyScenario, testSettings).result;
+    const game = open.games[0];
+    const home = game.outcomes.find((o) => o.outcome === 'home');
+    const locked = solve(
+      league,
+      { gameLocks: { [game.gameId]: 'home' }, medianLocks: {} },
+      testSettings,
+    ).result;
+    expect(locked.teams.map((t) => [t.range.best, t.range.worst])).toEqual(
+      home?.seedRange.map((r) => [r.best, r.worst]),
+    );
+  });
+
   it('locking a result narrows the scenario count', () => {
     const { result } = solve(
       league,

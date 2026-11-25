@@ -881,7 +881,7 @@ button {
 
 .impact-row {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 44px;
+  grid-template-columns: 150px minmax(0, 1fr);
   gap: 14px;
   align-items: center;
   height: 34px;
@@ -911,15 +911,101 @@ button {
   max-width: none;
 }
 
-.impact-swing {
-  color: var(--muted);
-  font-size: 12px;
-  text-align: right;
+.impact-view {
+  margin-left: auto;
 }
 
-.impact-row:not(.impact-axis) .impact-swing {
-  color: var(--text);
-  font-weight: 600;
+.seed-zone {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+}
+
+.seed-zone.zone-bye {
+  left: 0;
+  background: var(--bye-bg);
+}
+
+.seed-zone.zone-in {
+  background: var(--in-bg);
+}
+
+.seed-now {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border: 1px dashed var(--muted);
+}
+
+.now-range-key {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border: 1px dashed var(--muted);
+}
+
+.seed-range {
+  position: absolute;
+  box-sizing: border-box;
+  height: 9px;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+}
+
+.seed-home {
+  top: 6px;
+  background: var(--text);
+}
+
+.seed-away {
+  bottom: 6px;
+  background: var(--bg);
+}
+
+.impact-unchanged {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.impact-unchanged h4 {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.impact-unchanged ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.impact-unchanged li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  height: 24px;
+  font-size: 12px;
+}
+
+.impact-unchanged li.focused {
+  margin: 0 -6px;
+  padding: 0 6px;
+  background: var(--accent-soft);
+}
+
+.impact-unchanged .team-name {
+  max-width: none;
+}
+
+.impact-unchanged-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .track {
@@ -1655,7 +1741,7 @@ button {
   }
 
   .impact-row {
-    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px 10px;
     height: auto;
     padding: 6px 0;
@@ -1667,6 +1753,10 @@ button {
 
   .impact-row .track {
     height: 22px;
+  }
+
+  .impact-row .seed-track {
+    height: 30px;
   }
 
   .impact-axis > span:first-child {

@@ -23,6 +23,8 @@ export class Stats {
   readonly gameW: Float64Array;
   readonly gamePlayoffW: Float64Array;
   readonly gameSeedW: Float64Array;
+  readonly gameBest: Int32Array;
+  readonly gameWorst: Int32Array;
   readonly winOutBest: Int32Array;
   readonly winOutWorst: Int32Array;
   readonly loseOutBest: Int32Array;
@@ -47,6 +49,8 @@ export class Stats {
     this.gameW = new Float64Array(nGames * 3);
     this.gamePlayoffW = new Float64Array(nGames * 3 * n);
     this.gameSeedW = new Float64Array(nGames * 3 * n);
+    this.gameBest = new Int32Array(nGames * 3 * n).fill(n);
+    this.gameWorst = new Int32Array(nGames * 3 * n).fill(-1);
     this.winOutBest = new Int32Array(n).fill(n);
     this.winOutWorst = new Int32Array(n).fill(-1);
     this.loseOutBest = new Int32Array(n).fill(n);
@@ -102,6 +106,8 @@ export class Stats {
       for (let t = 0; t < n; t++) {
         this.gamePlayoffW[offset + t] += w * inProb[t];
         this.gameSeedW[offset + t] += w * meanSeed[t];
+        if (best[t] < this.gameBest[offset + t]) this.gameBest[offset + t] = best[t];
+        if (worst[t] > this.gameWorst[offset + t]) this.gameWorst[offset + t] = worst[t];
       }
     }
   }
@@ -112,6 +118,8 @@ export class Stats {
     w: number,
     playoffSums: Float64Array,
     seedSums: Float64Array,
+    bestSeeds: Int32Array,
+    worstSeeds: Int32Array,
     offset: number,
   ): void {
     const { n } = this;
@@ -121,6 +129,12 @@ export class Stats {
     for (let t = 0; t < n; t++) {
       this.gamePlayoffW[base + t] += playoffSums[offset + t];
       this.gameSeedW[base + t] += seedSums[offset + t];
+      if (bestSeeds[offset + t] < this.gameBest[base + t]) {
+        this.gameBest[base + t] = bestSeeds[offset + t];
+      }
+      if (worstSeeds[offset + t] > this.gameWorst[base + t]) {
+        this.gameWorst[base + t] = worstSeeds[offset + t];
+      }
     }
   }
 
