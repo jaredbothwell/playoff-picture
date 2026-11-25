@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { Team } from '../domain/league';
 import { Outcome } from '../domain/scenario';
 import type { GameImpact, OutcomeImpact, SeedRange, SolveResult } from '../solver/types';
-import { pct, seedSpan, signedPct, teamName } from './format';
+import { ordinal, pct, seedSpan, signedPct, teamName } from './format';
 import { TeamAvatar } from './TeamAvatar';
 
 const ImpactView = { Odds: 'odds', Seeds: 'seeds' } as const;
@@ -88,7 +88,7 @@ function Unchanged({
   );
 }
 
-function Legend({ matchup, nowKey }: { readonly matchup: Matchup; readonly nowKey: string }) {
+function Legend({ matchup }: { readonly matchup: Matchup }) {
   return (
     <div className="impact-legend">
       <span>
@@ -98,7 +98,7 @@ function Legend({ matchup, nowKey }: { readonly matchup: Matchup; readonly nowKe
         <i className="dot dot-away" /> If {matchup.awayName} wins
       </span>
       <span>
-        <i className={nowKey} /> Now
+        <i className="now-key" /> Now
       </span>
     </div>
   );
@@ -128,7 +128,7 @@ function OddsChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
     <>
       {changed.length > 0 && (
         <>
-          <Legend matchup={matchup} nowKey="now-key" />
+          <Legend matchup={matchup} />
           <div className="impact-grid">
             <div className="impact-row impact-axis" aria-hidden>
               <span />
@@ -174,24 +174,23 @@ function OddsChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
   );
 }
 
-function SeedBar({
-  range,
-  n,
-  className,
-}: {
-  readonly range: SeedRange;
-  readonly n: number;
-  readonly className: string;
-}) {
-  return (
-    <span
-      className={className}
-      style={{
-        left: `${((range.best - 1) / n) * 100}%`,
-        width: `${((range.worst - range.best + 1) / n) * 100}%`,
-      }}
-    />
-  );
+const SeedCell = { Either: 'either', Home: 'home', Away: 'away', None: 'none' } as const;
+type SeedCell = (typeof SeedCell)[keyof typeof SeedCell];
+
+const inRange = (seed: number, range: SeedRange) => seed >= range.best && seed <= range.worst;
+
+function seedCell(seed: number, ifHome: SeedRange, ifAway: SeedRange): SeedCell {
+  const home = inRange(seed, ifHome);
+  const away = inRange(seed, ifAway);
+  if (home && away) return SeedCell.Either;
+  if (home) return SeedCell.Home;
+  if (away) return SeedCell.Away;
+  return SeedCell.None;
+}
+
+function zoneOf(seed: number, playoffTeams: number, byes: number): string {
+  if (seed <= byes) return 'zone-bye';
+  return seed <= playoffTeams ? 'zone-in' : 'zone-out';
 }
 
 function SeedChart({ matchup, props }: { readonly matchup: Matchup; readonly props: Props }) {
@@ -199,6 +198,12 @@ function SeedChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
   const { home, away, homeName, awayName } = matchup;
   const n = result.teams.length;
   const seeds = Array.from({ length: n }, (_, i) => i + 1);
+  const cellText: Readonly<Record<SeedCell, string>> = {
+    [SeedCell.Either]: 'possible either way',
+    [SeedCell.Home]: `only if ${homeName} wins`,
+    [SeedCell.Away]: `only if ${awayName} wins`,
+    [SeedCell.None]: 'not possible',
+  };
   const rows = result.teams
     .map((team, t) => ({
       teamId: team.teamId,
@@ -213,61 +218,60 @@ function SeedChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
           (Math.abs(a.ifHome.best - a.ifAway.best) + Math.abs(a.ifHome.worst - a.ifAway.worst)) ||
         a.now.best + a.now.worst - (b.now.best + b.now.worst),
     );
-  const moves = (row: (typeof rows)[number]) =>
-    !sameRange(row.ifHome, row.now) || !sameRange(row.ifAway, row.now);
-  const changed = rows.filter(moves);
+  const changed = rows.filter((row) => !sameRange(row.ifHome, row.ifAway));
   const unchanged = rows
-    .filter((row) => !moves(row))
+    .filter((row) => sameRange(row.ifHome, row.ifAway))
     .map((row) => ({ teamId: row.teamId, label: seedSpan(row.now.best, row.now.worst) }));
-  const zones = (
-    <>
-      {byes > 0 && (
-        <span className="seed-zone zone-bye" style={{ width: `${(byes / n) * 100}%` }} />
-      )}
-      <span
-        className="seed-zone zone-in"
-        style={{
-          left: `${(byes / n) * 100}%`,
-          width: `${((playoffTeams - byes) / n) * 100}%`,
-        }}
-      />
-    </>
-  );
+  const cutoff = (seed: number) => (seed === playoffTeams + 1 ? ' cutoff' : '');
 
   return (
     <>
       {changed.length > 0 && (
         <>
-          <Legend matchup={matchup} nowKey="now-range-key" />
-          <div className="impact-grid seeds">
+          <div className="impact-legend">
+            <span>
+              <i className="seed-swatch either" /> Either result
+            </span>
+            <span>
+              <i className="seed-swatch home" /> Only if {homeName} wins
+            </span>
+            <span>
+              <i className="seed-swatch away" /> Only if {awayName} wins
+            </span>
+          </div>
+          <div className="impact-grid">
             <div className="impact-row impact-axis" aria-hidden>
               <span />
-              <div className="track">
-                {seeds.map((s) => (
+              <div className="seed-strip">
+                {seeds.map((seed) => (
                   <span
-                    key={s}
-                    className="tick-label"
-                    style={{ left: `${((s - 0.5) / n) * 100}%` }}
+                    key={seed}
+                    className={`seed-label ${zoneOf(seed, playoffTeams, byes)}${cutoff(seed)}`}
                   >
-                    {s}
+                    {seed}
                   </span>
                 ))}
               </div>
             </div>
             {changed.map((row) => {
-              const label = `${teamName(teams, row.teamId)} possible seeds: now ${seedSpan(row.now.best, row.now.worst)}; if ${homeName} wins ${seedSpan(row.ifHome.best, row.ifHome.worst)}; if ${awayName} wins ${seedSpan(row.ifAway.best, row.ifAway.worst)}`;
+              const label = `${teamName(teams, row.teamId)} possible seeds: if ${homeName} wins ${seedSpan(row.ifHome.best, row.ifHome.worst)}; if ${awayName} wins ${seedSpan(row.ifAway.best, row.ifAway.worst)}`;
               return (
                 <div
                   key={row.teamId}
                   className={`impact-row${row.teamId === focusTeamId ? ' focused' : ''}`}
-                  title={label}
                 >
                   <TeamLabel teams={teams} teamId={row.teamId} />
-                  <div className="track seed-track" role="img" aria-label={label}>
-                    {zones}
-                    <SeedBar range={row.now} n={n} className="seed-now" />
-                    <SeedBar range={row.ifHome} n={n} className="seed-range seed-home" />
-                    <SeedBar range={row.ifAway} n={n} className="seed-range seed-away" />
+                  <div className="seed-strip" role="img" aria-label={label}>
+                    {seeds.map((seed) => {
+                      const cell = seedCell(seed, row.ifHome, row.ifAway);
+                      return (
+                        <span
+                          key={seed}
+                          className={`seed-slot ${cell}${cutoff(seed)}`}
+                          title={`${teamName(teams, row.teamId)} ${ordinal(seed)}: ${cellText[cell]}`}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               );

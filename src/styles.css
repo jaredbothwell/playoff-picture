@@ -915,51 +915,74 @@ button {
   margin-left: auto;
 }
 
-.seed-zone {
+.seed-strip {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  margin: 0 6px;
+}
+
+.seed-label {
+  position: relative;
+  text-align: center;
+}
+
+.seed-label.zone-bye {
+  color: var(--bye);
+  font-weight: 600;
+}
+
+.seed-label.zone-in {
+  color: var(--text);
+}
+
+.seed-slot {
+  position: relative;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.seed-slot.none {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.seed-slot.either,
+.seed-swatch.either {
+  background: var(--out);
+}
+
+.seed-slot.home,
+.seed-swatch.home {
+  background: var(--accent);
+}
+
+.seed-slot.away,
+.seed-swatch.away {
+  background: var(--warn);
+}
+
+.seed-slot.cutoff::before,
+.seed-label.cutoff::before {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: -6px;
+  bottom: -6px;
+  left: -3px;
+  width: 1px;
+  background: var(--muted);
+  content: '';
 }
 
-.seed-zone.zone-bye {
-  left: 0;
-  background: var(--bye-bg);
+.seed-label.cutoff::before {
+  top: 0;
+  bottom: 0;
 }
 
-.seed-zone.zone-in {
-  background: var(--in-bg);
-}
-
-.seed-now {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  border: 1px dashed var(--muted);
-}
-
-.now-range-key {
+.seed-swatch {
   display: inline-block;
-  width: 14px;
+  width: 10px;
   height: 10px;
-  border: 1px dashed var(--muted);
-}
-
-.seed-range {
-  position: absolute;
-  box-sizing: border-box;
-  height: 9px;
-  border: 2px solid var(--text);
-  border-radius: 4px;
-}
-
-.seed-home {
-  top: 6px;
-  background: var(--text);
-}
-
-.seed-away {
-  bottom: 6px;
-  background: var(--bg);
+  border-radius: 2px;
 }
 
 .impact-unchanged {
@@ -1757,10 +1780,6 @@ button {
 
   .impact-row .track {
     height: 22px;
-  }
-
-  .impact-row .seed-track {
-    height: 30px;
   }
 
   .impact-axis > span:first-child {
