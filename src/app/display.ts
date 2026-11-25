@@ -1,3 +1,6 @@
+export const NameMode = { Team: 'team', Owner: 'owner' } as const;
+export type NameMode = (typeof NameMode)[keyof typeof NameMode];
+
 export const ThemeMode = { Auto: 'auto', Light: 'light', Dark: 'dark' } as const;
 export type ThemeMode = (typeof ThemeMode)[keyof typeof ThemeMode];
 

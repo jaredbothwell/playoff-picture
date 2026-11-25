@@ -74,6 +74,11 @@ export class SolverClient {
   private readonly solveLane = new WorkerLane();
   private readonly timelineLane = new WorkerLane();
 
+  cancel(): void {
+    this.solveLane.cancel();
+    this.timelineLane.cancel();
+  }
+
   async solve(input: SolveInput, onProgress?: (fraction: number) => void): Promise<SolveResult> {
     if (this.solveLane.busy) this.solveLane.cancel();
     const response = await this.solveLane.send(

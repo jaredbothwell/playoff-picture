@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNCLAIMED_OWNER, type Team } from '../domain/league';
-import { displayTeam, NameMode } from './names';
+import { NameMode } from '../app/display';
+import { displayTeam } from './names';
 
 const team: Team = {
   id: '1',

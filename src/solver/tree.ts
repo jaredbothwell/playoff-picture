@@ -14,7 +14,7 @@ export interface TreeContext {
   readonly leafStatus: Uint8Array;
 }
 
-function leafOutcomeTable(ctx: TreeContext): Int8Array[] {
+export function leafOutcomeTable(ctx: TreeContext): Int8Array[] {
   const { units, leaves, openGames } = ctx;
   const strides = new Array<number>(units.length);
   let stride = 1;
@@ -56,9 +56,12 @@ function nodeKey(node: ClinchNode): string {
     : `S:${node.gameId}[${node.branches.map((b) => `${b.outcomes.join('|')}=${nodeKey(b.node)}`).join(',')}]`;
 }
 
-export function buildClinchTree(ctx: TreeContext, team: number): ClinchNode {
+export function buildClinchTree(
+  ctx: TreeContext,
+  team: number,
+  table: readonly Int8Array[] = leafOutcomeTable(ctx),
+): ClinchNode {
   const { n, leaves, leafStatus, openGames } = ctx;
-  const table = leafOutcomeTable(ctx);
   let nodes = 0;
   const all = new Int32Array(leaves);
   for (let i = 0; i < leaves; i++) all[i] = i;

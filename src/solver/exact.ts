@@ -37,7 +37,10 @@ export function solveExact(
   const stats = new Stats(n, openGames.length, p, problem.byes);
   const rec = cloneRecords(problem.base);
   const { score2, h2hPts, h2hGames } = rec;
-  const outcomes = new Int8Array(openGames.length).fill(-1);
+  const depth = units.length;
+  const subW = new Float64Array(depth + 1);
+  const subIn = new Float64Array((depth + 1) * n);
+  const subSeed = new Float64Array((depth + 1) * n);
   const progress: TeamProgress = {
     openWins: new Int32Array(n),
     openLosses: new Int32Array(n),
@@ -69,14 +72,19 @@ export function solveExact(
         h2hPts[hi] += sign;
         h2hPts[ai] += sign;
       }
-      outcomes[gi] = sign > 0 ? code : -1;
     }
   };
 
   const visit = (u: number, weight: number): void => {
-    if (u === units.length) {
+    if (u === depth) {
       ranker.rank(score2, h2hPts, h2hGames, projPf);
-      stats.add(weight, ranker, outcomes, progress, tieOdds);
+      stats.add(weight, ranker, null, progress, tieOdds);
+      subW[u] += weight;
+      const off = u * n;
+      for (let t = 0; t < n; t++) {
+        subIn[off + t] += weight * stats.inProb[t];
+        subSeed[off + t] += weight * stats.meanSeed[t];
+      }
       if (leafStatus) {
         const offset = leaf * n;
         for (let t = 0; t < n; t++) {
@@ -93,10 +101,23 @@ export function solveExact(
       return;
     }
     const unit = units[u];
+    const own = u * n;
+    const child = (u + 1) * n;
     for (const opt of unit.options) {
+      subW[u + 1] = 0;
+      subIn.fill(0, child, child + n);
+      subSeed.fill(0, child, child + n);
       apply(unit, opt, 1);
       visit(u + 1, weight * opt.weight);
       apply(unit, opt, -1);
+      for (let k = 0; k < unit.games.length; k++) {
+        stats.addOutcome(unit.games[k], opt.outcomes[k], subW[u + 1], subIn, subSeed, child);
+      }
+      subW[u] += subW[u + 1];
+      for (let t = 0; t < n; t++) {
+        subIn[own + t] += subIn[child + t];
+        subSeed[own + t] += subSeed[child + t];
+      }
     }
   };
 

@@ -17,6 +17,7 @@ export const sleeperProvider: LeagueProvider = {
   label: 'Sleeper',
   async load(leagueId: string, signal?: AbortSignal): Promise<League> {
     const id = leagueId.trim();
+    if (!/^\d+$/.test(id)) throw new Error('Sleeper league IDs are numbers');
     const [league, rosters, users] = await Promise.all([
       getJson(`/league/${id}`, signal),
       getJson(`/league/${id}/rosters`, signal),

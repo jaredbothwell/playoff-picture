@@ -8,17 +8,17 @@ import {
   type SolverSettings,
 } from '../domain/scenario';
 import { isRecord } from '../providers/guards';
-import { NameMode } from '../ui/names';
-import { ThemeMode } from '../ui/theme';
+import { NameMode, ThemeMode } from './display';
 
 const PREFIX = 'playoff-picture';
 const LAST_LEAGUE = `${PREFIX}:last-league`;
 const NAME_MODE = `${PREFIX}:name-display`;
 const THEME_MODE = `${PREFIX}:theme`;
+const PREFS_VERSION = 2;
 
 export interface LeaguePrefs {
   readonly scenario: Scenario;
-  readonly settings: Partial<SolverSettings>;
+  readonly overrides: Partial<SolverSettings>;
   readonly myTeamId: string | null;
 }
 
@@ -33,13 +33,13 @@ function parseLocks<T extends string>(value: unknown, allowed: readonly T[]): Re
   return out;
 }
 
-function parseSettings(value: unknown): Partial<SolverSettings> {
+function parseSettings(value: unknown, legacy: boolean): Partial<SolverSettings> {
   if (!isRecord(value)) return {};
   const out: { -readonly [K in keyof SolverSettings]?: SolverSettings[K] } = {};
   const num = (k: string) => (typeof value[k] === 'number' ? value[k] : undefined);
   out.exactLimit = num('exactLimit');
   out.sampleCount = num('sampleCount');
-  out.maxWeeklyScore = num('maxWeeklyScore');
+  if (!legacy) out.maxWeeklyScore = num('maxWeeklyScore');
   if (typeof value['includeTies'] === 'boolean') out.includeTies = value['includeTies'];
   const model = value['probabilityModel'];
   if (includes(Object.values(ProbabilityModel), model)) out.probabilityModel = model;
@@ -76,13 +76,16 @@ export function loadPrefs(leagueId: string): LeaguePrefs | null {
       gameLocks: parseLocks(scenario['gameLocks'], Object.values(Outcome)),
       medianLocks: parseLocks(scenario['medianLocks'], Object.values(MedianOutcome)),
     },
-    settings: parseSettings(value['settings']),
+    overrides: parseSettings(
+      value['overrides'] ?? value['settings'],
+      value['version'] !== PREFS_VERSION,
+    ),
     myTeamId: typeof value['myTeamId'] === 'string' ? value['myTeamId'] : null,
   };
 }
 
 export function savePrefs(leagueId: string, prefs: LeaguePrefs): void {
-  write(`${PREFIX}:league:${leagueId}`, prefs);
+  write(`${PREFIX}:league:${leagueId}`, { version: PREFS_VERSION, ...prefs });
   write(LAST_LEAGUE, leagueId);
 }
 

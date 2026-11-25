@@ -27,8 +27,11 @@ export class Stats {
   readonly winOutWorst: Int32Array;
   readonly loseOutBest: Int32Array;
   readonly loseOutWorst: Int32Array;
-  private readonly inProb: Float64Array;
-  private readonly meanSeed: Float64Array;
+  readonly inProb: Float64Array;
+  readonly meanSeed: Float64Array;
+  private readonly occTeam: Int32Array;
+  private readonly occProb: Float64Array;
+  private readonly occCount: Int32Array;
 
   constructor(n: number, nGames: number, playoffTeams: number, byes: number) {
     this.n = n;
@@ -50,46 +53,34 @@ export class Stats {
     this.loseOutWorst = new Int32Array(n).fill(-1);
     this.inProb = new Float64Array(n);
     this.meanSeed = new Float64Array(n);
+    this.occTeam = new Int32Array(n * n);
+    this.occProb = new Float64Array(n * n);
+    this.occCount = new Int32Array(n);
   }
 
+  /**
+   * Records one scenario. When `outcomes` is null the caller is responsible for the
+   * per-game totals (see `addOutcome`), which lets exact enumeration aggregate them per subtree.
+   */
   add(
     w: number,
     ranker: Ranker,
-    outcomes: Int8Array,
+    outcomes: Int8Array | null,
     progress: TeamProgress | null,
     tieOdds: PointsTieOdds | null = null,
   ): void {
-    const { n, playoffTeams: p, byes, inProb, meanSeed } = this;
-    const { seed, best, worst, order, tieStart, tieSize } = ranker;
+    const { n, playoffTeams: p, inProb, meanSeed } = this;
+    const { best, worst } = ranker;
     this.total += w;
     this.count++;
+    this.fillOccupants(ranker, tieOdds);
+    this.accumulateSeeds(w);
+    this.accumulateOpponents(w);
     for (let t = 0; t < n; t++) {
-      const s = seed[t];
-      const k = tieSize[t];
-      if (k > 1 && tieOdds) {
-        const gs = tieStart[t];
-        const dist = tieOdds.distribution(order, gs, k);
-        let pin = 0;
-        let mean = 0;
-        for (let j = 0; j < k; j++) {
-          const q = dist[t * k + j];
-          if (q === 0) continue;
-          this.seedW[t * n + gs + j] += w * q;
-          if (gs + j < p) pin += q;
-          mean += q * (gs + j);
-        }
-        inProb[t] = pin;
-        meanSeed[t] = mean;
-      } else {
-        this.seedW[t * n + s] += w;
-        inProb[t] = s < p ? 1 : 0;
-        meanSeed[t] = s;
-      }
       if (best[t] < this.minBest[t]) this.minBest[t] = best[t];
       if (worst[t] > this.maxWorst[t]) this.maxWorst[t] = worst[t];
       if (worst[t] < p) this.inW[t] += w;
       else if (best[t] >= p) this.outW[t] += w;
-      if (s >= byes && s < p) this.oppW[t * n + order[byes + p - 1 - s]] += w;
       if (progress && progress.openCount[t] > 0) {
         if (progress.openWins[t] === progress.openCount[t]) {
           if (best[t] < this.winOutBest[t]) this.winOutBest[t] = best[t];
@@ -101,6 +92,7 @@ export class Stats {
         }
       }
     }
+    if (!outcomes) return;
     for (let g = 0; g < this.nGames; g++) {
       const o = outcomes[g];
       if (o < 0) continue;
@@ -110,6 +102,89 @@ export class Stats {
       for (let t = 0; t < n; t++) {
         this.gamePlayoffW[offset + t] += w * inProb[t];
         this.gameSeedW[offset + t] += w * meanSeed[t];
+      }
+    }
+  }
+
+  addOutcome(
+    game: number,
+    code: number,
+    w: number,
+    playoffSums: Float64Array,
+    seedSums: Float64Array,
+    offset: number,
+  ): void {
+    const { n } = this;
+    const slot = game * 3 + code;
+    this.gameW[slot] += w;
+    const base = slot * n;
+    for (let t = 0; t < n; t++) {
+      this.gamePlayoffW[base + t] += playoffSums[offset + t];
+      this.gameSeedW[base + t] += seedSums[offset + t];
+    }
+  }
+
+  private fillOccupants(ranker: Ranker, tieOdds: PointsTieOdds | null): void {
+    const { n, occTeam, occProb, occCount } = this;
+    const { order, tieSize } = ranker;
+    let pos = 0;
+    while (pos < n) {
+      const k = tieOdds ? tieSize[order[pos]] : 1;
+      if (k > 1 && tieOdds) {
+        const dist = tieOdds.distribution(order, pos, k);
+        occCount.fill(0, pos, pos + k);
+        for (let i = 0; i < k; i++) {
+          const m = order[pos + i];
+          for (let j = 0; j < k; j++) {
+            const q = dist[m * k + j];
+            if (q === 0) continue;
+            const at = (pos + j) * n + occCount[pos + j]++;
+            occTeam[at] = m;
+            occProb[at] = q;
+          }
+        }
+        pos += k;
+      } else {
+        occCount[pos] = 1;
+        occTeam[pos * n] = order[pos];
+        occProb[pos * n] = 1;
+        pos++;
+      }
+    }
+  }
+
+  private accumulateSeeds(w: number): void {
+    const { n, playoffTeams: p, inProb, meanSeed, occTeam, occProb, occCount } = this;
+    inProb.fill(0);
+    meanSeed.fill(0);
+    for (let pos = 0; pos < n; pos++) {
+      for (let c = 0; c < occCount[pos]; c++) {
+        const t = occTeam[pos * n + c];
+        const q = occProb[pos * n + c];
+        this.seedW[t * n + pos] += w * q;
+        if (pos < p) inProb[t] += q;
+        meanSeed[t] += q * pos;
+      }
+    }
+  }
+
+  private accumulateOpponents(w: number): void {
+    const { n, playoffTeams: p, byes, occTeam, occProb, occCount } = this;
+    for (let pos = byes; pos < p; pos++) {
+      const opp = byes + p - 1 - pos;
+      if (opp === pos) continue;
+      for (let c = 0; c < occCount[pos]; c++) {
+        const t = occTeam[pos * n + c];
+        const q = occProb[pos * n + c];
+        let others = 0;
+        for (let d = 0; d < occCount[opp]; d++) {
+          if (occTeam[opp * n + d] !== t) others += occProb[opp * n + d];
+        }
+        if (others === 0) continue;
+        for (let d = 0; d < occCount[opp]; d++) {
+          const o = occTeam[opp * n + d];
+          if (o !== t) this.oppW[t * n + o] += (w * q * occProb[opp * n + d]) / others;
+        }
       }
     }
   }

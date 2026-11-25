@@ -1,4 +1,4 @@
-import type { HeadToHeadRule } from './league';
+import type { HeadToHeadRule, League } from './league';
 
 export const Outcome = {
   Home: 'home',
@@ -22,6 +22,22 @@ export const emptyScenario: Scenario = { gameLocks: {}, medianLocks: {} };
 
 export function medianKey(week: number, teamId: string): string {
   return `${week}:${teamId}`;
+}
+
+export function liveScenario(league: League, scenario: Scenario): Scenario {
+  const open = league.games.filter((g) => g.status.kind === 'scheduled');
+  const gameIds = new Set(open.map((g) => g.id));
+  const medianKeys = new Set(
+    open.flatMap((g) => [medianKey(g.week, g.home), medianKey(g.week, g.away)]),
+  );
+  return {
+    gameLocks: Object.fromEntries(
+      Object.entries(scenario.gameLocks).filter(([id]) => gameIds.has(id)),
+    ),
+    medianLocks: Object.fromEntries(
+      Object.entries(scenario.medianLocks).filter(([key]) => medianKeys.has(key)),
+    ),
+  };
 }
 
 export const ProbabilityModel = {

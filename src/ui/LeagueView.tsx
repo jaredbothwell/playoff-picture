@@ -1,6 +1,8 @@
+import { memo } from 'react';
+import type { NameMode } from '../app/display';
 import type { League } from '../domain/league';
 import type { MedianOutcome, Outcome, Scenario, SolverSettings } from '../domain/scenario';
-import type { SolveState, TreeState } from '../app/store';
+import type { TreeState } from '../app/store';
 import { PointsMode } from '../domain/scenario';
 import type { SolveResult, Timeline } from '../solver/types';
 import { BiggestGames } from './BiggestGames';
@@ -8,14 +10,13 @@ import { ScheduleGrid } from './ScheduleGrid';
 import { StandingsTable } from './StandingsTable';
 import { TeamPanel } from './TeamPanel';
 import { Toolbar } from './Toolbar';
-import { displayTeam, type NameMode } from './names';
+import { displayTeam } from './names';
 
 interface Props {
   readonly league: League;
   readonly scenario: Scenario;
   readonly settings: SolverSettings;
   readonly result: SolveResult | null;
-  readonly solve: SolveState;
   readonly timeline: Timeline | null;
   readonly timelineRunning: boolean;
   readonly tree: TreeState;
@@ -31,7 +32,7 @@ interface Props {
   readonly onNameMode: (mode: NameMode) => void;
 }
 
-export function LeagueView(props: Props) {
+export const LeagueView = memo(function LeagueView(props: Props) {
   const { league, scenario, settings, result, focusTeamId, myTeamId } = props;
   const displayed = league.teams.map((t) => displayTeam(t, props.nameMode));
   const teams = new Map(displayed.map((t) => [t.id, t]));
@@ -147,4 +148,4 @@ export function LeagueView(props: Props) {
       </div>
     </>
   );
-}
+});

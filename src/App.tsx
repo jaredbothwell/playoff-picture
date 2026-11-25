@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { actions, useAppState, type LoadState } from './app/store';
 import { LeagueView } from './ui/LeagueView';
 import { SolveStatus } from './ui/SolveStatus';
-import { ThemeMode } from './ui/theme';
+import { ThemeMode } from './app/display';
 
 const themeOptions: readonly { value: ThemeMode; label: string }[] = [
   { value: ThemeMode.Auto, label: 'Auto' },
@@ -83,7 +83,6 @@ export function App() {
           scenario={state.scenario}
           settings={state.settings}
           result={state.result}
-          solve={state.solve}
           timeline={state.timeline}
           timelineRunning={state.timelineRunning}
           tree={state.tree}

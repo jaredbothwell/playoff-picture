@@ -31,8 +31,8 @@ interface Props {
   readonly isMine: boolean;
 }
 
-function pathText(range: SeedRange | null, playoffTeams: number): string {
-  if (!range) return 'No games left';
+function pathText(range: SeedRange | null, playoffTeams: number, remaining: number): string {
+  if (!range) return remaining > 0 ? 'Remaining games are locked' : 'No games left';
   const where =
     range.worst <= playoffTeams
       ? 'clinches a spot'
@@ -156,11 +156,12 @@ function RootingGuide({
 }
 
 function PointsRace({ props }: { readonly props: Props }) {
-  const { result, summary, teams, maxWeeklyScore } = props;
+  const { result, summary, teams, maxWeeklyScore, league } = props;
   const myWins = summary.record.wins + summary.record.ties / 2;
+  const reach = summary.remainingGames * (league.medianGame ? 2 : 1);
   const rivals = result.teams
     .filter((t) => t.teamId !== summary.teamId)
-    .filter((t) => Math.abs(t.record.wins + t.record.ties / 2 - myWins) <= summary.remainingGames)
+    .filter((t) => Math.abs(t.record.wins + t.record.ties / 2 - myWins) <= reach)
     .map((t) => ({ team: t, gap: t.record.pointsFor - summary.record.pointsFor }))
     .sort((a, b) => b.gap - a.gap);
   if (rivals.length === 0) return <p className="muted">No teams within reach on record.</p>;
@@ -279,9 +280,9 @@ export function TeamPanel(props: Props) {
       <Section title="Paths">
         <dl className="paths">
           <dt>Wins out</dt>
-          <dd>{pathText(summary.winOut, league.playoff.teams)}</dd>
+          <dd>{pathText(summary.winOut, league.playoff.teams, summary.remainingGames)}</dd>
           <dt>Loses out</dt>
-          <dd>{pathText(summary.loseOut, league.playoff.teams)}</dd>
+          <dd>{pathText(summary.loseOut, league.playoff.teams, summary.remainingGames)}</dd>
         </dl>
       </Section>
 

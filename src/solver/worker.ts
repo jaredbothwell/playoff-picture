@@ -1,21 +1,39 @@
 import type { WorkerRequest, WorkerResponse } from './protocol';
 import { solve } from './solve';
-import { computeTimeline } from './timeline';
-import { buildClinchTree, type TreeContext } from './tree';
+import { computeTimeline, PastTimelineCache } from './timeline';
+import { buildClinchTree, leafOutcomeTable, type TreeContext } from './tree';
 
-let treeContext: { context: TreeContext; teamIds: readonly string[] } | null = null;
+interface TreeState {
+  readonly context: TreeContext;
+  readonly teamIds: readonly string[];
+  table: readonly Int8Array[] | null;
+}
+
+let treeState: TreeState | null = null;
+const timelineCache = new PastTimelineCache();
 
 function post(message: WorkerResponse): void {
   self.postMessage(message);
 }
 
+function buildTree(teamId: string) {
+  if (!treeState) return null;
+  const index = treeState.teamIds.indexOf(teamId);
+  if (index < 0) return null;
+  treeState.table ??= leafOutcomeTable(treeState.context);
+  return buildClinchTree(treeState.context, index, treeState.table);
+}
+
 function handle(request: WorkerRequest): void {
   const { id } = request;
-  const onProgress = (fraction: number) => post({ type: 'progress', id, fraction });
   switch (request.type) {
     case 'solve': {
+      treeState = null;
+      const onProgress = (fraction: number) => post({ type: 'progress', id, fraction });
       const output = solve(request.league, request.scenario, request.settings, onProgress);
-      treeContext = output.tree ? { context: output.tree, teamIds: output.result.teamIds } : null;
+      treeState = output.tree
+        ? { context: output.tree, teamIds: output.result.teamIds, table: null }
+        : null;
       post({ type: 'solved', id, result: output.result });
       return;
     }
@@ -24,15 +42,13 @@ function handle(request: WorkerRequest): void {
         request.league,
         request.scenario,
         request.settings,
-        onProgress,
+        timelineCache,
       );
       post({ type: 'timeline', id, timeline });
       return;
     }
     case 'tree': {
-      const index = treeContext ? treeContext.teamIds.indexOf(request.teamId) : -1;
-      const tree = treeContext && index >= 0 ? buildClinchTree(treeContext.context, index) : null;
-      post({ type: 'tree', id, tree });
+      post({ type: 'tree', id, tree: buildTree(request.teamId) });
       return;
     }
   }

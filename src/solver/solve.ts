@@ -1,7 +1,16 @@
 import { HeadToHeadRule, type League } from '../domain/league';
 import type { Scenario, SolverSettings } from '../domain/scenario';
 import { bestSeed, TeamPath, worstSeed } from './bounds';
-import { codeOutcomes, compile, defaultCompileOptions, type Problem } from './compile';
+import {
+  AWAY,
+  codeOutcomes,
+  compile,
+  defaultCompileOptions,
+  HOME,
+  medianWinners,
+  resultCode,
+  type Problem,
+} from './compile';
 import { leafCount, openCounts, solveExact } from './exact';
 import { Ranker } from './rank';
 import { simulate } from './simulate';
@@ -26,7 +35,7 @@ export function teamRecords(league: League): Map<string, TeamRecord> {
   const records = new Map(
     league.teams.map((t) => [t.id, { wins: 0, losses: 0, ties: 0, pointsFor: 0 }]),
   );
-  const weekScores = new Map<number, { id: string; points: number }[]>();
+  const weekScores = new Map<number, { team: string; points: number }[]>();
   for (const g of league.games) {
     if (g.status.kind !== 'final') continue;
     const home = records.get(g.home);
@@ -35,10 +44,11 @@ export function teamRecords(league: League): Map<string, TeamRecord> {
     const { homePoints, awayPoints } = g.status;
     home.pointsFor += homePoints;
     away.pointsFor += awayPoints;
-    if (homePoints > awayPoints) {
+    const code = resultCode(homePoints, awayPoints);
+    if (code === HOME) {
       home.wins++;
       away.losses++;
-    } else if (awayPoints > homePoints) {
+    } else if (code === AWAY) {
       away.wins++;
       home.losses++;
     } else {
@@ -46,24 +56,25 @@ export function teamRecords(league: League): Map<string, TeamRecord> {
       away.ties++;
     }
     const list = weekScores.get(g.week) ?? [];
-    list.push({ id: g.home, points: homePoints }, { id: g.away, points: awayPoints });
+    list.push({ team: g.home, points: homePoints }, { team: g.away, points: awayPoints });
     weekScores.set(g.week, list);
   }
   if (league.medianGame) {
     for (const scores of weekScores.values()) {
-      const sorted = scores.slice().sort((a, b) => b.points - a.points);
-      sorted.forEach((s, i) => {
-        const r = records.get(s.id);
-        if (!r) return;
-        if (i < Math.floor(sorted.length / 2)) r.wins++;
+      const winners = new Set(medianWinners(scores));
+      for (const { team } of scores) {
+        const r = records.get(team);
+        if (!r) continue;
+        if (winners.has(team)) r.wins++;
         else r.losses++;
-      });
+      }
     }
   }
   return records;
 }
 
 const EPSILON = 1e-9;
+const CONTRADICTION = 'The locked results contradict each other. Clear some locks.';
 
 function snap(p: number): number {
   if (p < EPSILON) return 0;
@@ -213,11 +224,12 @@ export function solve(
 ): SolveOutput {
   const started = performance.now();
   const problem = compile(league, settings, defaultCompileOptions(league, scenario));
-  const { units } = problem;
   const p = problem.playoffTeams;
 
-  if (units) {
+  if (problem.plan.kind === 'exact') {
+    const { units } = problem.plan;
     const leaves = leafCount(units);
+    if (leaves === 0) throw new Error(CONTRADICTION);
     const keepLeaves = leaves <= TREE_LEAF_LIMIT && problem.openGames.length > 0;
     const run = solveExact(problem, units, keepLeaves, onProgress);
     const { stats } = run;
@@ -258,29 +270,34 @@ export function solve(
   }
 
   const stats = simulate(problem, settings.sampleCount, 7, onProgress);
+  if (stats.count === 0) throw new Error(CONTRADICTION);
   const remaining = openCounts(problem);
   const teams = summarize(league, problem, stats, (t) => {
-    const best = bestSeed(problem, t);
-    const worst = worstSeed(problem, t);
+    const flowBest = bestSeed(problem, t);
+    const flowWorst = worstSeed(problem, t);
+    const best = Math.min(flowBest.seed, stats.minBest[t]);
+    const worst = Math.max(flowWorst.seed, stats.maxWorst[t]);
+    const exact =
+      flowBest.exact && flowWorst.exact && best === flowBest.seed && worst === flowWorst.seed;
     const bestUnfavorable = bestSeed(problem, t, TeamPath.WinOut, false);
     const hasGames = remaining[t] > 0;
     const winOutWorst = hasGames ? worstSeed(problem, t, TeamPath.WinOut) : null;
     const loseOutBest = hasGames ? bestSeed(problem, t, TeamPath.LoseOut) : null;
     return {
-      range: range(best.seed, worst.seed, best.exact && worst.exact),
-      status: statusFor(best.seed, worst.seed, problem, bestUnfavorable.seed >= p),
+      range: range(best, worst, exact),
+      status: statusFor(best, worst, problem, bestUnfavorable.seed >= p),
       winOut: winOutWorst
-        ? range(best.seed, winOutWorst.seed, best.exact && winOutWorst.exact)
+        ? range(flowBest.seed, winOutWorst.seed, flowBest.exact && winOutWorst.exact)
         : null,
       loseOut: loseOutBest
-        ? range(loseOutBest.seed, worst.seed, loseOutBest.exact && worst.exact)
+        ? range(loseOutBest.seed, flowWorst.seed, loseOutBest.exact && flowWorst.exact)
         : null,
     };
   });
   return {
     result: {
       method: SolveMethod.Sampled,
-      scenarios: settings.sampleCount,
+      scenarios: stats.count,
       spaceLog2: problem.spaceLog2,
       elapsedMs: performance.now() - started,
       teamIds: problem.teamIds,

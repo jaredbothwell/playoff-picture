@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { League } from '../domain/league';
 import {
   emptyScenario,
+  liveScenario,
   medianKey,
   PointsMode,
   ProbabilityModel,
@@ -14,8 +15,7 @@ import { sleeperProvider } from '../providers/sleeper/provider';
 import { SolverClient, SupersededError } from '../solver/client';
 import { defaultWeeklyCap } from '../solver/model';
 import type { ClinchNode, SolveResult, Timeline } from '../solver/types';
-import type { NameMode } from '../ui/names';
-import { applyTheme, type ThemeMode } from '../ui/theme';
+import { applyTheme, NameMode, ThemeMode } from './display';
 import {
   lastLeagueId,
   loadNameMode,
@@ -46,6 +46,7 @@ export interface AppState {
   readonly load: LoadState;
   readonly scenario: Scenario;
   readonly settings: SolverSettings | null;
+  readonly overrides: Partial<SolverSettings>;
   readonly myTeamId: string | null;
   readonly focusTeamId: string | null;
   readonly result: SolveResult | null;
@@ -61,6 +62,7 @@ const initialState: AppState = {
   load: { kind: 'idle' },
   scenario: emptyScenario,
   settings: null,
+  overrides: {},
   myTeamId: null,
   focusTeamId: null,
   result: null,
@@ -68,8 +70,8 @@ const initialState: AppState = {
   timeline: null,
   timelineRunning: false,
   tree: { kind: 'none' },
-  nameMode: loadNameMode(),
-  themeMode: loadThemeMode(),
+  nameMode: NameMode.Owner,
+  themeMode: ThemeMode.Auto,
 };
 
 let state = initialState;
@@ -109,10 +111,10 @@ function currentLeague(): League | null {
 
 function persist(): void {
   const league = currentLeague();
-  if (!league || !state.settings) return;
+  if (!league) return;
   savePrefs(league.id, {
     scenario: state.scenario,
-    settings: state.settings,
+    overrides: state.overrides,
     myTeamId: state.myTeamId,
   });
 }
@@ -148,12 +150,16 @@ function requestTree(teamId: string | null): void {
   );
 }
 
-function recompute(options: { timeline: boolean }): void {
+function recompute(): void {
   const league = currentLeague();
   const { settings, scenario } = state;
   if (!league || !settings) return;
   const input = { league, scenario, settings };
-  setState({ solve: { kind: 'running', progress: 0 }, tree: { kind: 'none' } });
+  setState({
+    solve: { kind: 'running', progress: 0 },
+    tree: { kind: 'none' },
+    timelineRunning: true,
+  });
   client
     .solve(input, (progress) => setState({ solve: { kind: 'running', progress } }))
     .then(
@@ -166,8 +172,6 @@ function recompute(options: { timeline: boolean }): void {
         setState({ solve: { kind: 'error', message: messageOf(error) } });
       },
     );
-  if (!options.timeline) return;
-  setState({ timelineRunning: true });
   client.timeline(input).then(
     (timeline) => setState({ timeline, timelineRunning: false }),
     (error: unknown) => {
@@ -176,11 +180,18 @@ function recompute(options: { timeline: boolean }): void {
   );
 }
 
+function updateScenario(scenario: Scenario): void {
+  setState({ scenario });
+  persist();
+  recompute();
+}
+
 export const actions = {
   loadLeague(leagueId: string): void {
     const id = leagueId.trim();
     if (!id) return;
     loadController?.abort();
+    client.cancel();
     const controller = new AbortController();
     loadController = controller;
     setState({
@@ -196,19 +207,21 @@ export const actions = {
       (league) => {
         if (controller.signal.aborted) return;
         const prefs = loadPrefs(league.id);
+        const overrides = prefs?.overrides ?? {};
         const myTeamId =
           prefs?.myTeamId && league.teams.some((t) => t.id === prefs.myTeamId)
             ? prefs.myTeamId
             : null;
         setState({
           load: { kind: 'ready', league },
-          scenario: prefs?.scenario ?? emptyScenario,
-          settings: { ...defaultSettings(league), ...prefs?.settings },
+          scenario: liveScenario(league, prefs?.scenario ?? emptyScenario),
+          settings: { ...defaultSettings(league), ...overrides },
+          overrides,
           myTeamId,
           focusTeamId: myTeamId ?? league.teams[0]?.id ?? null,
         });
         persist();
-        recompute({ timeline: true });
+        recompute();
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
@@ -219,35 +232,34 @@ export const actions = {
 
   setGameLock(gameId: string, outcome: Outcome | null): void {
     const gameLocks = withKey(state.scenario.gameLocks, gameId, outcome);
-    setState({ scenario: { ...state.scenario, gameLocks } });
-    persist();
-    recompute({ timeline: true });
+    updateScenario({ ...state.scenario, gameLocks });
   },
 
   setMedianLock(week: number, teamId: string, outcome: MedianOutcome | null): void {
     const medianLocks = withKey(state.scenario.medianLocks, medianKey(week, teamId), outcome);
-    setState({ scenario: { ...state.scenario, medianLocks } });
-    persist();
-    recompute({ timeline: true });
+    updateScenario({ ...state.scenario, medianLocks });
   },
 
   clearLocks(): void {
-    setState({ scenario: emptyScenario });
-    persist();
-    recompute({ timeline: true });
+    updateScenario(emptyScenario);
   },
 
   updateSettings(patch: Partial<SolverSettings>): void {
     if (!state.settings) return;
-    setState({ settings: { ...state.settings, ...patch } });
+    setState({
+      settings: { ...state.settings, ...patch },
+      overrides: { ...state.overrides, ...patch },
+    });
     persist();
-    recompute({ timeline: true });
+    recompute();
   },
 
   setMyTeam(teamId: string | null): void {
-    setState({ myTeamId: teamId, focusTeamId: teamId ?? state.focusTeamId });
+    const focusTeamId = teamId ?? state.focusTeamId;
+    const focusChanged = focusTeamId !== state.focusTeamId;
+    setState({ myTeamId: teamId, focusTeamId });
     persist();
-    requestTree(state.focusTeamId);
+    if (focusChanged) requestTree(focusTeamId);
   },
 
   setThemeMode(themeMode: ThemeMode): void {
@@ -268,7 +280,10 @@ export const actions = {
   },
 };
 
-applyTheme(state.themeMode);
-
-const startupLeague = new URLSearchParams(window.location.search).get('league') ?? lastLeagueId();
-if (startupLeague) actions.loadLeague(startupLeague);
+export function initApp(): void {
+  const themeMode = loadThemeMode();
+  setState({ nameMode: loadNameMode(), themeMode });
+  applyTheme(themeMode);
+  const startupLeague = new URLSearchParams(window.location.search).get('league') ?? lastLeagueId();
+  if (startupLeague) actions.loadLeague(startupLeague);
+}

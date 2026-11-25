@@ -67,12 +67,16 @@ export interface Records {
   readonly h2hGames: Int16Array;
 }
 
+export type SolvePlan =
+  { readonly kind: 'exact'; readonly units: readonly Unit[] } | { readonly kind: 'sampled' };
+
 export interface Problem {
   readonly n: number;
   readonly teamIds: readonly string[];
   readonly playoffTeams: number;
   readonly byes: number;
   readonly headToHead: SolverSettings['headToHead'];
+  readonly allowTies: boolean;
   readonly division: Int32Array;
   readonly divisionCount: number;
   readonly divisionWinnersFirst: boolean;
@@ -86,7 +90,7 @@ export interface Problem {
   readonly scheduled: readonly ScheduledGame[];
   readonly medianWeeks: readonly MedianWeek[];
   readonly models: readonly ScoreModel[];
-  readonly units: readonly Unit[] | null;
+  readonly plan: SolvePlan;
   readonly spaceLog2: number;
   readonly horizonWeek: number;
 }
@@ -115,7 +119,7 @@ function emptyRecords(n: number): Records {
   };
 }
 
-function cloneRecords(r: Records): Records {
+export function cloneRecords(r: Records): Records {
   return {
     score2: r.score2.slice(),
     h2hPts: r.h2hPts.slice(),
@@ -155,6 +159,21 @@ function outcomeProbs(
     allowed.includes(AWAY) ? raw[1] / total : 0,
     allowed.includes(TIE) ? raw[2] / total : 0,
   ];
+}
+
+export function resultCode(homePoints: number, awayPoints: number): number {
+  return homePoints > awayPoints ? HOME : homePoints < awayPoints ? AWAY : TIE;
+}
+
+export function medianWinners<T>(scores: readonly { team: T; points: number }[]): T[] {
+  const sorted = scores.slice().sort((a, b) => b.points - a.points);
+  return sorted.slice(0, Math.floor(sorted.length / 2)).map((s) => s.team);
+}
+
+function binomial(n: number, k: number): number {
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return r;
 }
 
 function popcount(x: number): number {
@@ -280,7 +299,6 @@ export function compile(
 
   const games = league.games
     .filter((g) => g.week <= options.horizonWeek)
-    .slice()
     .sort((a, b) => a.week - b.week);
 
   for (const g of games) {
@@ -288,8 +306,7 @@ export function compile(
     const away = idx(g.away);
     if (g.status.kind === 'final' && g.week <= options.asOfWeek) {
       const { homePoints, awayPoints } = g.status;
-      const code = homePoints > awayPoints ? HOME : homePoints < awayPoints ? AWAY : TIE;
-      applyResult(finalOnly, n, home, away, code);
+      applyResult(finalOnly, n, home, away, resultCode(homePoints, awayPoints));
       pf[home] = pf[home] + homePoints;
       pf[away] = pf[away] + awayPoints;
       const list = weekScores.get(g.week) ?? [];
@@ -319,12 +336,7 @@ export function compile(
 
   if (league.medianGame) {
     for (const scores of weekScores.values()) {
-      const sorted = scores.slice().sort((a, b) => b.points - a.points);
-      const slots = Math.floor(sorted.length / 2);
-      for (let i = 0; i < slots; i++) {
-        const t = sorted[i].team;
-        finalOnly.score2[t] = finalOnly.score2[t] + 2;
-      }
+      for (const t of medianWinners(scores)) finalOnly.score2[t] = finalOnly.score2[t] + 2;
     }
   }
 
@@ -391,13 +403,12 @@ export function compile(
 
   const projPf = new Float64Array(n);
   const pfLocked = new Uint8Array(n * n);
+  const weeklyCap = settings.pointsMode === PointsMode.Bounded ? settings.maxWeeklyScore : Infinity;
   for (let a = 0; a < n; a++) {
     projPf[a] = pf[a] + models.teams[a].mean * scheduledCount[a];
-    if (settings.pointsMode !== PointsMode.Bounded) continue;
     for (let b = 0; b < n; b++) {
-      if (a !== b && pf[a] > pf[b] + settings.maxWeeklyScore * scheduledCount[b]) {
-        pfLocked[a * n + b] = 1;
-      }
+      const reach = scheduledCount[b] === 0 ? 0 : weeklyCap * scheduledCount[b];
+      if (a !== b && pf[a] > pf[b] + reach) pfLocked[a * n + b] = 1;
     }
   }
 
@@ -412,6 +423,7 @@ export function compile(
     playoffTeams: Math.min(league.playoff.teams, n),
     byes: league.playoff.byes,
     headToHead: settings.headToHead,
+    allowTies: settings.includeTies,
     division,
     divisionCount: divisionIds.length,
     divisionWinnersFirst: league.playoff.divisionWinnersFirst && divisionIds.length > 1,
@@ -425,16 +437,8 @@ export function compile(
     scheduled,
     medianWeeks,
     models: models.teams,
-    units,
+    plan: units ? { kind: 'exact', units } : { kind: 'sampled' },
     spaceLog2,
     horizonWeek: options.horizonWeek,
   };
 }
-
-function binomial(n: number, k: number): number {
-  let r = 1;
-  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
-  return r;
-}
-
-export { cloneRecords };

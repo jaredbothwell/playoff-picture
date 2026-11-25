@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { HeadToHeadRule } from '../domain/league';
-import { emptyScenario, PointsMode } from '../domain/scenario';
+import { emptyScenario, liveScenario, medianKey, PointsMode } from '../domain/scenario';
 import { randomLeague, sleeperFixture, testSettings } from '../test/leagues';
 import { bestSeed, worstSeed } from './bounds';
-import { compile, defaultCompileOptions } from './compile';
+import { compile, defaultCompileOptions, type Problem } from './compile';
 import { solveExact } from './exact';
 import { solve } from './solve';
 import { buildClinchTree } from './tree';
@@ -83,6 +83,22 @@ describe('sleeper fixture', () => {
   });
 });
 
+function exactUnits(problem: Problem) {
+  if (problem.plan.kind !== 'exact') throw new Error('expected an exact plan');
+  return problem.plan.units;
+}
+
+function expectFlowMatchesBruteForce(problem: Problem) {
+  const run = solveExact(problem, exactUnits(problem), false);
+  for (let t = 0; t < problem.n; t++) {
+    const best = bestSeed(problem, t);
+    const worst = worstSeed(problem, t);
+    expect(best.seed).toBe(run.stats.minBest[t]);
+    expect(worst.seed).toBe(run.stats.maxWorst[t]);
+    expect(best.exact && worst.exact).toBe(true);
+  }
+}
+
 describe('flow bounds match brute force', () => {
   const cases = Array.from({ length: 30 }, (_, i) => i + 1);
   it.each(cases)('random league %i', (seed) => {
@@ -92,15 +108,64 @@ describe('flow bounds match brute force', () => {
       seed % 4 === 0
         ? { ...testSettings, pointsMode: PointsMode.Bounded, maxWeeklyScore: 60 }
         : testSettings;
-    const problem = compile(league, settings, defaultCompileOptions(league, emptyScenario));
-    const run = solveExact(problem, problem.units!, false);
-    for (let t = 0; t < problem.n; t++) {
-      const best = bestSeed(problem, t);
-      const worst = worstSeed(problem, t);
-      expect(best.seed).toBe(run.stats.minBest[t]);
-      expect(worst.seed).toBe(run.stats.maxWorst[t]);
-      expect(best.exact && worst.exact).toBe(true);
-    }
+    expectFlowMatchesBruteForce(
+      compile(league, settings, defaultCompileOptions(league, emptyScenario)),
+    );
+  });
+
+  it.each(Array.from({ length: 20 }, (_, i) => i + 1))('random league %i with ties', (seed) => {
+    const league = randomLeague(seed, 8, 10, 8);
+    const settings = { ...testSettings, includeTies: true };
+    expectFlowMatchesBruteForce(
+      compile(league, settings, defaultCompileOptions(league, emptyScenario)),
+    );
+  });
+});
+
+describe('finished season', () => {
+  it.each([PointsMode.Open, PointsMode.Bounded])(
+    'resolves points-for ties into single seeds in %s mode',
+    (pointsMode) => {
+      const league = randomLeague(3, 8, 10, 10);
+      const { result } = solve(league, emptyScenario, { ...testSettings, pointsMode });
+      for (const team of result.teams) {
+        expect(team.range.best).toBe(team.range.worst);
+        expect(team.range.best).toBe(team.currentSeed);
+      }
+    },
+  );
+});
+
+describe('contradictory locks', () => {
+  it('reports an error instead of empty results when median locks cannot all hold', () => {
+    const league = { ...randomLeague(4, 8, 10, 8), medianGame: true };
+    const week = league.lastFinalWeek + 1;
+    const medianLocks = Object.fromEntries(
+      league.teams.map((t) => [medianKey(week, t.id), 'win' as const]),
+    );
+    expect(() => solve(league, { gameLocks: {}, medianLocks }, testSettings)).toThrow(/contradict/);
+    expect(() =>
+      solve(league, { gameLocks: {}, medianLocks }, { ...testSettings, exactLimit: 4 }),
+    ).toThrow(/contradict/);
+  });
+});
+
+describe('liveScenario', () => {
+  it('drops locks on games and median weeks that are already final', () => {
+    const league = sleeperFixture();
+    const final = league.games.find((g) => g.status.kind === 'final')!;
+    const open = league.games.find((g) => g.status.kind === 'scheduled')!;
+    const scenario = liveScenario(league, {
+      gameLocks: { [final.id]: 'home', [open.id]: 'away' },
+      medianLocks: {
+        [medianKey(final.week, final.home)]: 'win',
+        [medianKey(open.week, open.home)]: 'loss',
+      },
+    });
+    expect(scenario).toEqual({
+      gameLocks: { [open.id]: 'away' },
+      medianLocks: { [medianKey(open.week, open.home)]: 'loss' },
+    });
   });
 });
 

@@ -68,6 +68,7 @@ export function simulate(
     rec.h2hGames.set(finalOnly.h2hGames);
     pf.set(problem.pf);
     outcomes.fill(-1);
+    let consistent = true;
 
     for (const week of weeks) {
       let medianWinners: number[] = [];
@@ -84,8 +85,13 @@ export function simulate(
         const violates = week.median.teams.some(
           (t) => locks[t] !== NO_LOCK && (locks[t] === 1) !== medianWinners.includes(t),
         );
-        if (!violates || attempt >= MAX_MEDIAN_RETRIES) break;
+        if (!violates) break;
+        if (attempt >= MAX_MEDIAN_RETRIES) {
+          consistent = false;
+          break;
+        }
       }
+      if (!consistent) break;
       week.games.forEach((g, k) => {
         const h = homeScores[k];
         const a = awayScores[k];
@@ -98,8 +104,10 @@ export function simulate(
       for (const t of medianWinners) rec.score2[t] += 2;
     }
 
-    ranker.rank(rec.score2, rec.h2hPts, rec.h2hGames, pf, true);
-    stats.add(1, ranker, outcomes, null);
+    if (consistent) {
+      ranker.rank(rec.score2, rec.h2hPts, rec.h2hGames, pf, true);
+      stats.add(1, ranker, outcomes, null);
+    }
     if (onProgress && (s + 1) % reportEvery === 0) onProgress((s + 1) / samples);
   }
   return stats;

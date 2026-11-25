@@ -1,7 +1,7 @@
 import { HeadToHeadRule, type Team } from '../domain/league';
 import { PointsMode, ProbabilityModel, type SolverSettings } from '../domain/scenario';
 import { compactCount } from './format';
-import { NameMode } from './names';
+import { NameMode } from '../app/display';
 
 interface Props {
   readonly settings: SolverSettings;
@@ -18,6 +18,7 @@ const nameModes: readonly { value: NameMode; label: string }[] = [
   { value: NameMode.Team, label: 'Team' },
 ];
 
+const MIN_CAP = 50;
 const exactLimits = [16, 18, 20, 22];
 const sampleCounts = [20000, 50000, 100000, 250000];
 
@@ -92,14 +93,22 @@ export function Toolbar(props: Props) {
         <label className="narrow">
           <span>Cap</span>
           <input
+            key={settings.maxWeeklyScore}
             type="number"
-            min={50}
+            min={MIN_CAP}
             max={400}
             step={10}
-            value={settings.maxWeeklyScore}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              if (Number.isFinite(value) && value > 0) onSettings({ maxWeeklyScore: value });
+            defaultValue={settings.maxWeeklyScore}
+            onBlur={(e) => {
+              const value = Number(e.currentTarget.value);
+              if (!Number.isFinite(value) || value < MIN_CAP) {
+                e.currentTarget.value = String(settings.maxWeeklyScore);
+              } else if (value !== settings.maxWeeklyScore) {
+                onSettings({ maxWeeklyScore: value });
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
             }}
           />
         </label>

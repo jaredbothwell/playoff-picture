@@ -60,7 +60,7 @@ export function StandingsTable({
                   </span>
                 </td>
                 <td>
-                  <button type="button" className="team-cell" onClick={() => onFocus(t.teamId)}>
+                  <button type="button" className="team-cell">
                     <TeamAvatar team={team} size={22} />
                     <span className="team-name">{team?.name}</span>
                     {t.teamId === myTeamId && <span className="mine-tag">you</span>}

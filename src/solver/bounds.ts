@@ -5,6 +5,7 @@ import {
   cloneRecords,
   HOME,
   NO_LOCK,
+  TIE,
   type Problem,
   type Records,
 } from './compile';
@@ -40,6 +41,8 @@ interface Setup {
   readonly pool: readonly PoolGame[];
   readonly medians: readonly PoolMedian[];
   readonly maxGain: Int32Array;
+  readonly step: number;
+  readonly gameUnits: number;
 }
 
 type TieWinner = 'x' | 'other' | 'open';
@@ -84,7 +87,8 @@ function setup(problem: Problem, x: number, path: TeamPath): Setup {
     maxGain[g.away] += 2;
   }
   for (const m of medians) for (const t of m.eligible) maxGain[t] += 2;
-  return { rec, pool, medians, maxGain };
+  const step = problem.allowTies ? 1 : 2;
+  return { rec, pool, medians, maxGain, step, gameUnits: 2 / step };
 }
 
 function tieWinner(problem: Problem, rec: Records, x: number, t: number): TieWinner {
@@ -118,18 +122,19 @@ function buildNetwork(problem: Problem, s: Setup, teamCap: (t: number) => number
   const teamBase = medianBase + M;
   const sink = teamBase + n;
   const net = new FlowNetwork(sink + 1);
+  const u = s.gameUnits;
   const gameEdges = s.pool.map((g, i): [number, number] => {
-    net.addEdge(source, gameBase + i, 1);
+    net.addEdge(source, gameBase + i, u);
     return [
-      net.addEdge(gameBase + i, teamBase + g.home, 1),
-      net.addEdge(gameBase + i, teamBase + g.away, 1),
+      net.addEdge(gameBase + i, teamBase + g.home, u),
+      net.addEdge(gameBase + i, teamBase + g.away, u),
     ];
   });
   const medianEdges = s.medians.map((m, i) => {
-    net.addEdge(source, medianBase + i, m.slots);
+    net.addEdge(source, medianBase + i, m.slots * u);
     return m.eligible.map((t): [number, number] => [
       t,
-      net.addEdge(medianBase + i, teamBase + t, 1),
+      net.addEdge(medianBase + i, teamBase + t, u),
     ]);
   });
   const teamEdge = new Int32Array(n).fill(-1);
@@ -156,15 +161,21 @@ function witnessRecords(problem: Problem, s: Setup, network: Network): Records {
   const { n } = problem;
   const rec = cloneRecords(s.rec);
   s.pool.forEach((g, i) => {
-    const [homeEdge] = network.gameEdges[i];
-    const homeWins = network.net.flowOn(homeEdge) > 0;
-    const awayWins = network.net.flowOn(network.gameEdges[i][1]) > 0;
-    applyResult(rec, n, g.home, g.away, homeWins || !awayWins ? HOME : AWAY);
+    const [homeEdge, awayEdge] = network.gameEdges[i];
+    const home = network.net.flowOn(homeEdge);
+    const away = network.net.flowOn(awayEdge);
+    const code = home > away ? HOME : away > home ? AWAY : home > 0 ? TIE : HOME;
+    applyResult(rec, n, g.home, g.away, code);
   });
   s.medians.forEach((m, i) => {
     const winners = new Set<number>();
-    for (const [t, edge] of network.medianEdges[i]) {
-      if (network.net.flowOn(edge) > 0) winners.add(t);
+    const flowed = network.medianEdges[i]
+      .map(([t, edge]) => ({ t, flow: network.net.flowOn(edge) }))
+      .filter((e) => e.flow > 0)
+      .sort((a, b) => b.flow - a.flow);
+    for (const { t } of flowed) {
+      if (winners.size >= m.slots) break;
+      winners.add(t);
     }
     for (const t of m.eligible) {
       if (winners.size >= m.slots) break;
@@ -198,7 +209,7 @@ export function bestSeed(
   const { n } = problem;
   const s = setup(problem, x, path);
   const W = s.rec.score2[x];
-  const totalSupply = s.pool.length + s.medians.reduce((a, m) => a + m.slots, 0);
+  const totalSupply = (s.pool.length + s.medians.reduce((a, m) => a + m.slots, 0)) * s.gameUnits;
   let forced = 0;
   const capWins = new Int32Array(n).fill(BIG);
   const candidates: number[] = [];
@@ -213,7 +224,7 @@ export function bestSeed(
       continue;
     }
     if (s.rec.score2[t] + s.maxGain[t] <= limit) continue;
-    capWins[t] = Math.floor(room / 2);
+    capWins[t] = Math.floor(room / s.step);
     candidates.push(t);
   }
   candidates.sort((a, b) => s.rec.score2[b] + s.maxGain[b] - (s.rec.score2[a] + s.maxGain[a]));
@@ -277,7 +288,7 @@ export function worstSeed(
       continue;
     }
     if (gap > s.maxGain[t]) continue;
-    need[t] = Math.ceil(gap / 2);
+    need[t] = Math.ceil(gap / s.step);
     candidates.push(t);
   }
   candidates.sort((a, b) => need[a] - need[b]);
