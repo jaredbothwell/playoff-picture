@@ -13,7 +13,7 @@ import { ThemeMode } from '../ui/theme';
 
 const PREFIX = 'playoff-solver';
 const LAST_LEAGUE = `${PREFIX}:last-league`;
-const NAME_MODE = `${PREFIX}:name-mode`;
+const NAME_MODE = `${PREFIX}:name-display`;
 const THEME_MODE = `${PREFIX}:theme`;
 
 export interface LeaguePrefs {
@@ -93,7 +93,7 @@ export function lastLeagueId(): string | null {
 
 export function loadNameMode(): NameMode {
   const value = read(NAME_MODE);
-  return value === NameMode.Owner ? NameMode.Owner : NameMode.Team;
+  return value === NameMode.Team ? NameMode.Team : NameMode.Owner;
 }
 
 export function saveNameMode(mode: NameMode): void {

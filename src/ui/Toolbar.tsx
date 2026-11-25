@@ -14,8 +14,8 @@ interface Props {
 }
 
 const nameModes: readonly { value: NameMode; label: string }[] = [
-  { value: NameMode.Team, label: 'Team' },
   { value: NameMode.Owner, label: 'Username' },
+  { value: NameMode.Team, label: 'Team' },
 ];
 
 const exactLimits = [16, 18, 20, 22];
