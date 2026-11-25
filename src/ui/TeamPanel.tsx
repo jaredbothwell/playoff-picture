@@ -1,0 +1,318 @@
+import type { Game, League } from '../domain/league';
+import { Outcome } from '../domain/scenario';
+import type { TreeState } from '../app/store';
+import type { SeedRange, SolveResult, Timeline, TeamSummary } from '../solver/types';
+import { ClinchTree } from './ClinchTree';
+import {
+  ordinal,
+  outcomeText,
+  pct,
+  recordText,
+  seedSpan,
+  signedPct,
+  statusClass,
+  statusLabel,
+  teamName,
+} from './format';
+import { TeamAvatar } from './TeamAvatar';
+import { TimelineChart } from './TimelineChart';
+import type { DisplayTeam } from './names';
+
+interface Props {
+  readonly league: League;
+  readonly teams: ReadonlyMap<string, DisplayTeam>;
+  readonly games: ReadonlyMap<string, Game>;
+  readonly result: SolveResult;
+  readonly summary: TeamSummary;
+  readonly timeline: Timeline | null;
+  readonly timelineRunning: boolean;
+  readonly tree: TreeState;
+  readonly maxWeeklyScore: number | null;
+  readonly isMine: boolean;
+}
+
+function pathText(range: SeedRange | null, playoffTeams: number): string {
+  if (!range) return 'No games left';
+  const where =
+    range.worst <= playoffTeams
+      ? 'clinches a spot'
+      : range.best > playoffTeams
+        ? 'still eliminated'
+        : 'still needs help';
+  return `${seedSpan(range.best, range.worst)} · ${where}`;
+}
+
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  readonly title: string;
+  readonly hint?: string;
+  readonly children: React.ReactNode;
+}) {
+  return (
+    <section className="panel-section">
+      <h3>
+        {title}
+        {hint && <span className="hint">{hint}</span>}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function SeedDistribution({
+  summary,
+  league,
+}: {
+  readonly summary: TeamSummary;
+  readonly league: League;
+}) {
+  const peak = Math.max(...summary.seedProbabilities, 0.0001);
+  return (
+    <div className="dist">
+      {summary.seedProbabilities.map((p, i) => {
+        const seed = i + 1;
+        const zone =
+          seed <= league.playoff.byes ? 'bye' : seed <= league.playoff.teams ? 'in' : 'out';
+        const possible = seed >= summary.range.best && seed <= summary.range.worst;
+        return (
+          <div
+            key={seed}
+            className={`dist-col${possible ? '' : ' impossible'}`}
+            title={`${ordinal(seed)}: ${pct(p)}`}
+          >
+            <span className="dist-value">
+              {p >= 0.005 ? Math.round(p * 100) : possible ? '·' : ''}
+            </span>
+            <span className="dist-track">
+              <span
+                className={`dist-bar zone-${zone}`}
+                style={{ height: `${(p / peak) * 100}%` }}
+              />
+            </span>
+            <span className="dist-seed">{seed}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function RootingGuide({ props }: { readonly props: Props }) {
+  const { result, summary, teams, games } = props;
+  const index = result.teamIds.indexOf(summary.teamId);
+  const nextWeek = Math.min(...result.games.map((g) => g.week));
+  const rows = result.games
+    .filter((g) => g.week === nextWeek)
+    .map((g) => {
+      const options = g.outcomes
+        .filter((o) => o.outcome !== Outcome.Tie)
+        .map((o) => ({ outcome: o.outcome, p: o.playoffProb[index], seed: o.expectedSeed[index] }))
+        .sort((a, b) => b.p - a.p || a.seed - b.seed);
+      const best = options[0];
+      const worst = options[options.length - 1];
+      return {
+        game: g,
+        best,
+        delta: best && worst ? best.p - worst.p : 0,
+        seedDelta: best && worst ? worst.seed - best.seed : 0,
+      };
+    })
+    .sort((a, b) => b.delta - a.delta || b.seedDelta - a.seedDelta);
+  if (rows.length === 0) return <p className="muted">Every remaining game is locked.</p>;
+  return (
+    <ul className="rooting">
+      {rows.map(({ game, best, delta, seedDelta }) => {
+        const g = games.get(game.gameId);
+        const matters = delta >= 0.0005 || seedDelta >= 0.01;
+        return (
+          <li key={game.gameId} className={matters ? '' : 'irrelevant'}>
+            <span className="rooting-text">
+              {matters && best && g ? (
+                outcomeText(teams, g, best.outcome)
+              ) : (
+                <>
+                  {teamName(teams, game.home)} vs {teamName(teams, game.away)}
+                  <span className="muted"> · doesn’t matter</span>
+                </>
+              )}
+            </span>
+            {matters && (
+              <span className="rooting-delta">
+                <strong>{signedPct(delta)}%</strong>
+                <span className="muted"> odds · {seedDelta.toFixed(2)} seeds</span>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function PointsRace({ props }: { readonly props: Props }) {
+  const { result, summary, teams, maxWeeklyScore } = props;
+  const myWins = summary.record.wins + summary.record.ties / 2;
+  const rivals = result.teams
+    .filter((t) => t.teamId !== summary.teamId)
+    .filter((t) => Math.abs(t.record.wins + t.record.ties / 2 - myWins) <= summary.remainingGames)
+    .map((t) => ({ team: t, gap: t.record.pointsFor - summary.record.pointsFor }))
+    .sort((a, b) => b.gap - a.gap);
+  if (rivals.length === 0) return <p className="muted">No teams within reach on record.</p>;
+  return (
+    <table className="mini">
+      <thead>
+        <tr>
+          <th>Rival</th>
+          <th className="num">Record</th>
+          <th className="num">PF gap</th>
+          <th className="num">Per week</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rivals.map(({ team, gap }) => {
+          const perWeek = summary.remainingGames > 0 ? gap / summary.remainingGames : 0;
+          const unreachable =
+            gap > 0 && maxWeeklyScore !== null && gap > maxWeeklyScore * summary.remainingGames;
+          return (
+            <tr key={team.teamId}>
+              <td>{teamName(teams, team.teamId)}</td>
+              <td className="num">{recordText(team.record)}</td>
+              <td className={`num ${gap > 0 ? 'neg' : 'pos'}`}>
+                {gap > 0 ? `−${gap.toFixed(1)}` : `+${(-gap).toFixed(1)}`}
+              </td>
+              <td className="num muted">
+                {unreachable ? 'out of reach' : gap > 0 ? `+${perWeek.toFixed(1)}/wk` : 'ahead'}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function RoundOne({ props }: { readonly props: Props }) {
+  const { summary, teams, league } = props;
+  const top = summary.roundOne.slice(0, 5);
+  return (
+    <div className="round-one">
+      <p>
+        First-round bye: <strong>{pct(summary.byeProb)}</strong>
+      </p>
+      {top.length > 0 ? (
+        <ul>
+          {top.map((o) => (
+            <li key={o.teamId}>
+              <TeamAvatar team={teams.get(o.teamId)} size={18} />
+              <span>{teamName(teams, o.teamId)}</span>
+              <span className="muted">{pct(o.probability)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">
+          No wild-card matchup possible{league.playoff.byes > 0 ? ' outside a bye' : ''}.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function TeamPanel(props: Props) {
+  const { summary, league, teams, timeline, timelineRunning, tree, result, games, isMine } = props;
+  const team = teams.get(summary.teamId);
+  const points = timeline?.points[summary.teamId] ?? [];
+  return (
+    <aside className="team-panel">
+      <header className="panel-head">
+        <TeamAvatar team={team} size={44} />
+        <div>
+          <h2>
+            {team?.name}
+            {isMine && <span className="mine-tag">you</span>}
+          </h2>
+          <p className="muted">
+            {team?.altName} · {recordText(summary.record)} · {summary.record.pointsFor.toFixed(1)}{' '}
+            PF · currently {ordinal(summary.currentSeed)}
+          </p>
+        </div>
+        <span className={`badge ${statusClass[summary.status]}`}>
+          {statusLabel[summary.status]}
+        </span>
+      </header>
+
+      <div className="kpis">
+        <div>
+          <span className="kpi-value">{pct(summary.playoffProb)}</span>
+          <span className="kpi-label">Playoffs</span>
+        </div>
+        <div>
+          <span className="kpi-value">{pct(summary.byeProb)}</span>
+          <span className="kpi-label">Bye</span>
+        </div>
+        <div>
+          <span className="kpi-value">{summary.expectedSeed.toFixed(2)}</span>
+          <span className="kpi-label">Avg seed</span>
+        </div>
+        <div>
+          <span className="kpi-value">
+            {seedSpan(summary.range.best, summary.range.worst)}
+            {!summary.range.exact && '*'}
+          </span>
+          <span className="kpi-label">Possible</span>
+        </div>
+      </div>
+
+      <Section title="Seed odds" hint="% by final seed">
+        <SeedDistribution summary={summary} league={league} />
+      </Section>
+
+      <Section title="Paths">
+        <dl className="paths">
+          <dt>Wins out</dt>
+          <dd>{pathText(summary.winOut, league.playoff.teams)}</dd>
+          <dt>Loses out</dt>
+          <dd>{pathText(summary.loseOut, league.playoff.teams)}</dd>
+        </dl>
+      </Section>
+
+      <Section title="Season timeline" hint={timelineRunning ? 'updating…' : undefined}>
+        <TimelineChart
+          points={points}
+          teamCount={league.teams.length}
+          playoffTeams={league.playoff.teams}
+          byes={league.playoff.byes}
+        />
+      </Section>
+
+      <Section title="Rooting guide" hint="next week · playoff odds swing">
+        <RootingGuide props={props} />
+      </Section>
+
+      <Section title="Clinching scenarios">
+        {result.clinchTreeAvailable ? (
+          tree.kind === 'ready' && tree.teamId === summary.teamId && tree.node ? (
+            <ClinchTree node={tree.node} teams={teams} games={games} />
+          ) : (
+            <p className="muted">Working out scenarios…</p>
+          )
+        ) : (
+          <p className="muted">
+            Too many open results to list exact scenarios. Lock some games to see them.
+          </p>
+        )}
+      </Section>
+
+      <Section title="Points race" hint="teams within reach on record">
+        <PointsRace props={props} />
+      </Section>
+
+      <Section title="Likely first-round opponent">
+        <RoundOne props={props} />
+      </Section>
+    </aside>
+  );
+}

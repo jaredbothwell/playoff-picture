@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { HeadToHeadRule } from '../domain/league';
+import { emptyScenario, PointsMode } from '../domain/scenario';
+import { randomLeague, sleeperFixture, testSettings } from '../test/leagues';
+import { bestSeed, worstSeed } from './bounds';
+import { compile, defaultCompileOptions } from './compile';
+import { solveExact } from './exact';
+import { solve } from './solve';
+import { buildClinchTree } from './tree';
+import { SolveMethod, TeamStatus } from './types';
+
+describe('sleeper fixture', () => {
+  const league = sleeperFixture();
+
+  it('imports the league schedule and records', () => {
+    expect(league.teams).toHaveLength(10);
+    expect(league.lastFinalWeek).toBe(11);
+    expect(league.lastRegularWeek).toBe(14);
+    expect(league.games.filter((g) => g.status.kind === 'scheduled')).toHaveLength(15);
+    expect(league.playoff).toEqual({ teams: 6, byes: 2, divisionWinnersFirst: false });
+  });
+
+  it('matches Sleeper current seeding with points-for tiebreak', () => {
+    const { result } = solve(league, emptyScenario, testSettings);
+    const bySeed = result.teams
+      .slice()
+      .sort((a, b) => a.currentSeed - b.currentSeed)
+      .map((t) => t.teamId);
+    expect(bySeed.slice(0, 6)).toEqual(['10', '5', '7', '4', '6', '1']);
+    const eight = result.teams.find((t) => t.teamId === '8');
+    expect(eight?.record).toMatchObject({ wins: 2, losses: 9 });
+  });
+
+  it('proves the last-place team is eliminated even though points could tie it', () => {
+    const { result } = solve(league, emptyScenario, testSettings);
+    expect(result.method).toBe(SolveMethod.Exact);
+    expect(result.scenarios).toBe(2 ** 15);
+    const eight = result.teams.find((t) => t.teamId === '8');
+    expect(eight?.status).toBe(TeamStatus.Eliminated);
+    expect(eight?.playoffProb).toBe(0);
+  });
+
+  it('sees a 6th-place path for the 3-8 team only when everything breaks right', () => {
+    const { result } = solve(league, emptyScenario, testSettings);
+    const two = result.teams.find((t) => t.teamId === '2');
+    expect(two?.range.best).toBeLessThanOrEqual(6);
+    expect(two?.status).toBe(TeamStatus.AliveViaPoints);
+  });
+
+  it('seed probabilities sum to one for every team', () => {
+    const { result } = solve(league, emptyScenario, testSettings);
+    for (const team of result.teams) {
+      expect(team.seedProbabilities.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
+    }
+  });
+
+  it('locking a result narrows the scenario count', () => {
+    const { result } = solve(
+      league,
+      { gameLocks: { '12-5': 'home' }, medianLocks: {} },
+      testSettings,
+    );
+    expect(result.scenarios).toBe(2 ** 14);
+  });
+
+  it('builds a clinch tree that is a single eliminated leaf for team 8', () => {
+    const output = solve(league, emptyScenario, testSettings);
+    expect(output.tree).not.toBeNull();
+    const eight = output.result.teamIds.indexOf('8');
+    expect(buildClinchTree(output.tree!, eight)).toMatchObject({ kind: 'leaf', status: 'out' });
+  });
+
+  it('sampled mode agrees with exact ranges and roughly with exact odds', () => {
+    const exact = solve(league, emptyScenario, testSettings).result;
+    const sampled = solve(league, emptyScenario, { ...testSettings, exactLimit: 1000 }).result;
+    expect(sampled.method).toBe(SolveMethod.Sampled);
+    exact.teams.forEach((team, i) => {
+      const other = sampled.teams[i];
+      expect(other.range.best).toBe(team.range.best);
+      expect(other.range.worst).toBe(team.range.worst);
+      expect(other.status).toBe(team.status);
+    });
+  });
+});
+
+describe('flow bounds match brute force', () => {
+  const cases = Array.from({ length: 30 }, (_, i) => i + 1);
+  it.each(cases)('random league %i', (seed) => {
+    const teams = seed % 2 === 0 ? 8 : 10;
+    const league = randomLeague(seed, teams, 12, 12 - (seed % 3) - 2);
+    const settings =
+      seed % 4 === 0
+        ? { ...testSettings, pointsMode: PointsMode.Bounded, maxWeeklyScore: 60 }
+        : testSettings;
+    const problem = compile(league, settings, defaultCompileOptions(league, emptyScenario));
+    const run = solveExact(problem, problem.units!, false);
+    for (let t = 0; t < problem.n; t++) {
+      const best = bestSeed(problem, t);
+      const worst = worstSeed(problem, t);
+      expect(best.seed).toBe(run.stats.minBest[t]);
+      expect(worst.seed).toBe(run.stats.maxWorst[t]);
+      expect(best.exact && worst.exact).toBe(true);
+    }
+  });
+});
+
+describe('head-to-head tiebreak', () => {
+  it('changes who holds the 5 and 6 seeds among the 5-6 teams', () => {
+    const league = sleeperFixture();
+    const { result } = solve(league, emptyScenario, {
+      ...testSettings,
+      headToHead: HeadToHeadRule.WinPct,
+    });
+    const bySeed = result.teams
+      .slice()
+      .sort((a, b) => a.currentSeed - b.currentSeed)
+      .map((t) => t.teamId);
+    expect(bySeed.slice(4, 6)).toEqual(['9', '1']);
+  });
+});

@@ -1,0 +1,68 @@
+export type TeamId = string;
+
+export const UNCLAIMED_OWNER = 'Unclaimed';
+
+export interface Team {
+  readonly id: TeamId;
+  readonly name: string;
+  readonly ownerName: string;
+  readonly avatarUrl: string | null;
+  readonly divisionId: string | null;
+}
+
+export type GameStatus =
+  | { readonly kind: 'final'; readonly homePoints: number; readonly awayPoints: number }
+  | { readonly kind: 'scheduled' };
+
+export interface Game {
+  readonly id: string;
+  readonly week: number;
+  readonly home: TeamId;
+  readonly away: TeamId;
+  readonly status: GameStatus;
+}
+
+export const HeadToHeadRule = {
+  None: 'none',
+  WinPct: 'winPct',
+  Sweep: 'sweep',
+} as const;
+export type HeadToHeadRule = (typeof HeadToHeadRule)[keyof typeof HeadToHeadRule];
+
+export interface Division {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface PlayoffFormat {
+  readonly teams: number;
+  readonly byes: number;
+  readonly divisionWinnersFirst: boolean;
+}
+
+export interface League {
+  readonly provider: 'sleeper';
+  readonly id: string;
+  readonly name: string;
+  readonly season: string;
+  readonly teams: readonly Team[];
+  readonly games: readonly Game[];
+  readonly firstWeek: number;
+  readonly lastRegularWeek: number;
+  readonly lastFinalWeek: number;
+  readonly playoff: PlayoffFormat;
+  readonly headToHead: HeadToHeadRule;
+  readonly medianGame: boolean;
+  readonly divisions: readonly Division[];
+}
+
+export interface LeagueProvider {
+  readonly id: League['provider'];
+  readonly label: string;
+  load(leagueId: string, signal?: AbortSignal): Promise<League>;
+}
+
+export function byesFor(playoffTeams: number): number {
+  const bracket = 2 ** Math.ceil(Math.log2(Math.max(playoffTeams, 1)));
+  return bracket - playoffTeams;
+}
