@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { actions, useAppState, type LoadState } from './app/store';
 import { LeagueView } from './ui/LeagueView';
 import { SolveStatus } from './ui/SolveStatus';
@@ -39,8 +40,9 @@ function LeagueForm({ load }: { readonly load: LoadState }) {
 export function App() {
   const state = useAppState();
   const { load } = state;
+  const [settingsOpen, setSettingsOpen] = useState(false);
   return (
-    <div className="app">
+    <div className={`app${settingsOpen ? ' settings-open' : ''}`}>
       <header className="app-head">
         <div className="brand">
           <h1>{load.kind === 'ready' ? load.league.name : 'Playoff Solver'}</h1>
@@ -53,7 +55,7 @@ export function App() {
         </div>
         {load.kind === 'ready' && <SolveStatus result={state.result} solve={state.solve} />}
         <LeagueForm load={load} />
-        <div className="segmented" role="group" aria-label="Color theme">
+        <div className="segmented theme-toggle" role="group" aria-label="Color theme">
           {themeOptions.map((o) => (
             <button
               key={o.value}
@@ -65,6 +67,14 @@ export function App() {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className="settings-toggle"
+          aria-expanded={settingsOpen}
+          onClick={() => setSettingsOpen(!settingsOpen)}
+        >
+          {settingsOpen ? 'Done' : 'Settings'}
+        </button>
       </header>
 
       {load.kind === 'ready' && state.settings ? (

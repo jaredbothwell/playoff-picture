@@ -1,6 +1,6 @@
 import type { Team } from '../domain/league';
 import type { SolveResult } from '../solver/types';
-import { pct, recordText, seedSpan, statusClass, statusLabel } from './format';
+import { pct, recordText, seedSpan, statusClass, statusLabel, statusShortLabel } from './format';
 import { SeedRangeBar } from './SeedRangeBar';
 import { TeamAvatar } from './TeamAvatar';
 
@@ -51,7 +51,14 @@ export function StandingsTable({
             ].join(' ');
             return (
               <tr key={t.teamId} className={classes} onClick={() => onFocus(t.teamId)}>
-                <td className="num muted">{t.currentSeed}</td>
+                <td className="num muted">
+                  <span className="rank-cell">
+                    <span className="rank">{t.currentSeed}</span>
+                    <span className="rank-avatar">
+                      <TeamAvatar team={team} size={28} />
+                    </span>
+                  </span>
+                </td>
                 <td>
                   <button type="button" className="team-cell" onClick={() => onFocus(t.teamId)}>
                     <TeamAvatar team={team} size={22} />
@@ -87,7 +94,10 @@ export function StandingsTable({
                   {pct(t.lastProb)}
                 </td>
                 <td>
-                  <span className={`badge ${statusClass[t.status]}`}>{statusLabel[t.status]}</span>
+                  <span className={`badge ${statusClass[t.status]}`}>
+                    <span className="label-long">{statusLabel[t.status]}</span>
+                    <span className="label-short">{statusShortLabel[t.status]}</span>
+                  </span>
                 </td>
               </tr>
             );

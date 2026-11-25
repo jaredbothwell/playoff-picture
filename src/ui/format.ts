@@ -64,6 +64,15 @@ export function outcomeText(
   return `${home} and ${away} tie`;
 }
 
+export const statusShortLabel: Readonly<Record<TeamStatus, string>> = {
+  [TeamStatus.ClinchedFirst]: 'Clinched #1',
+  [TeamStatus.ClinchedBye]: 'Clinched bye',
+  [TeamStatus.Clinched]: 'Clinched',
+  [TeamStatus.Alive]: 'Alive',
+  [TeamStatus.AliveViaPoints]: 'Needs PF',
+  [TeamStatus.Eliminated]: 'Eliminated',
+};
+
 export const statusClass: Readonly<Record<TeamStatus, string>> = {
   [TeamStatus.ClinchedFirst]: 'status-clinched',
   [TeamStatus.ClinchedBye]: 'status-clinched',

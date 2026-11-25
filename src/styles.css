@@ -161,6 +161,22 @@ button {
   color: var(--danger);
 }
 
+.settings-toggle {
+  display: none;
+  align-items: center;
+  height: var(--control-h);
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.settings-toggle[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
 .text-btn {
   padding: 0;
   border: 0;
@@ -555,6 +571,11 @@ button {
   white-space: nowrap;
 }
 
+.label-short,
+.rank-avatar {
+  display: none;
+}
+
 .status-clinched {
   background: var(--bye-bg);
   color: var(--bye);
@@ -613,7 +634,6 @@ button {
 
 .schedule tbody th {
   position: sticky;
-  overflow: hidden;
   left: 0;
   z-index: 1;
   padding-right: 8px;
@@ -622,6 +642,9 @@ button {
 }
 
 .schedule thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
   background: var(--surface-2);
 }
 
@@ -637,6 +660,10 @@ button {
 .schedule .team-name {
   flex: 1 1 0;
   max-width: none;
+  overflow: visible;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .schedule tr.focused th,
@@ -650,14 +677,14 @@ button {
 }
 
 .cell-btn {
-  display: grid;
+  display: flex;
   flex: 1;
-  grid-template-columns: 14px 16px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
   min-width: 0;
-  height: 45px;
-  padding: 0 14px;
+  height: 100%;
+  min-height: 45px;
+  padding: 6px 14px;
   border: 0;
   background: none;
   text-align: left;
@@ -668,18 +695,26 @@ button {
 }
 
 .cell-mark {
+  flex: none;
+  width: 14px;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
 
+.cell-btn .avatar {
+  flex: none;
+}
+
 .cell-opp {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .cell-prob {
+  flex: none;
   color: var(--muted);
   font-size: 12px;
 }
@@ -1322,14 +1357,22 @@ button {
     --gutter: 16px;
   }
 
+  /* Header: title, status, and a toggle that reveals league, theme, and settings */
   .app-head {
     flex-wrap: wrap;
+    gap: 6px 12px;
     height: auto;
-    padding-block: 10px;
+    padding: 12px var(--gutter);
   }
 
   .brand {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    order: 1;
+  }
+
+  .settings-toggle {
+    display: inline-flex;
+    order: 2;
   }
 
   .solve-status {
@@ -1338,18 +1381,60 @@ button {
     margin-left: 0;
   }
 
-  .league-form {
-    margin-left: 0;
+  .app-head .league-form,
+  .app-head .theme-toggle {
+    display: none;
   }
 
-  .league-form input {
-    width: 140px;
+  .settings-open .app-head .league-form {
+    display: flex;
+    flex: 1 1 100%;
+    order: 4;
+    margin: 6px 0 0;
+  }
+
+  .settings-open .league-form input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .settings-open .app-head .theme-toggle {
+    display: flex;
+    flex: 1 1 100%;
+    order: 5;
+  }
+
+  .theme-toggle button {
+    flex: 1;
+  }
+
+  .app:not(.settings-open) .toolbar {
+    display: none;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .toolbar select,
+  .toolbar .narrow input {
+    width: 100%;
+    max-width: none;
+  }
+
+  .toolbar .segmented button {
+    flex: 1;
   }
 
   .section-head {
     flex-wrap: wrap;
+    gap: 4px 12px;
   }
 
+  /* Standings: name, seed bar, and status on top; numbers in a thin line below */
   .standings thead {
     display: none;
   }
@@ -1361,9 +1446,10 @@ button {
 
   .standings tr {
     display: grid;
-    grid-template-columns: 20px repeat(3, minmax(0, 1fr));
-    gap: 6px 10px;
-    padding: 10px var(--gutter);
+    grid-template-columns: 54px 40px minmax(0, 1fr) 82px 76px;
+    gap: 2px 8px;
+    align-items: center;
+    padding: 8px var(--gutter);
     border-bottom: 1px solid var(--border);
   }
 
@@ -1380,71 +1466,189 @@ button {
     text-align: left !important;
   }
 
+  .standings td:nth-child(8),
+  .standings td:nth-child(9),
+  .standings .range-text {
+    display: none;
+  }
+
   .standings td:nth-child(1) {
-    grid-area: 1 / 1 / 5 / 2;
-    padding-top: 2px;
+    grid-area: 1 / 1 / 3 / 2;
+    font-size: 12px;
+  }
+
+  .rank-cell {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .rank {
+    width: 16px;
+  }
+
+  .standings .rank-avatar {
+    display: inline-flex;
+  }
+
+  .standings td:nth-child(2) .avatar {
+    display: none;
   }
 
   .standings td:nth-child(2) {
     grid-area: 1 / 2 / 2 / 4;
-  }
-
-  .standings td:nth-child(10) {
-    grid-area: 1 / 4;
-    text-align: right !important;
+    min-width: 0;
   }
 
   .standings td:nth-child(5) {
-    grid-area: 2 / 2 / 3 / 5;
+    grid-area: 1 / 4;
+  }
+
+  .standings td:nth-child(10) {
+    grid-area: 1 / 5;
+    justify-self: end;
+  }
+
+  .standings .label-long {
+    display: none;
+  }
+
+  .standings .label-short {
+    display: inline;
+  }
+
+  .standings td:nth-child(10) .badge {
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+
+  .standings td:nth-child(3),
+  .standings td:nth-child(4),
+  .standings td:nth-child(6),
+  .standings td:nth-child(7) {
+    font-size: 12px;
+    line-height: 16px;
   }
 
   .standings td:nth-child(3) {
-    grid-area: 3 / 2;
+    grid-area: 2 / 2;
+    color: var(--muted);
   }
 
   .standings td:nth-child(4) {
-    grid-area: 3 / 3;
+    grid-area: 2 / 3;
   }
 
   .standings td:nth-child(6) {
-    grid-area: 3 / 4;
+    grid-area: 2 / 4;
   }
 
   .standings td:nth-child(7) {
-    grid-area: 4 / 2;
-  }
-
-  .standings td:nth-child(8) {
-    grid-area: 4 / 3;
-  }
-
-  .standings td:nth-child(9) {
-    grid-area: 4 / 4;
-  }
-
-  .standings td[data-label]::before {
-    content: attr(data-label);
-    display: block;
+    grid-area: 2 / 5;
     color: var(--muted);
-    font-size: 11px;
+    text-align: right !important;
+  }
+
+  .standings td:nth-child(4)::after {
+    content: ' PF';
+  }
+
+  .standings td:nth-child(6)::before {
+    content: 'In ';
+    color: var(--muted);
     font-weight: 400;
   }
 
+  .standings td:nth-child(7)::before {
+    content: 'Bye ';
+  }
+
+  .standings .seed-cell {
+    width: 7px;
+    height: 12px;
+  }
+
+  .standings .team-cell {
+    max-width: 100%;
+  }
+
+  .standings .team-name {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
   .schedule {
-    width: 700px;
+    width: 780px;
+    font-size: 13px;
+  }
+
+  .cell-btn {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  .cell-open .cell-mark {
+    display: none;
   }
 
   .schedule thead th:first-child,
   .schedule tbody th {
-    width: 130px;
+    width: 165px;
   }
 
   .impacts {
     grid-template-columns: minmax(0, 1fr);
+    padding: 16px var(--gutter);
+  }
+
+  .impact {
+    padding: 12px;
+  }
+
+  .impact-head {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .impact-title h3 {
+    white-space: normal;
   }
 
   .impact-row {
-    grid-template-columns: 96px minmax(0, 1fr) 40px;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 2px 10px;
+    height: auto;
+    padding: 6px 0;
+  }
+
+  .impact-row .impact-team {
+    grid-column: 1 / -1;
+  }
+
+  .impact-row .track {
+    height: 22px;
+  }
+
+  .impact-axis > span:first-child {
+    display: none;
+  }
+
+  .impact-axis {
+    height: auto;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpis > div:nth-child(3) {
+    padding-left: var(--gutter);
+    border-left: 0;
+  }
+
+  .kpis > div:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
   }
 }
