@@ -238,9 +238,11 @@ export function TeamPanel(props: Props) {
             {team?.name}
             {isMine && <span className="mine-tag">you</span>}
           </h2>
-          <p className="muted">
-            {team?.altName} · {recordText(summary.record)} · {summary.record.pointsFor.toFixed(1)}{' '}
-            PF · currently {ordinal(summary.currentSeed)}
+          <p className="muted">{team?.altName}</p>
+          <p className="panel-meta">
+            <span>{recordText(summary.record)}</span>
+            <span>{summary.record.pointsFor.toFixed(1)} PF</span>
+            <span>{ordinal(summary.currentSeed)} in standings now</span>
           </p>
         </div>
         <span className={`badge ${statusClass[summary.status]}`}>
