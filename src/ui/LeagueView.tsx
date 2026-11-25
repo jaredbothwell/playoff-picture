@@ -120,10 +120,11 @@ export function LeagueView(props: Props) {
               <div className="section-head">
                 <h2>Biggest games</h2>
                 <span className="hint">
-                  Playoff odds for the teams each result moves most. Swing is in percentage points.
+                  Next week first. Playoff odds for the teams each result moves most, in percentage
+                  points.
                 </span>
               </div>
-              <BiggestGames result={result} teams={teams} games={games} focusTeamId={focusTeamId} />
+              <BiggestGames result={result} teams={teams} focusTeamId={focusTeamId} />
             </section>
           )}
         </main>

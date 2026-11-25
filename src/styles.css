@@ -768,11 +768,46 @@ button {
 
 /* Biggest games */
 
+.impact-week + .impact-week {
+  border-top: 1px solid var(--border);
+}
+
+.impact-week summary {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 16px var(--gutter) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.impact-week summary::-webkit-details-marker {
+  display: none;
+}
+
+.impact-week summary::before {
+  content: '▸';
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.impact-week[open] summary::before {
+  content: '▾';
+}
+
+.impact-week summary h3 {
+  font-size: 14px;
+}
+
+.impact-week:not([open]) summary {
+  padding-bottom: 16px;
+}
+
 .impacts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
   gap: 16px;
-  padding: 20px var(--gutter) var(--gutter);
+  padding: 14px var(--gutter) var(--gutter);
 }
 
 .impact {

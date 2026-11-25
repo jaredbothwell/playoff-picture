@@ -1,4 +1,4 @@
-import type { Game, Team } from '../domain/league';
+import type { Team } from '../domain/league';
 import { Outcome } from '../domain/scenario';
 import type { GameImpact, OutcomeImpact, SolveResult } from '../solver/types';
 import { pct, signedPct, teamName } from './format';
@@ -7,11 +7,9 @@ import { TeamAvatar } from './TeamAvatar';
 interface Props {
   readonly result: SolveResult;
   readonly teams: ReadonlyMap<string, Team>;
-  readonly games: ReadonlyMap<string, Game>;
   readonly focusTeamId: string | null;
 }
 
-const MAX_GAMES = 6;
 const MAX_TEAMS = 5;
 const MIN_LEVERAGE = 0.005;
 const MIN_CHANGE = 0.005;
@@ -50,7 +48,7 @@ function rowsFor(
 }
 
 function GameChart({ impact, props }: { readonly impact: GameImpact; readonly props: Props }) {
-  const { result, teams, games, focusTeamId } = props;
+  const { result, teams, focusTeamId } = props;
   const home = impact.outcomes.find((o) => o.outcome === Outcome.Home);
   const away = impact.outcomes.find((o) => o.outcome === Outcome.Away);
   if (!home || !away) return null;
@@ -62,7 +60,6 @@ function GameChart({ impact, props }: { readonly impact: GameImpact; readonly pr
     <article className="impact">
       <header className="impact-head">
         <div className="impact-title">
-          <span className="muted">Wk {games.get(impact.gameId)?.week}</span>
           <h3>
             {homeName} <span className="muted">vs</span> {awayName}
           </h3>
@@ -132,18 +129,35 @@ function GameChart({ impact, props }: { readonly impact: GameImpact; readonly pr
 }
 
 export function BiggestGames(props: Props) {
-  const ranked = props.result.games
-    .filter((g) => g.leverage >= MIN_LEVERAGE)
-    .slice()
-    .sort((a, b) => b.leverage - a.leverage)
-    .slice(0, MAX_GAMES);
-  if (ranked.length === 0) {
+  const weeks = [...new Set(props.result.games.map((g) => g.week))].sort((a, b) => a - b);
+  const groups = weeks
+    .map((week) => ({
+      week,
+      games: props.result.games
+        .filter((g) => g.week === week && g.leverage >= MIN_LEVERAGE)
+        .sort((a, b) => b.leverage - a.leverage),
+    }))
+    .filter((group) => group.games.length > 0);
+  if (groups.length === 0) {
     return <p className="muted empty">No remaining game changes anyone’s playoff odds.</p>;
   }
   return (
-    <div className="impacts">
-      {ranked.map((impact) => (
-        <GameChart key={impact.gameId} impact={impact} props={props} />
+    <div className="impact-weeks">
+      {groups.map((group, i) => (
+        <details key={group.week} className="impact-week" open={i === 0}>
+          <summary>
+            <h3>Week {group.week}</h3>
+            <span className="hint">
+              {i === 0 ? 'Up next · ' : ''}
+              {group.games.length} {group.games.length === 1 ? 'game matters' : 'games matter'}
+            </span>
+          </summary>
+          <div className="impacts">
+            {group.games.map((impact) => (
+              <GameChart key={impact.gameId} impact={impact} props={props} />
+            ))}
+          </div>
+        </details>
       ))}
     </div>
   );
