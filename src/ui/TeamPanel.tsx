@@ -39,7 +39,7 @@ function pathText(range: SeedRange | null, playoffTeams: number): string {
       : range.best > playoffTeams
         ? 'still eliminated'
         : 'still needs help';
-  return `${seedSpan(range.best, range.worst)} · ${where}`;
+  return `${seedSpan(range.best, range.worst)}, ${where}`;
 }
 
 function Section({
@@ -100,51 +100,54 @@ function SeedDistribution({
   );
 }
 
-function RootingGuide({ props }: { readonly props: Props }) {
-  const { result, summary, teams, games } = props;
+interface RootingRow {
+  readonly gameId: string;
+  readonly outcome: Outcome;
+  readonly delta: number;
+  readonly seedDelta: number;
+}
+
+function rootingRows({ result, summary }: Props): RootingRow[] {
   const index = result.teamIds.indexOf(summary.teamId);
   const nextWeek = Math.min(...result.games.map((g) => g.week));
-  const rows = result.games
+  return result.games
     .filter((g) => g.week === nextWeek)
-    .map((g) => {
+    .flatMap((g) => {
       const options = g.outcomes
         .filter((o) => o.outcome !== Outcome.Tie)
         .map((o) => ({ outcome: o.outcome, p: o.playoffProb[index], seed: o.expectedSeed[index] }))
         .sort((a, b) => b.p - a.p || a.seed - b.seed);
       const best = options[0];
       const worst = options[options.length - 1];
-      return {
-        game: g,
-        best,
-        delta: best && worst ? best.p - worst.p : 0,
-        seedDelta: best && worst ? worst.seed - best.seed : 0,
-      };
+      if (!best || !worst) return [];
+      const delta = best.p - worst.p;
+      const seedDelta = worst.seed - best.seed;
+      if (delta < 0.0005 && seedDelta < 0.01) return [];
+      return [{ gameId: g.gameId, outcome: best.outcome, delta, seedDelta }];
     })
     .sort((a, b) => b.delta - a.delta || b.seedDelta - a.seedDelta);
-  if (rows.length === 0) return <p className="muted">Every remaining game is locked.</p>;
+}
+
+function RootingGuide({
+  rows,
+  props,
+}: {
+  readonly rows: readonly RootingRow[];
+  readonly props: Props;
+}) {
   return (
     <ul className="rooting">
-      {rows.map(({ game, best, delta, seedDelta }) => {
-        const g = games.get(game.gameId);
-        const matters = delta >= 0.0005 || seedDelta >= 0.01;
+      {rows.map(({ gameId, outcome, delta, seedDelta }) => {
+        const game = props.games.get(gameId);
         return (
-          <li key={game.gameId} className={matters ? '' : 'irrelevant'}>
+          <li key={gameId}>
             <span className="rooting-text">
-              {matters && best && g ? (
-                outcomeText(teams, g, best.outcome)
-              ) : (
-                <>
-                  {teamName(teams, game.home)} vs {teamName(teams, game.away)}
-                  <span className="muted"> · doesn’t matter</span>
-                </>
-              )}
+              {game ? outcomeText(props.teams, game, outcome) : gameId}
             </span>
-            {matters && (
-              <span className="rooting-delta">
-                <strong>{signedPct(delta)}%</strong>
-                <span className="muted"> odds · {seedDelta.toFixed(2)} seeds</span>
-              </span>
-            )}
+            <span className="rooting-delta">
+              <strong>{signedPct(delta)}%</strong>
+              <span className="muted"> odds, {seedDelta.toFixed(2)} seeds</span>
+            </span>
           </li>
         );
       })}
@@ -225,6 +228,7 @@ export function TeamPanel(props: Props) {
   const { summary, league, teams, timeline, timelineRunning, tree, result, games, isMine } = props;
   const team = teams.get(summary.teamId);
   const points = timeline?.points[summary.teamId] ?? [];
+  const rooting = rootingRows(props);
   return (
     <aside className="team-panel">
       <header className="panel-head">
@@ -288,14 +292,22 @@ export function TeamPanel(props: Props) {
         />
       </Section>
 
-      <Section title="Rooting guide" hint="next week · playoff odds swing">
-        <RootingGuide props={props} />
-      </Section>
+      {rooting.length > 0 && (
+        <Section title="Rooting guide" hint="Next week, biggest swing first">
+          <RootingGuide rows={rooting} props={props} />
+        </Section>
+      )}
 
       <Section title="Clinching scenarios">
         {result.clinchTreeAvailable ? (
           tree.kind === 'ready' && tree.teamId === summary.teamId && tree.node ? (
-            <ClinchTree node={tree.node} teams={teams} games={games} />
+            <ClinchTree
+              key={summary.teamId}
+              node={tree.node}
+              teamId={summary.teamId}
+              teams={teams}
+              games={games}
+            />
           ) : (
             <p className="muted">Working out scenarios…</p>
           )

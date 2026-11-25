@@ -3,10 +3,7 @@ import { emptyScenario, type Scenario, type SolverSettings } from '../domain/sce
 import { bestSeed, worstSeed } from './bounds';
 import { compile } from './compile';
 import { Ranker } from './rank';
-import { simulate } from './simulate';
 import { TimelineKind, type Timeline, type TimelinePoint } from './types';
-
-const HISTORY_SAMPLES = 1500;
 
 export function computeTimeline(
   league: League,
@@ -61,25 +58,15 @@ export function computeTimeline(
       seeds = ranker.seed.slice();
     }
 
-    const odds =
-      past && outlook.scheduled.length > 0 ? simulate(outlook, HISTORY_SAMPLES, week) : null;
-
     teamIds.forEach((id, t) => {
       const best = bestSeed(outlook, t).seed;
       const worst = worstSeed(outlook, t).seed;
-      let playoffProb: number | null = null;
-      if (odds) {
-        let inW = 0;
-        for (let s = 0; s < outlook.playoffTeams; s++) inW += odds.seedW[t * outlook.n + s];
-        playoffProb = inW / odds.total;
-      }
       points[id].push({
         week,
         kind: past ? TimelineKind.Past : TimelineKind.Future,
         seed: seeds ? seeds[t] + 1 : null,
         best: best + 1,
         worst: worst + 1,
-        playoffProb,
       });
     });
     onProgress?.(weeks.length / total);

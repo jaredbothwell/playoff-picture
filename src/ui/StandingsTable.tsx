@@ -59,8 +59,12 @@ export function StandingsTable({
                     {t.teamId === myTeamId && <span className="mine-tag">you</span>}
                   </button>
                 </td>
-                <td className="num">{recordText(t.record)}</td>
-                <td className="num muted">{t.record.pointsFor.toFixed(1)}</td>
+                <td className="num" data-label="Record">
+                  {recordText(t.record)}
+                </td>
+                <td className="num muted" data-label="PF">
+                  {t.record.pointsFor.toFixed(1)}
+                </td>
                 <td>
                   <div className="range-cell">
                     <SeedRangeBar team={t} playoffTeams={playoffTeams} byes={byes} />
@@ -70,10 +74,18 @@ export function StandingsTable({
                     </span>
                   </div>
                 </td>
-                <td className="num strong">{pct(t.playoffProb)}</td>
-                <td className="num">{pct(t.byeProb)}</td>
-                <td className="num">{pct(t.firstProb)}</td>
-                <td className="num muted">{pct(t.lastProb)}</td>
+                <td className="num strong" data-label="Playoffs">
+                  {pct(t.playoffProb)}
+                </td>
+                <td className="num" data-label="Bye">
+                  {pct(t.byeProb)}
+                </td>
+                <td className="num" data-label="#1">
+                  {pct(t.firstProb)}
+                </td>
+                <td className="num muted" data-label="Last">
+                  {pct(t.lastProb)}
+                </td>
                 <td>
                   <span className={`badge ${statusClass[t.status]}`}>{statusLabel[t.status]}</span>
                 </td>

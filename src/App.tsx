@@ -1,5 +1,13 @@
 import { actions, useAppState, type LoadState } from './app/store';
 import { LeagueView } from './ui/LeagueView';
+import { SolveStatus } from './ui/SolveStatus';
+import { ThemeMode } from './ui/theme';
+
+const themeOptions: readonly { value: ThemeMode; label: string }[] = [
+  { value: ThemeMode.Auto, label: 'Auto' },
+  { value: ThemeMode.Light, label: 'Light' },
+  { value: ThemeMode.Dark, label: 'Dark' },
+];
 
 function LeagueForm({ load }: { readonly load: LoadState }) {
   const current =
@@ -35,20 +43,28 @@ export function App() {
     <div className="app">
       <header className="app-head">
         <div className="brand">
-          <span className="logo" aria-hidden>
-            ◆
-          </span>
-          <div>
-            <h1>{load.kind === 'ready' ? load.league.name : 'Playoff Solver'}</h1>
-            {load.kind === 'ready' && (
-              <p className="muted">
-                {load.league.season} · week {load.league.lastFinalWeek} final ·{' '}
-                {load.league.lastRegularWeek - load.league.lastFinalWeek} weeks left
-              </p>
-            )}
-          </div>
+          <h1>{load.kind === 'ready' ? load.league.name : 'Playoff Solver'}</h1>
+          {load.kind === 'ready' && (
+            <p className="muted">
+              {load.league.season} · week {load.league.lastFinalWeek} final ·{' '}
+              {load.league.lastRegularWeek - load.league.lastFinalWeek} weeks left
+            </p>
+          )}
         </div>
+        {load.kind === 'ready' && <SolveStatus result={state.result} solve={state.solve} />}
         <LeagueForm load={load} />
+        <div className="segmented" role="group" aria-label="Color theme">
+          {themeOptions.map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={state.themeMode === o.value}
+              onClick={() => actions.setThemeMode(o.value)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
       </header>
 
       {load.kind === 'ready' && state.settings ? (

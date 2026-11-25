@@ -118,3 +118,40 @@ describe('head-to-head tiebreak', () => {
     expect(bySeed.slice(4, 6)).toEqual(['9', '1']);
   });
 });
+
+describe('probabilities agree with seed ranges', () => {
+  const league = sleeperFixture();
+  const settings = { ...testSettings, pointsMode: PointsMode.Bounded, maxWeeklyScore: 210 };
+
+  it('reports exactly 100% for clinched teams and 0% for eliminated ones', () => {
+    const { result } = solve(league, emptyScenario, settings);
+    for (const team of result.teams) {
+      if (team.status === TeamStatus.Clinched || team.status === TeamStatus.ClinchedBye) {
+        expect(team.playoffProb).toBe(1);
+      }
+      if (team.status === TeamStatus.Eliminated) expect(team.playoffProb).toBe(0);
+    }
+  });
+
+  it('never gives probability to a seed outside the possible range', () => {
+    const { result } = solve(league, emptyScenario, settings);
+    for (const team of result.teams) {
+      team.seedProbabilities.forEach((p, i) => {
+        if (i + 1 < team.range.best || i + 1 > team.range.worst) expect(p).toBe(0);
+      });
+    }
+  });
+
+  it('spreads a points-for tie across the tied seeds instead of one projected order', () => {
+    const locks = Object.fromEntries(
+      league.games.filter((g) => g.status.kind === 'scheduled').map((g) => [g.id, 'home' as const]),
+    );
+    const { result } = solve(league, { gameLocks: locks, medianLocks: {} }, settings);
+    const tied = result.teams.filter((t) => t.range.best !== t.range.worst);
+    expect(tied.length).toBeGreaterThan(0);
+    for (const team of tied) {
+      const possible = team.seedProbabilities.filter((p) => p > 0);
+      expect(possible.length).toBeGreaterThan(1);
+    }
+  });
+});

@@ -1,20 +1,14 @@
 import { HeadToHeadRule, type Team } from '../domain/league';
 import { PointsMode, ProbabilityModel, type SolverSettings } from '../domain/scenario';
-import type { SolveState } from '../app/store';
-import { SolveMethod, type SolveResult } from '../solver/types';
-import { compactCount, scientific } from './format';
+import { compactCount } from './format';
 import { NameMode } from './names';
 
 interface Props {
   readonly settings: SolverSettings;
-  readonly result: SolveResult | null;
-  readonly solve: SolveState;
   readonly teams: readonly Team[];
   readonly myTeamId: string | null;
-  readonly lockCount: number;
   readonly onSettings: (patch: Partial<SolverSettings>) => void;
   readonly onMyTeam: (teamId: string | null) => void;
-  readonly onClearLocks: () => void;
   readonly nameMode: NameMode;
   readonly onNameMode: (mode: NameMode) => void;
 }
@@ -28,44 +22,17 @@ const exactLimits = [16, 18, 20, 22];
 const sampleCounts = [20000, 50000, 100000, 250000];
 
 const headToHeadOptions: readonly { value: HeadToHeadRule; label: string }[] = [
-  { value: HeadToHeadRule.None, label: 'Points for (Sleeper)' },
-  { value: HeadToHeadRule.WinPct, label: 'Head-to-head win %, then points' },
-  { value: HeadToHeadRule.Sweep, label: 'Head-to-head sweep, then points' },
+  { value: HeadToHeadRule.None, label: 'Points for' },
+  { value: HeadToHeadRule.WinPct, label: 'H2H win %, then PF' },
+  { value: HeadToHeadRule.Sweep, label: 'H2H sweep, then PF' },
 ];
 
 function parseHeadToHead(value: string): HeadToHeadRule {
   return headToHeadOptions.find((o) => o.value === value)?.value ?? HeadToHeadRule.None;
 }
 
-function SolveBadge({ result, solve }: Pick<Props, 'result' | 'solve'>) {
-  if (solve.kind === 'running') {
-    return (
-      <span className="solve-badge running">Solving… {Math.round(solve.progress * 100)}%</span>
-    );
-  }
-  if (solve.kind === 'error') return <span className="solve-badge error">{solve.message}</span>;
-  if (!result) return null;
-  const ms = `${Math.round(result.elapsedMs)} ms`;
-  return result.method === SolveMethod.Exact ? (
-    <span
-      className="solve-badge exact"
-      title="Every combination of remaining results was evaluated"
-    >
-      Exact · {compactCount(result.scenarios)} scenarios · {ms}
-    </span>
-  ) : (
-    <span
-      className="solve-badge sampled"
-      title="Ranges come from exact max-flow bounds; odds come from simulation"
-    >
-      Simulated · {compactCount(result.scenarios)} runs of {scientific(result.spaceLog2)} scenarios
-      · {ms}
-    </span>
-  );
-}
-
 export function Toolbar(props: Props) {
-  const { settings, teams, myTeamId, lockCount, onSettings, onMyTeam, onClearLocks } = props;
+  const { settings, teams, myTeamId, onSettings, onMyTeam } = props;
   return (
     <div className="toolbar">
       <div className="field">
@@ -86,7 +53,7 @@ export function Toolbar(props: Props) {
       <label>
         <span>My team</span>
         <select value={myTeamId ?? ''} onChange={(e) => onMyTeam(e.target.value || null)}>
-          <option value="">—</option>
+          <option value="">None</option>
           {teams.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
@@ -108,7 +75,7 @@ export function Toolbar(props: Props) {
         </select>
       </label>
       <label>
-        <span>Points-for ties</span>
+        <span>PF tiebreak</span>
         <select
           value={settings.pointsMode}
           onChange={(e) =>
@@ -117,13 +84,13 @@ export function Toolbar(props: Props) {
             })
           }
         >
-          <option value={PointsMode.Bounded}>Capped weekly score</option>
-          <option value={PointsMode.Open}>Anything possible</option>
+          <option value={PointsMode.Bounded}>Weekly cap</option>
+          <option value={PointsMode.Open}>No cap</option>
         </select>
       </label>
       {settings.pointsMode === PointsMode.Bounded && (
         <label className="narrow">
-          <span>Max / week</span>
+          <span>Cap</span>
           <input
             type="number"
             min={50}
@@ -180,21 +147,16 @@ export function Toolbar(props: Props) {
           ))}
         </select>
       </label>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={settings.includeTies}
-          onChange={(e) => onSettings({ includeTies: e.target.checked })}
-        />
-        <span>Ties possible</span>
-      </label>
-      <div className="toolbar-end">
-        <SolveBadge result={props.result} solve={props.solve} />
-        {lockCount > 0 && (
-          <button type="button" className="ghost" onClick={onClearLocks}>
-            Clear {lockCount} locked
-          </button>
-        )}
+      <div className="field">
+        <span>Ties</span>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={settings.includeTies}
+            onChange={(e) => onSettings({ includeTies: e.target.checked })}
+          />
+          Possible
+        </label>
       </div>
     </div>
   );

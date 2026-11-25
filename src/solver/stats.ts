@@ -1,3 +1,4 @@
+import type { PointsTieOdds } from './pointsOdds';
 import type { Ranker } from './rank';
 
 export interface TeamProgress {
@@ -26,6 +27,8 @@ export class Stats {
   readonly winOutWorst: Int32Array;
   readonly loseOutBest: Int32Array;
   readonly loseOutWorst: Int32Array;
+  private readonly inProb: Float64Array;
+  private readonly meanSeed: Float64Array;
 
   constructor(n: number, nGames: number, playoffTeams: number, byes: number) {
     this.n = n;
@@ -45,16 +48,43 @@ export class Stats {
     this.winOutWorst = new Int32Array(n).fill(-1);
     this.loseOutBest = new Int32Array(n).fill(n);
     this.loseOutWorst = new Int32Array(n).fill(-1);
+    this.inProb = new Float64Array(n);
+    this.meanSeed = new Float64Array(n);
   }
 
-  add(w: number, ranker: Ranker, outcomes: Int8Array, progress: TeamProgress | null): void {
-    const { n, playoffTeams: p, byes } = this;
-    const { seed, best, worst, order } = ranker;
+  add(
+    w: number,
+    ranker: Ranker,
+    outcomes: Int8Array,
+    progress: TeamProgress | null,
+    tieOdds: PointsTieOdds | null = null,
+  ): void {
+    const { n, playoffTeams: p, byes, inProb, meanSeed } = this;
+    const { seed, best, worst, order, tieStart, tieSize } = ranker;
     this.total += w;
     this.count++;
     for (let t = 0; t < n; t++) {
       const s = seed[t];
-      this.seedW[t * n + s] += w;
+      const k = tieSize[t];
+      if (k > 1 && tieOdds) {
+        const gs = tieStart[t];
+        const dist = tieOdds.distribution(order, gs, k);
+        let pin = 0;
+        let mean = 0;
+        for (let j = 0; j < k; j++) {
+          const q = dist[t * k + j];
+          if (q === 0) continue;
+          this.seedW[t * n + gs + j] += w * q;
+          if (gs + j < p) pin += q;
+          mean += q * (gs + j);
+        }
+        inProb[t] = pin;
+        meanSeed[t] = mean;
+      } else {
+        this.seedW[t * n + s] += w;
+        inProb[t] = s < p ? 1 : 0;
+        meanSeed[t] = s;
+      }
       if (best[t] < this.minBest[t]) this.minBest[t] = best[t];
       if (worst[t] > this.maxWorst[t]) this.maxWorst[t] = worst[t];
       if (worst[t] < p) this.inW[t] += w;
@@ -78,9 +108,8 @@ export class Stats {
       this.gameW[slot] += w;
       const offset = slot * n;
       for (let t = 0; t < n; t++) {
-        const s = seed[t];
-        if (s < p) this.gamePlayoffW[offset + t] += w;
-        this.gameSeedW[offset + t] += w * s;
+        this.gamePlayoffW[offset + t] += w * inProb[t];
+        this.gameSeedW[offset + t] += w * meanSeed[t];
       }
     }
   }

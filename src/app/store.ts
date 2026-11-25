@@ -15,7 +15,16 @@ import { SolverClient, SupersededError } from '../solver/client';
 import { defaultWeeklyCap } from '../solver/model';
 import type { ClinchNode, SolveResult, Timeline } from '../solver/types';
 import type { NameMode } from '../ui/names';
-import { lastLeagueId, loadNameMode, loadPrefs, saveNameMode, savePrefs } from './persistence';
+import { applyTheme, type ThemeMode } from '../ui/theme';
+import {
+  lastLeagueId,
+  loadNameMode,
+  loadPrefs,
+  loadThemeMode,
+  saveNameMode,
+  savePrefs,
+  saveThemeMode,
+} from './persistence';
 
 export type LoadState =
   | { readonly kind: 'idle' }
@@ -45,6 +54,7 @@ export interface AppState {
   readonly timelineRunning: boolean;
   readonly tree: TreeState;
   readonly nameMode: NameMode;
+  readonly themeMode: ThemeMode;
 }
 
 const initialState: AppState = {
@@ -59,6 +69,7 @@ const initialState: AppState = {
   timelineRunning: false,
   tree: { kind: 'none' },
   nameMode: loadNameMode(),
+  themeMode: loadThemeMode(),
 };
 
 let state = initialState;
@@ -175,6 +186,7 @@ export const actions = {
     setState({
       ...initialState,
       nameMode: state.nameMode,
+      themeMode: state.themeMode,
       load: { kind: 'loading', leagueId: id },
     });
     const url = new URL(window.location.href);
@@ -238,6 +250,12 @@ export const actions = {
     requestTree(state.focusTeamId);
   },
 
+  setThemeMode(themeMode: ThemeMode): void {
+    setState({ themeMode });
+    applyTheme(themeMode);
+    saveThemeMode(themeMode);
+  },
+
   setNameMode(nameMode: NameMode): void {
     setState({ nameMode });
     saveNameMode(nameMode);
@@ -249,6 +267,8 @@ export const actions = {
     requestTree(teamId);
   },
 };
+
+applyTheme(state.themeMode);
 
 const startupLeague = new URLSearchParams(window.location.search).get('league') ?? lastLeagueId();
 if (startupLeague) actions.loadLeague(startupLeague);

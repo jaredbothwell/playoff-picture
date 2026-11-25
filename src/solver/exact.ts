@@ -1,4 +1,5 @@
 import { AWAY, cloneRecords, HOME, type Problem, type Unit, type UnitOption } from './compile';
+import { PointsTieOdds } from './pointsOdds';
 import { Ranker } from './rank';
 import { Stats, type TeamProgress } from './stats';
 
@@ -32,6 +33,7 @@ export function solveExact(
   const { n, playoffTeams: p, openGames, projPf } = problem;
   const total = leafCount(units);
   const ranker = new Ranker(problem);
+  const tieOdds = new PointsTieOdds(problem);
   const stats = new Stats(n, openGames.length, p, problem.byes);
   const rec = cloneRecords(problem.base);
   const { score2, h2hPts, h2hGames } = rec;
@@ -74,7 +76,7 @@ export function solveExact(
   const visit = (u: number, weight: number): void => {
     if (u === units.length) {
       ranker.rank(score2, h2hPts, h2hGames, projPf);
-      stats.add(weight, ranker, outcomes, progress);
+      stats.add(weight, ranker, outcomes, progress, tieOdds);
       if (leafStatus) {
         const offset = leaf * n;
         for (let t = 0; t < n; t++) {

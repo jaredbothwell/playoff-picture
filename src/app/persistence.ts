@@ -9,10 +9,12 @@ import {
 } from '../domain/scenario';
 import { isRecord } from '../providers/guards';
 import { NameMode } from '../ui/names';
+import { ThemeMode } from '../ui/theme';
 
 const PREFIX = 'playoff-solver';
 const LAST_LEAGUE = `${PREFIX}:last-league`;
 const NAME_MODE = `${PREFIX}:name-mode`;
+const THEME_MODE = `${PREFIX}:theme`;
 
 export interface LeaguePrefs {
   readonly scenario: Scenario;
@@ -96,4 +98,13 @@ export function loadNameMode(): NameMode {
 
 export function saveNameMode(mode: NameMode): void {
   write(NAME_MODE, mode);
+}
+
+export function loadThemeMode(): ThemeMode {
+  const value = read(THEME_MODE);
+  return value === ThemeMode.Light || value === ThemeMode.Dark ? value : ThemeMode.Auto;
+}
+
+export function saveThemeMode(mode: ThemeMode): void {
+  write(THEME_MODE, mode);
 }

@@ -8,70 +8,61 @@ interface Props {
   readonly byes: number;
 }
 
-const WIDTH = 640;
-const HEIGHT = 280;
-const M = { top: 14, right: 14, bottom: 46, left: 34 };
+const WIDTH = 388;
+const LEFT = 22;
+const RIGHT = 4;
+const TOP = 6;
+const ROW = 17;
+const AXIS = 22;
 
 export function TimelineChart({ points, teamCount, playoffTeams, byes }: Props) {
   if (points.length === 0) return null;
-  const innerW = WIDTH - M.left - M.right;
-  const innerH = HEIGHT - M.top - M.bottom;
+  const innerW = WIDTH - LEFT - RIGHT;
+  const chartH = ROW * teamCount;
   const step = innerW / points.length;
-  const x = (i: number) => M.left + step * (i + 0.5);
-  const y = (seed: number) => M.top + ((seed - 0.5) / teamCount) * innerH;
-  const bandW = Math.min(step * 0.56, 22);
+  const x = (i: number) => LEFT + step * (i + 0.5);
+  const y = (seed: number) => TOP + (seed - 0.5) * ROW;
+  const bandW = Math.min(step * 0.5, 12);
   const lastPast = points.reduce((acc, p, i) => (p.kind === TimelineKind.Past ? i : acc), -1);
   const seedPath = points
     .map((p, i) => (p.seed === null ? null : `${x(i)},${y(p.seed)}`))
     .filter((v) => v !== null);
+  const axisY = TOP + chartH + 14;
+  const height = TOP + chartH + AXIS;
 
   return (
     <figure className="timeline">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Seed timeline by week">
-        <rect
-          className="zone-in-bg"
-          x={M.left}
-          y={M.top}
-          width={innerW}
-          height={(playoffTeams / teamCount) * innerH}
-        />
+      <svg viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label="Seed by week">
+        <rect className="zone-in-bg" x={LEFT} y={TOP} width={innerW} height={playoffTeams * ROW} />
         {byes > 0 && (
-          <rect
-            className="zone-bye-bg"
-            x={M.left}
-            y={M.top}
-            width={innerW}
-            height={(byes / teamCount) * innerH}
-          />
+          <rect className="zone-bye-bg" x={LEFT} y={TOP} width={innerW} height={byes * ROW} />
         )}
         {Array.from({ length: teamCount }, (_, i) => i + 1).map((seed) => (
-          <g key={seed}>
-            <line className="grid" x1={M.left} x2={WIDTH - M.right} y1={y(seed)} y2={y(seed)} />
-            <text
-              className="axis"
-              x={M.left - 8}
-              y={y(seed)}
-              textAnchor="end"
-              dominantBaseline="middle"
-            >
-              {seed}
-            </text>
-          </g>
+          <text
+            key={seed}
+            className="axis"
+            x={LEFT - 6}
+            y={y(seed)}
+            textAnchor="end"
+            dominantBaseline="middle"
+          >
+            {seed}
+          </text>
         ))}
         <line
           className="cutoff"
-          x1={M.left}
-          x2={WIDTH - M.right}
-          y1={M.top + (playoffTeams / teamCount) * innerH}
-          y2={M.top + (playoffTeams / teamCount) * innerH}
+          x1={LEFT}
+          x2={WIDTH - RIGHT}
+          y1={TOP + playoffTeams * ROW}
+          y2={TOP + playoffTeams * ROW}
         />
         {lastPast >= 0 && lastPast < points.length - 1 && (
           <line
             className="now"
             x1={x(lastPast) + step / 2}
             x2={x(lastPast) + step / 2}
-            y1={M.top}
-            y2={M.top + innerH}
+            y1={TOP}
+            y2={TOP + chartH}
           />
         )}
         {points.map((p, i) => (
@@ -79,10 +70,9 @@ export function TimelineChart({ points, teamCount, playoffTeams, byes }: Props) 
             key={`band-${p.week}`}
             className={p.kind === TimelineKind.Past ? 'band band-past' : 'band band-future'}
             x={x(i) - bandW / 2}
-            y={y(p.best) - innerH / teamCount / 2 + 2}
+            y={y(p.best) - ROW / 2 + 1}
             width={bandW}
-            height={(p.worst - p.best + 1) * (innerH / teamCount) - 4}
-            rx={bandW / 2}
+            height={(p.worst - p.best + 1) * ROW - 2}
           >
             <title>
               {`Week ${p.week}: ${p.kind === TimelineKind.Past ? 'final seed could be' : 'seed after this week could be'} ${ordinal(p.best)}–${ordinal(p.worst)}`}
@@ -92,47 +82,27 @@ export function TimelineChart({ points, teamCount, playoffTeams, byes }: Props) 
         {seedPath.length > 1 && <polyline className="seed-line" points={seedPath.join(' ')} />}
         {points.map((p, i) =>
           p.seed === null ? null : (
-            <circle
-              key={`dot-${p.week}`}
-              className={p.kind === TimelineKind.Past ? 'seed-dot' : 'seed-dot projected'}
-              cx={x(i)}
-              cy={y(p.seed)}
-              r={4}
-            >
-              <title>{`Week ${p.week}: ${ordinal(p.seed)}`}</title>
+            <circle key={`dot-${p.week}`} className="seed-dot" cx={x(i)} cy={y(p.seed)} r={3.5}>
+              <title>{`After week ${p.week}: ${ordinal(p.seed)}`}</title>
             </circle>
           ),
         )}
         {points.map((p, i) => (
-          <g key={`x-${p.week}`}>
-            <text className="axis" x={x(i)} y={HEIGHT - M.bottom + 16} textAnchor="middle">
-              {p.week}
-            </text>
-            {p.playoffProb !== null && (
-              <text className="axis odds" x={x(i)} y={HEIGHT - M.bottom + 32} textAnchor="middle">
-                {Math.round(p.playoffProb * 100)}
-              </text>
-            )}
-          </g>
+          <text key={`x-${p.week}`} className="axis" x={x(i)} y={axisY} textAnchor="middle">
+            {p.week}
+          </text>
         ))}
-        <text className="axis" x={M.left - 8} y={HEIGHT - M.bottom + 16} textAnchor="end">
-          Wk
-        </text>
-        <text className="axis odds" x={M.left - 8} y={HEIGHT - M.bottom + 32} textAnchor="end">
-          %
-        </text>
       </svg>
       <figcaption className="legend">
         <span>
           <i className="key key-line" /> Seed after the week
         </span>
         <span>
-          <i className="key key-past" /> Possible final seeds at the time
+          <i className="key key-past" /> Possible final seeds then
         </span>
         <span>
-          <i className="key key-future" /> Possible seed after that week
+          <i className="key key-future" /> Possible seed after an upcoming week
         </span>
-        <span className="muted">% row = simulated playoff odds at the time</span>
       </figcaption>
     </figure>
   );

@@ -3,8 +3,8 @@ import type { MedianOutcome, Outcome, Scenario, SolverSettings } from '../domain
 import type { SolveState, TreeState } from '../app/store';
 import { PointsMode } from '../domain/scenario';
 import type { SolveResult, Timeline } from '../solver/types';
-import { LeverageList } from './LeverageList';
-import { MatchupBoard } from './MatchupBoard';
+import { BiggestGames } from './BiggestGames';
+import { ScheduleGrid } from './ScheduleGrid';
 import { StandingsTable } from './StandingsTable';
 import { TeamPanel } from './TeamPanel';
 import { Toolbar } from './Toolbar';
@@ -39,24 +39,25 @@ export function LeagueView(props: Props) {
   const impacts = new Map((result?.games ?? []).map((g) => [g.gameId, g]));
   const focusIndex = result && focusTeamId ? result.teamIds.indexOf(focusTeamId) : -1;
   const summary = result?.teams.find((t) => t.teamId === focusTeamId) ?? null;
+  const order = result
+    ? result.teams
+        .slice()
+        .sort((a, b) => a.currentSeed - b.currentSeed)
+        .map((t) => t.teamId)
+    : league.teams.map((t) => t.id);
   const lockCount =
     Object.keys(scenario.gameLocks).length + Object.keys(scenario.medianLocks).length;
-  const stale = props.solve.kind === 'running';
 
   return (
     <>
       <Toolbar
         settings={settings}
-        result={result}
-        solve={props.solve}
         teams={displayed}
         nameMode={props.nameMode}
         onNameMode={props.onNameMode}
         myTeamId={myTeamId}
-        lockCount={lockCount}
         onSettings={props.onSettings}
         onMyTeam={props.onMyTeam}
-        onClearLocks={props.onClearLocks}
       />
       {result && result.notes.length > 0 && (
         <ul className="notes">
@@ -65,15 +66,14 @@ export function LeagueView(props: Props) {
           ))}
         </ul>
       )}
-      <div className={`layout${stale ? ' stale' : ''}`}>
-        <div className="main-col">
-          <section className="card">
-            <div className="card-head">
-              <h2>Standings &amp; outlook</h2>
+      <div className="workspace">
+        <main className="main-pane">
+          <section className="pane-section">
+            <div className="section-head">
+              <h2>Standings</h2>
               <span className="hint">
                 Top {league.playoff.teams} make it
-                {league.playoff.byes > 0 ? `, top ${league.playoff.byes} get byes` : ''}. Click a
-                team to focus.
+                {league.playoff.byes > 0 ? `, top ${league.playoff.byes} get byes` : ''}
               </span>
             </div>
             {result ? (
@@ -87,38 +87,46 @@ export function LeagueView(props: Props) {
                 onFocus={props.onFocus}
               />
             ) : (
-              <p className="muted pad">Solving…</p>
+              <p className="muted empty">Solving…</p>
             )}
           </section>
-          <section className="card">
-            <div className="card-head">
+          <section className="pane-section">
+            <div className="section-head">
               <h2>Remaining schedule</h2>
               <span className="hint">
-                Click a team to lock a win; click again to unlock. ★ = root for this, given your
-                focused team.
+                Click a game: win, loss, clear. Shift-click for a tie. ★ marks who to root for.
               </span>
+              {lockCount > 0 && (
+                <button type="button" className="text-btn" onClick={props.onClearLocks}>
+                  Clear {lockCount} locked
+                </button>
+              )}
             </div>
-            <MatchupBoard
+            <ScheduleGrid
               league={league}
               teams={teams}
+              order={order}
               scenario={scenario}
               impacts={impacts}
+              focusTeamId={focusTeamId}
               focusIndex={focusIndex}
-              includeTies={settings.includeTies}
+              onFocus={props.onFocus}
               onLock={props.onLock}
               onMedianLock={props.onMedianLock}
             />
           </section>
           {result && (
-            <section className="card">
-              <div className="card-head">
+            <section className="pane-section">
+              <div className="section-head">
                 <h2>Biggest games</h2>
-                <span className="hint">Expected playoff spots that change hands</span>
+                <span className="hint">
+                  Playoff odds for the teams each result moves most. Swing is in percentage points.
+                </span>
               </div>
-              <LeverageList impacts={result.games} teams={teams} games={games} />
+              <BiggestGames result={result} teams={teams} games={games} focusTeamId={focusTeamId} />
             </section>
           )}
-        </div>
+        </main>
         {result && summary && (
           <TeamPanel
             league={league}

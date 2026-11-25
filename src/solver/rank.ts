@@ -12,6 +12,8 @@ export class Ranker {
   readonly seed: Int32Array;
   readonly best: Int32Array;
   readonly worst: Int32Array;
+  readonly tieStart: Int32Array;
+  readonly tieSize: Int32Array;
   private readonly groupStart: Int32Array;
   private readonly groupEnd: Int32Array;
   private readonly config: RankConfig;
@@ -27,6 +29,8 @@ export class Ranker {
     this.seed = new Int32Array(this.n);
     this.best = new Int32Array(this.n);
     this.worst = new Int32Array(this.n);
+    this.tieStart = new Int32Array(this.n);
+    this.tieSize = new Int32Array(this.n);
     this.groupStart = new Int32Array(this.n);
     this.groupEnd = new Int32Array(this.n);
   }
@@ -85,10 +89,14 @@ export class Ranker {
       if (pointsResolved) {
         this.best[x] = pos;
         this.worst[x] = pos;
+        this.tieStart[x] = pos;
+        this.tieSize[x] = 1;
         continue;
       }
       const gs = this.groupStart[pos];
       const ge = this.groupEnd[pos];
+      this.tieStart[x] = gs;
+      this.tieSize[x] = ge - gs + 1;
       let ahead = 0;
       let behind = 0;
       for (let q = gs; q <= ge; q++) {
@@ -136,6 +144,8 @@ export class Ranker {
       this.seed[t] = pos;
       this.best[t] = pos;
       this.worst[t] = pos;
+      this.tieStart[t] = pos;
+      this.tieSize[t] = 1;
       pos++;
     }
   }

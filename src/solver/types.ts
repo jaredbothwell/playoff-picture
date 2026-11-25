@@ -113,7 +113,6 @@ export interface TimelinePoint {
   readonly seed: number | null;
   readonly best: number;
   readonly worst: number;
-  readonly playoffProb: number | null;
 }
 
 export interface Timeline {

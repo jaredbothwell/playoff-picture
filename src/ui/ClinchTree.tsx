@@ -1,114 +1,185 @@
+import { useState } from 'react';
 import type { Game, Team } from '../domain/league';
-import type { Outcome } from '../domain/scenario';
+import { Outcome } from '../domain/scenario';
 import { ClinchStatus, type ClinchNode } from '../solver/types';
-import { outcomeText, pct } from './format';
+import { pct, teamName } from './format';
 
 interface Props {
   readonly node: ClinchNode;
+  readonly teamId: string;
   readonly teams: ReadonlyMap<string, Team>;
   readonly games: ReadonlyMap<string, Game>;
 }
 
-interface Requirement {
+interface Condition {
   readonly gameId: string;
   readonly outcomes: readonly Outcome[];
 }
 
-function isOut(node: ClinchNode): boolean {
-  return node.kind === 'leaf' && node.status === ClinchStatus.Out;
+interface Path {
+  readonly status: ClinchStatus;
+  readonly share: number;
+  readonly inShare: number;
+  readonly conditions: readonly Condition[];
 }
 
-function peelRequirements(start: ClinchNode): { requirements: Requirement[]; rest: ClinchNode } {
-  const requirements: Requirement[] = [];
-  let node = start;
-  while (node.kind === 'split') {
-    const live = node.branches.filter((b) => !isOut(b.node));
-    if (live.length !== 1 || node.branches.length < 2) break;
-    requirements.push({ gameId: node.gameId, outcomes: live[0].outcomes });
-    node = live[0].node;
+const PREVIEW = 5;
+
+function collectPaths(node: ClinchNode, conditions: readonly Condition[] = []): Path[] {
+  if (node.kind === 'leaf') {
+    return [{ status: node.status, share: node.share, inShare: node.inShare, conditions }];
   }
-  return { requirements, rest: node };
-}
-
-const leafText: Readonly<Record<ClinchStatus, string>> = {
-  [ClinchStatus.In]: 'In the playoffs',
-  [ClinchStatus.Out]: 'Eliminated',
-  [ClinchStatus.Points]: 'Comes down to the points-for tiebreak',
-  [ClinchStatus.Mixed]: 'Depends on further results',
-};
-
-function Leaf({ node }: { readonly node: Extract<ClinchNode, { kind: 'leaf' }> }) {
-  return (
-    <span className={`clinch-leaf leaf-${node.status}`}>
-      {leafText[node.status]}
-      {node.status === ClinchStatus.Mixed && ` (${pct(node.inShare)} in)`}
-    </span>
+  return node.branches.flatMap((b) =>
+    collectPaths(b.node, [...conditions, { gameId: node.gameId, outcomes: b.outcomes }]),
   );
 }
 
-function Describe({
+const conditionKey = (c: Condition) => `${c.gameId}=${c.outcomes.join('|')}`;
+
+function sharedConditions(paths: readonly Path[]): Set<string> {
+  const [first, ...rest] = paths;
+  if (!first) return new Set();
+  return new Set(
+    first.conditions
+      .map(conditionKey)
+      .filter((key) => rest.every((p) => p.conditions.some((c) => conditionKey(c) === key))),
+  );
+}
+
+function describe(c: Condition, props: Props): string {
+  const game = props.games.get(c.gameId);
+  if (!game) return c.gameId;
+  const { teams, teamId } = props;
+  const involved = game.home === teamId || game.away === teamId;
+  const opponent = teamName(teams, game.home === teamId ? game.away : game.home);
+  const winner = (o: Outcome) => (o === Outcome.Home ? game.home : game.away);
+  const phrase = (o: Outcome): string => {
+    if (o === Outcome.Tie) {
+      return involved
+        ? `tie ${opponent}`
+        : `${teamName(teams, game.home)} and ${teamName(teams, game.away)} tie`;
+    }
+    if (involved) return winner(o) === teamId ? `beat ${opponent}` : `lose to ${opponent}`;
+    const loser = o === Outcome.Home ? game.away : game.home;
+    return `${teamName(teams, winner(o))} beats ${teamName(teams, loser)}`;
+  };
+  const text = c.outcomes.map(phrase).join(' or ');
+  const sentence = involved ? `${text.charAt(0).toUpperCase()}${text.slice(1)}` : text;
+  return `Wk ${game.week}: ${sentence}`;
+}
+
+function sortedConditions(conditions: readonly Condition[], props: Props): Condition[] {
+  const week = (c: Condition) => props.games.get(c.gameId)?.week ?? 0;
+  const own = (c: Condition) => {
+    const g = props.games.get(c.gameId);
+    return g && (g.home === props.teamId || g.away === props.teamId) ? 0 : 1;
+  };
+  return conditions.slice().sort((a, b) => week(a) - week(b) || own(a) - own(b));
+}
+
+function PathGroup({
+  title,
+  paths,
+  exclude,
   props,
-  gameId,
-  outcomes,
 }: {
+  readonly title: string;
+  readonly paths: readonly Path[];
+  readonly exclude: ReadonlySet<string>;
   readonly props: Props;
-  readonly gameId: string;
-  readonly outcomes: readonly Outcome[];
 }) {
-  const game = props.games.get(gameId);
-  if (!game) return <>{gameId}</>;
+  const [expanded, setExpanded] = useState(false);
+  if (paths.length === 0) return null;
+  const sorted = paths.slice().sort((a, b) => b.share - a.share);
+  const visible = expanded ? sorted : sorted.slice(0, PREVIEW);
   return (
-    <>
-      <span className="muted">Wk {game.week}</span>{' '}
-      {outcomes.map((o) => outcomeText(props.teams, game, o)).join(' or ')}
-    </>
-  );
-}
-
-function NodeView({ node, props }: { readonly node: ClinchNode; readonly props: Props }) {
-  const { requirements, rest } = peelRequirements(node);
-  return (
-    <div className="clinch-node">
-      {requirements.length > 0 && (
-        <div className="requirements">
-          <span className="req-label">Needs all of</span>
-          <ul>
-            {requirements.map((r) => (
-              <li key={r.gameId}>
-                <Describe props={props} gameId={r.gameId} outcomes={r.outcomes} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {rest.kind === 'leaf' ? (
-        <div className="then">
-          {requirements.length > 0 && <span className="req-label">Then</span>}
-          <Leaf node={rest} />
-        </div>
-      ) : (
-        <ul className="branches">
-          {rest.branches.map((b) => (
-            <li key={b.outcomes.join('|')}>
-              <div className="branch-head">
-                If <Describe props={props} gameId={rest.gameId} outcomes={b.outcomes} />
-                <span className="share">{pct(b.node.share)} of scenarios</span>
-              </div>
-              {b.node.kind === 'leaf' ? (
-                <div className="then">
-                  <Leaf node={b.node} />
-                </div>
+    <div className="path-group">
+      <h4>
+        {title}
+        <span className="hint">
+          {paths.length} {paths.length === 1 ? 'path' : 'paths'}
+        </span>
+      </h4>
+      <ol className="paths-list">
+        {visible.map((path, i) => {
+          const rest = sortedConditions(
+            path.conditions.filter((c) => !exclude.has(conditionKey(c))),
+            props,
+          );
+          return (
+            <li key={i}>
+              <span className="path-share">{pct(path.share)}</span>
+              {rest.length === 0 ? (
+                <span className="muted">Nothing else needed</span>
               ) : (
-                <NodeView node={b.node} props={props} />
+                <ul>
+                  {rest.map((c) => (
+                    <li key={conditionKey(c)}>{describe(c, props)}</li>
+                  ))}
+                </ul>
               )}
             </li>
-          ))}
-        </ul>
+          );
+        })}
+      </ol>
+      {sorted.length > PREVIEW && (
+        <button type="button" className="text-btn" onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'Show fewer' : `Show all ${sorted.length}`}
+        </button>
       )}
     </div>
   );
 }
 
 export function ClinchTree(props: Props) {
-  return <NodeView node={props.node} props={props} />;
+  const paths = collectPaths(props.node);
+  const total = (status: ClinchStatus) =>
+    paths.filter((p) => p.status === status).reduce((s, p) => s + p.share, 0);
+  const inPaths = paths.filter((p) => p.status === ClinchStatus.In);
+  const pointsPaths = paths.filter((p) => p.status === ClinchStatus.Points);
+  const mixedPaths = paths.filter((p) => p.status === ClinchStatus.Mixed);
+  const alive = [...inPaths, ...pointsPaths, ...mixedPaths];
+
+  if (alive.length === 0) return <p className="muted">No path to the playoffs remains.</p>;
+  if (total(ClinchStatus.In) >= 0.99999) {
+    return <p>In the playoffs in every scenario.</p>;
+  }
+
+  const shared = sharedConditions(alive);
+  const sharedList = sortedConditions(
+    alive[0].conditions.filter((c) => shared.has(conditionKey(c))),
+    props,
+  );
+
+  return (
+    <div className="clinch">
+      <p className="clinch-summary">
+        In outright in <strong>{pct(total(ClinchStatus.In))}</strong> of scenarios
+        {pointsPaths.length > 0 && (
+          <>
+            , down to points in <strong>{pct(total(ClinchStatus.Points))}</strong>
+          </>
+        )}
+        .
+      </p>
+      {sharedList.length > 0 && (
+        <div className="path-group">
+          <h4>Required in every path</h4>
+          <ul className="required">
+            {sharedList.map((c) => (
+              <li key={conditionKey(c)}>{describe(c, props)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <PathGroup title="Ways in" paths={inPaths} exclude={shared} props={props} />
+      <PathGroup
+        title="Comes down to points-for"
+        paths={pointsPaths}
+        exclude={shared}
+        props={props}
+      />
+      <PathGroup title="Still uncertain" paths={mixedPaths} exclude={shared} props={props} />
+    </div>
+  );
 }

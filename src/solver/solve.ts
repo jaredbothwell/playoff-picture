@@ -63,6 +63,14 @@ export function teamRecords(league: League): Map<string, TeamRecord> {
   return records;
 }
 
+const EPSILON = 1e-9;
+
+function snap(p: number): number {
+  if (p < EPSILON) return 0;
+  if (p > 1 - EPSILON) return 1;
+  return p;
+}
+
 function currentSeeds(problem: Problem): Int32Array {
   const ranker = new Ranker(problem);
   const { score2, h2hPts, h2hGames } = problem.finalOnly;
@@ -96,7 +104,7 @@ function gameImpacts(problem: Problem, stats: Stats): GameImpact[] {
         const slot = gi * 3 + code;
         const w = stats.gameW[slot];
         const playoffProb = Array.from({ length: n }, (_, t) =>
-          w > 0 ? stats.gamePlayoffW[slot * n + t] / w : 0,
+          snap(w > 0 ? stats.gamePlayoffW[slot * n + t] / w : 0),
         );
         const expectedSeed = Array.from({ length: n }, (_, t) =>
           w > 0 ? stats.gameSeedW[slot * n + t] / w + 1 : 0,
@@ -149,9 +157,9 @@ function summarize(
   }
   return teamIds.map((teamId, t) => {
     const seedProbabilities = Array.from({ length: n }, (_, s) =>
-      stats.total > 0 ? stats.seedW[t * n + s] / stats.total : 0,
+      snap(stats.total > 0 ? stats.seedW[t * n + s] / stats.total : 0),
     );
-    const sumTo = (k: number) => seedProbabilities.slice(0, k).reduce((a, b) => a + b, 0);
+    const sumTo = (k: number) => snap(seedProbabilities.slice(0, k).reduce((a, b) => a + b, 0));
     const roundOne = teamIds
       .map((opp, o) => {
         const w = stats.oppW[t * n + o];
