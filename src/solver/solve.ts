@@ -74,7 +74,7 @@ export function teamRecords(league: League): Map<string, TeamRecord> {
 }
 
 const EPSILON = 1e-9;
-const CONTRADICTION = 'The locked results contradict each other. Clear some locks.';
+const CONTRADICTION = "The locked results can't all happen. Clear some locks.";
 
 function snap(p: number): number {
   if (p < EPSILON) return 0;
@@ -203,16 +203,16 @@ function notesFor(league: League, problem: Problem, method: SolveMethod): string
   const notes: string[] = [];
   if (method === SolveMethod.Sampled) {
     notes.push(
-      'Too many open outcomes to enumerate. Seed ranges and clinch/elimination come from a max-flow search; probabilities come from score simulations. Lock results to enable exact mode.',
+      'Too many open games to check every outcome, so seed ranges and clinch status come from a max-flow search and odds come from simulated scores. Lock some results to switch to exact mode.',
     );
   }
   if (problem.headToHead !== HeadToHeadRule.None && method === SolveMethod.Sampled) {
-    notes.push('Multi-team head-to-head ties are approximated pairwise when bounding seed ranges.');
+    notes.push(
+      "Seed ranges treat multi-team head-to-head ties as a series of two-team tiebreaks, so they're approximate.",
+    );
   }
   if (league.medianGame) {
-    notes.push(
-      'Median-game outcomes are weighted evenly among outcomes consistent with each week.',
-    );
+    notes.push('Odds give equal weight to every median-game result a week allows.');
   }
   if (problem.divisionWinnersFirst) {
     notes.push('Division winners are seeded first; point-tiebreak ranges use projected points.');

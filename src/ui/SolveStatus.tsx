@@ -10,17 +10,14 @@ interface Props {
 export function SolveStatus({ result, solve }: Props) {
   if (solve.kind === 'running') {
     return (
-      <span className="solve-status running">Solving {Math.round(solve.progress * 100)}%</span>
+      <span className="solve-status running">Calculating {Math.round(solve.progress * 100)}%</span>
     );
   }
   if (solve.kind === 'error') return <span className="solve-status error">{solve.message}</span>;
   if (!result) return null;
   const ms = `${Math.round(result.elapsedMs)} ms`;
   return result.method === SolveMethod.Exact ? (
-    <span
-      className="solve-status exact"
-      title="Every combination of remaining results was evaluated"
-    >
+    <span className="solve-status exact" title="Checked every combination of remaining results">
       <strong>Exact</strong> {compactCount(result.scenarios)} scenarios in {ms}
     </span>
   ) : (

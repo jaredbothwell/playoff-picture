@@ -169,10 +169,12 @@ describe('contradictory locks', () => {
     const medianLocks = Object.fromEntries(
       league.teams.map((t) => [medianKey(week, t.id), 'win' as const]),
     );
-    expect(() => solve(league, { gameLocks: {}, medianLocks }, testSettings)).toThrow(/contradict/);
+    expect(() => solve(league, { gameLocks: {}, medianLocks }, testSettings)).toThrow(
+      /can't all happen/,
+    );
     expect(() =>
       solve(league, { gameLocks: {}, medianLocks }, { ...testSettings, exactLimit: 4 }),
-    ).toThrow(/contradict/);
+    ).toThrow(/can't all happen/);
   });
 });
 

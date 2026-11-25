@@ -99,7 +99,7 @@ export function App() {
         />
       ) : (
         <div className="empty">
-          {load.kind === 'error' && <p className="error">Couldn’t load league: {load.message}</p>}
+          {load.kind === 'error' && <p className="error">Couldn't load league: {load.message}</p>}
           {load.kind === 'loading' && <p className="muted">Loading league {load.leagueId}…</p>}
           {load.kind === 'idle' && (
             <p className="muted">

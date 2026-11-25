@@ -88,14 +88,15 @@ export const LeagueView = memo(function LeagueView(props: Props) {
                 onFocus={props.onFocus}
               />
             ) : (
-              <p className="muted empty">Solving…</p>
+              <p className="muted empty">Calculating…</p>
             )}
           </section>
           <section className="pane-section">
             <div className="section-head">
               <h2>Remaining schedule</h2>
               <span className="hint">
-                Click a game: win, loss, clear. Shift-click for a tie. ★ marks who to root for.
+                Click a game: win, loss, clear. Shift-click for a tie.
+                <span className="desktop-only"> ★ marks who to root for.</span>
               </span>
               {lockCount > 0 && (
                 <button type="button" className="text-btn" onClick={props.onClearLocks}>

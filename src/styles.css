@@ -1477,6 +1477,10 @@ button {
 /* Phones: standings become stacked rows */
 
 @media (width <= 640px) {
+  .desktop-only {
+    display: none;
+  }
+
   :root {
     --gutter: 16px;
   }

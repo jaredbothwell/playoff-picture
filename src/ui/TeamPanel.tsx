@@ -312,11 +312,11 @@ export function TeamPanel(props: Props) {
               games={games}
             />
           ) : (
-            <p className="muted">Working out scenarios…</p>
+            <p className="muted">Calculating scenarios…</p>
           )
         ) : (
           <p className="muted">
-            Too many open results to list exact scenarios. Lock some games to see them.
+            Too many open games to list exact scenarios; lock some games to see them.
           </p>
         )}
       </Section>

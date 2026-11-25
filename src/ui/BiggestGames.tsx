@@ -295,7 +295,10 @@ function GameCard({
             {matchup.homeName} <span className="muted">vs</span> {matchup.awayName}
           </h3>
         </div>
-        <span className="impact-total" title="Every team's swing between the two results, added up">
+        <span
+          className="impact-total"
+          title="Sum of every team's odds swing between the two results"
+        >
           <strong>{points(matchup.impact.leverage * 2)}</strong> pts total swing
         </span>
       </header>
@@ -306,12 +309,12 @@ function GameCard({
 
 function hintFor(view: ImpactView, result: SolveResult): string {
   if (view === ImpactView.Odds) {
-    return 'Next week first. Change in every team’s playoff odds for each result, in percentage points.';
+    return "How each result moves every team's playoff odds.";
   }
   const sampled = result.games.some((g) =>
     g.outcomes.some((o) => o.seedRange.some((r) => !r.exact)),
   );
-  return `Next week first. Every team’s possible final seeds for each result${sampled ? ', from sampled scenarios, so extreme seeds may be missing' : ''}.`;
+  return `Every team's possible final seeds after each result${sampled ? ' (sampled, so rare seeds may be missing)' : ''}.`;
 }
 
 export function BiggestGames(props: Props) {
