@@ -12,6 +12,7 @@ interface Props {
   readonly impacts: ReadonlyMap<string, GameImpact>;
   readonly focusTeamId: string | null;
   readonly focusIndex: number;
+  readonly tiesPossible: boolean;
   readonly onFocus: (teamId: string) => void;
   readonly onLock: (gameId: string, outcome: Outcome | null) => void;
   readonly onMedianLock: (week: number, teamId: string, outcome: MedianOutcome | null) => void;
@@ -82,7 +83,7 @@ function Cell({ game, teamId, props }: CellProps) {
   const next: Readonly<Record<CellState, Outcome | null>> = {
     [CellState.Open]: winOutcome,
     [CellState.Win]: lossOutcome,
-    [CellState.Loss]: Outcome.Tie,
+    [CellState.Loss]: props.tiesPossible ? Outcome.Tie : null,
     [CellState.Tie]: null,
   };
 
@@ -90,7 +91,9 @@ function Cell({ game, teamId, props }: CellProps) {
     `${teams.get(teamId)?.name} vs ${opponent?.name}`,
     winProb !== null ? `Win chance ${pct(winProb)}` : null,
     swing >= 0.001 ? `Swings focused team's odds by ${signedPct(swing).replace('+', '')}%` : null,
-    'Click to cycle: win, loss, tie, clear.',
+    props.tiesPossible
+      ? 'Click to cycle: win, loss, tie, clear.'
+      : 'Click to cycle: win, loss, clear.',
   ]
     .filter((line) => line !== null)
     .join('\n');

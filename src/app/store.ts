@@ -4,10 +4,10 @@ import {
   emptyScenario,
   liveScenario,
   medianKey,
+  Outcome,
   PointsMode,
   ProbabilityModel,
   type MedianOutcome,
-  type Outcome,
   type Scenario,
   type SolverSettings,
 } from '../domain/scenario';
@@ -246,9 +246,16 @@ export const actions = {
 
   updateSettings(patch: Partial<SolverSettings>): void {
     if (!state.settings) return;
+    const gameLocks =
+      patch.includeTies === false
+        ? Object.fromEntries(
+            Object.entries(state.scenario.gameLocks).filter(([, o]) => o !== Outcome.Tie),
+          )
+        : state.scenario.gameLocks;
     setState({
       settings: { ...state.settings, ...patch },
       overrides: { ...state.overrides, ...patch },
+      scenario: { ...state.scenario, gameLocks },
     });
     persist();
     recompute();

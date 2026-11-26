@@ -95,7 +95,7 @@ export const LeagueView = memo(function LeagueView(props: Props) {
             <div className="section-head">
               <h2>Remaining schedule</h2>
               <span className="hint">
-                Click a game to cycle win, loss, tie, clear.{' '}
+                Click a game to cycle win, loss, {settings.includeTies ? 'tie, ' : ''}clear.{' '}
                 {settings.probabilityModel === ProbabilityModel.CoinFlip
                   ? 'Percents are win chances, 50% for every game.'
                   : "Percents are win chances from each team's scoring this season."}
@@ -118,6 +118,7 @@ export const LeagueView = memo(function LeagueView(props: Props) {
               impacts={impacts}
               focusTeamId={focusTeamId}
               focusIndex={focusIndex}
+              tiesPossible={settings.includeTies}
               onFocus={props.onFocus}
               onLock={props.onLock}
               onMedianLock={props.onMedianLock}
