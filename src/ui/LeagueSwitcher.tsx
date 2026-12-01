@@ -58,8 +58,10 @@ function statusLine(load: LoadState): string | null {
   if (load.kind !== 'ready') return null;
   const { lastFinalWeek, lastRegularWeek } = load.league;
   const left = lastRegularWeek - lastFinalWeek;
-  if (left <= 0) return 'Regular season final';
-  return `Week ${lastFinalWeek} final · ${left} ${left === 1 ? 'week' : 'weeks'} left`;
+  const live = load.source.liveWeek?.week === lastFinalWeek;
+  const scored = `Week ${lastFinalWeek} ${live ? 'live scores' : 'final'}`;
+  if (left <= 0) return live ? `${scored} · regular season over` : 'Regular season final';
+  return `${scored} · ${left} ${left === 1 ? 'week' : 'weeks'} left`;
 }
 
 export function LeagueSwitcher({ load, savedLeagues, onLoad, onRemove }: Props) {

@@ -58,6 +58,9 @@ export function App() {
           tree={state.tree}
           myTeamId={state.myTeamId}
           focusTeamId={state.focusTeamId}
+          liveWeek={load.source.liveWeek?.week ?? null}
+          liveScores={state.liveScores}
+          onLiveScores={actions.setLiveScores}
           nameMode={state.nameMode}
           onNameMode={actions.setNameMode}
           onFocus={actions.setFocus}

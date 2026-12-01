@@ -11,6 +11,9 @@ interface Props {
   readonly onMyTeam: (teamId: string | null) => void;
   readonly nameMode: NameMode;
   readonly onNameMode: (mode: NameMode) => void;
+  readonly liveWeek: number | null;
+  readonly liveScores: boolean;
+  readonly onLiveScores: (on: boolean) => void;
 }
 
 const nameModes: readonly { value: NameMode; label: string }[] = [
@@ -167,6 +170,19 @@ export function Toolbar(props: Props) {
           Possible
         </label>
       </div>
+      {props.liveWeek !== null && (
+        <div className="field">
+          <span>Week {props.liveWeek}</span>
+          <label className="check" title="Treat this week's current Sleeper scores as final">
+            <input
+              type="checkbox"
+              checked={props.liveScores}
+              onChange={(e) => props.onLiveScores(e.target.checked)}
+            />
+            Count live scores
+          </label>
+        </div>
+      )}
     </div>
   );
 }

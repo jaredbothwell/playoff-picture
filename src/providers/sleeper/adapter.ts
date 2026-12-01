@@ -79,6 +79,8 @@ export function adaptSleeper(raw: SleeperRaw): League {
   const lastFinalWeek = Math.min(lastScored, lastRegularWeek);
 
   const games: Game[] = [];
+  const liveScores: Record<string, { homePoints: number; awayPoints: number }> = {};
+  const liveWeekNumber = lastFinalWeek + 1;
   for (let week = firstWeek; week <= lastRegularWeek; week++) {
     const byMatchup = new Map<number, MatchupEntry[]>();
     for (const entry of parseMatchups(raw.matchups.get(week) ?? [], week)) {
@@ -89,8 +91,12 @@ export function adaptSleeper(raw: SleeperRaw): League {
     for (const [matchupId, entries] of [...byMatchup].sort(([a], [b]) => a - b)) {
       const [home, away] = entries;
       if (!home || !away || entries.length !== 2) continue;
+      const id = `${week}-${matchupId}`;
+      if (week === liveWeekNumber) {
+        liveScores[id] = { homePoints: home.points, awayPoints: away.points };
+      }
       games.push({
-        id: `${week}-${matchupId}`,
+        id,
         week,
         home: String(home.rosterId),
         away: String(away.rosterId),
@@ -126,5 +132,10 @@ export function adaptSleeper(raw: SleeperRaw): League {
     headToHead: HeadToHeadRule.None,
     medianGame: optNum(settings['league_average_match']) === 1,
     divisions,
+    liveWeek:
+      liveWeekNumber <= lastRegularWeek &&
+      Object.values(liveScores).some((s) => s.homePoints > 0 || s.awayPoints > 0)
+        ? { week: liveWeekNumber, scores: liveScores }
+        : null,
   };
 }

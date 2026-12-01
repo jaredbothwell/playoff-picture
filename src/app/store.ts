@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { League } from '../domain/league';
+import { liveScoresByDefault, withLiveWeek, type League } from '../domain/league';
 import {
   emptyScenario,
   liveScenario,
@@ -35,7 +35,7 @@ export type LoadState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'loading'; readonly leagueId: string }
   | { readonly kind: 'error'; readonly leagueId: string; readonly message: string }
-  | { readonly kind: 'ready'; readonly league: League };
+  | { readonly kind: 'ready'; readonly league: League; readonly source: League };
 
 export type SolveState =
   | { readonly kind: 'idle' }
@@ -62,6 +62,7 @@ export interface AppState {
   readonly nameMode: NameMode;
   readonly themeMode: ThemeMode;
   readonly savedLeagues: readonly SavedLeague[];
+  readonly liveScores: boolean;
 }
 
 const initialState: AppState = {
@@ -79,6 +80,7 @@ const initialState: AppState = {
   nameMode: NameMode.Owner,
   themeMode: ThemeMode.Auto,
   savedLeagues: [],
+  liveScores: false,
 };
 
 let state = initialState;
@@ -246,8 +248,10 @@ export const actions = {
     url.searchParams.set('league', id);
     window.history.replaceState(null, '', url);
     sleeperProvider.load(id, controller.signal).then(
-      (league) => {
+      (source) => {
         if (controller.signal.aborted) return;
+        const liveScores = liveScoresByDefault(source, new Date());
+        const league = liveScores ? withLiveWeek(source) : source;
         const prefs = loadPrefs(league.id);
         const overrides = prefs?.overrides ?? {};
         const myTeamId =
@@ -255,7 +259,8 @@ export const actions = {
             ? prefs.myTeamId
             : null;
         setState({
-          load: { kind: 'ready', league },
+          load: { kind: 'ready', league, source },
+          liveScores,
           scenario: liveScenario(league, prefs?.scenario ?? emptyScenario),
           settings: { ...defaultSettings(league), ...overrides },
           overrides,
@@ -271,6 +276,19 @@ export const actions = {
         setState({ load: { kind: 'error', leagueId: id, message: messageOf(error) } });
       },
     );
+  },
+
+  setLiveScores(liveScores: boolean): void {
+    const { load } = state;
+    if (load.kind !== 'ready') return;
+    const league = liveScores ? withLiveWeek(load.source) : load.source;
+    setState({
+      liveScores,
+      load: { ...load, league },
+      scenario: liveScenario(league, state.scenario),
+    });
+    persist();
+    recompute();
   },
 
   removeSavedLeague(id: string): void {

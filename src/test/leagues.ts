@@ -68,5 +68,6 @@ export function randomLeague(seed: number, teams: number, weeks: number, played:
     headToHead: HeadToHeadRule.None,
     medianGame: false,
     divisions: [],
+    liveWeek: null,
   };
 }

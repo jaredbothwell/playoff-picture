@@ -40,6 +40,16 @@ export interface PlayoffFormat {
   readonly divisionWinnersFirst: boolean;
 }
 
+export interface LiveScore {
+  readonly homePoints: number;
+  readonly awayPoints: number;
+}
+
+export interface LiveWeek {
+  readonly week: number;
+  readonly scores: Readonly<Record<string, LiveScore>>;
+}
+
 export interface League {
   readonly provider: 'sleeper';
   readonly id: string;
@@ -54,6 +64,27 @@ export interface League {
   readonly headToHead: HeadToHeadRule;
   readonly medianGame: boolean;
   readonly divisions: readonly Division[];
+  readonly liveWeek: LiveWeek | null;
+}
+
+const SCORES_SETTLED_DAYS = new Set([1, 2, 3]);
+
+export function liveScoresByDefault(league: League, now: Date): boolean {
+  return league.liveWeek !== null && SCORES_SETTLED_DAYS.has(now.getDay());
+}
+
+export function withLiveWeek(league: League): League {
+  const { liveWeek } = league;
+  if (!liveWeek) return league;
+  return {
+    ...league,
+    lastFinalWeek: liveWeek.week,
+    liveWeek: null,
+    games: league.games.map((g) => {
+      const score = g.week === liveWeek.week ? liveWeek.scores[g.id] : undefined;
+      return score ? { ...g, status: { kind: 'final', ...score } } : g;
+    }),
+  };
 }
 
 export interface LeagueSeason {

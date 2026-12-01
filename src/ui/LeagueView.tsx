@@ -28,6 +28,9 @@ interface Props {
   readonly onLock: (gameId: string, outcome: Outcome | null) => void;
   readonly onMedianLock: (week: number, teamId: string, outcome: MedianOutcome | null) => void;
   readonly onClearLocks: () => void;
+  readonly liveWeek: number | null;
+  readonly liveScores: boolean;
+  readonly onLiveScores: (on: boolean) => void;
   readonly nameMode: NameMode;
   readonly onNameMode: (mode: NameMode) => void;
 }
@@ -59,6 +62,9 @@ export const LeagueView = memo(function LeagueView(props: Props) {
         myTeamId={myTeamId}
         onSettings={props.onSettings}
         onMyTeam={props.onMyTeam}
+        liveWeek={props.liveWeek}
+        liveScores={props.liveScores}
+        onLiveScores={props.onLiveScores}
       />
       {result && result.notes.length > 0 && (
         <ul className="notes">
