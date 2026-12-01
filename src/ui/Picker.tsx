@@ -1,0 +1,137 @@
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+export interface PickerItem {
+  readonly key: string;
+  readonly label: ReactNode;
+  readonly selected?: boolean;
+  readonly danger?: boolean;
+  readonly onSelect: () => void;
+}
+
+export interface PickerSection {
+  readonly key: string;
+  readonly title?: string;
+  readonly items: readonly PickerItem[];
+}
+
+interface Props {
+  readonly label: string;
+  readonly className?: string;
+  readonly trigger: ReactNode;
+  readonly sections: readonly PickerSection[];
+}
+
+const GAP = 6;
+const EDGE = 8;
+
+function menuItems(menu: HTMLElement): HTMLElement[] {
+  return Array.from(menu.querySelectorAll<HTMLElement>('[data-picker-item]'));
+}
+
+export function Picker({ label, className, trigger, sections }: Props) {
+  const id = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const place = () => {
+    const button = triggerRef.current;
+    const menu = menuRef.current;
+    if (!button || !menu) return;
+    const rect = button.getBoundingClientRect();
+    const maxLeft = window.innerWidth - menu.offsetWidth - EDGE;
+    menu.style.top = `${rect.bottom + GAP}px`;
+    menu.style.left = `${Math.max(EDGE, Math.min(rect.left, maxLeft))}px`;
+  };
+
+  const focusSelected = () => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    const items = menuItems(menu);
+    const selected = items.find((item) => item.getAttribute('aria-checked') === 'true');
+    (selected ?? items[0])?.focus();
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const items = menuItems(e.currentTarget);
+    const index = items.findIndex((item) => item === document.activeElement);
+    const step: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+    if (e.key in step) {
+      e.preventDefault();
+      const next = (index + (step[e.key] ?? 0) + items.length) % items.length;
+      items[next]?.focus();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      items[e.key === 'Home' ? 0 : items.length - 1]?.focus();
+    } else if (e.key === 'Tab') {
+      menuRef.current?.hidePopover();
+    }
+  };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`picker-trigger${className ? ` ${className}` : ''}`}
+        popoverTarget={id}
+        aria-haspopup="menu"
+      >
+        {trigger}
+        <svg className="picker-chevron" viewBox="0 0 10 6" aria-hidden>
+          <path d="M1 1l4 4 4-4" />
+        </svg>
+      </button>
+      {createPortal(
+        <div
+          ref={menuRef}
+          id={id}
+          popover="auto"
+          role="menu"
+          aria-label={label}
+          className="picker-menu"
+          onBeforeToggle={(e) => {
+            if (e.newState === 'open') place();
+          }}
+          onToggle={(e) => {
+            if (e.newState !== 'open') return;
+            place();
+            focusSelected();
+          }}
+          onKeyDown={onKeyDown}
+        >
+          {sections.map((section) => (
+            <div
+              key={section.key}
+              className="picker-section"
+              role="group"
+              aria-label={section.title}
+            >
+              {section.title && <div className="picker-title">{section.title}</div>}
+              {section.items.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role={item.selected === undefined ? 'menuitem' : 'menuitemradio'}
+                  aria-checked={item.selected}
+                  data-picker-item
+                  className={`picker-item${item.danger ? ' danger' : ''}`}
+                  onClick={() => {
+                    menuRef.current?.hidePopover();
+                    item.onSelect();
+                  }}
+                >
+                  <span className="picker-check" aria-hidden>
+                    {item.selected ? '✓' : ''}
+                  </span>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}

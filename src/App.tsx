@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { actions, useAppState, type LoadState } from './app/store';
+import { actions, useAppState } from './app/store';
+import { LeagueSwitcher } from './ui/LeagueSwitcher';
 import { LeagueView } from './ui/LeagueView';
 import { SolveStatus } from './ui/SolveStatus';
 import { ThemeMode } from './app/display';
@@ -10,33 +11,6 @@ const themeOptions: readonly { value: ThemeMode; label: string }[] = [
   { value: ThemeMode.Dark, label: 'Dark' },
 ];
 
-function LeagueForm({ load }: { readonly load: LoadState }) {
-  const current =
-    load.kind === 'ready' ? load.league.id : load.kind === 'idle' ? '' : load.leagueId;
-  return (
-    <form
-      className="league-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const value = new FormData(e.currentTarget).get('leagueId');
-        if (typeof value === 'string') actions.loadLeague(value);
-      }}
-    >
-      <input
-        key={current}
-        name="leagueId"
-        defaultValue={current}
-        placeholder="Sleeper league ID"
-        inputMode="numeric"
-        aria-label="Sleeper league ID"
-      />
-      <button type="submit" disabled={load.kind === 'loading'}>
-        {load.kind === 'loading' ? 'Loading…' : 'Load'}
-      </button>
-    </form>
-  );
-}
-
 export function App() {
   const state = useAppState();
   const { load } = state;
@@ -44,17 +18,13 @@ export function App() {
   return (
     <div className={`app${settingsOpen ? ' settings-open' : ''}`}>
       <header className="app-head">
-        <div className="brand">
-          <h1>{load.kind === 'ready' ? load.league.name : 'Playoff Picture'}</h1>
-          {load.kind === 'ready' && (
-            <p className="muted">
-              {load.league.season} · week {load.league.lastFinalWeek} final ·{' '}
-              {load.league.lastRegularWeek - load.league.lastFinalWeek} weeks left
-            </p>
-          )}
-        </div>
+        <LeagueSwitcher
+          load={load}
+          savedLeagues={state.savedLeagues}
+          onLoad={actions.loadLeague}
+          onRemove={actions.removeSavedLeague}
+        />
         {load.kind === 'ready' && <SolveStatus result={state.result} solve={state.solve} />}
-        <LeagueForm load={load} />
         <div className="segmented theme-toggle" role="group" aria-label="Color theme">
           {themeOptions.map((o) => (
             <button
@@ -103,7 +73,8 @@ export function App() {
           {load.kind === 'loading' && <p className="muted">Loading league {load.leagueId}…</p>}
           {load.kind === 'idle' && (
             <p className="muted">
-              Enter a Sleeper league ID to see every way the playoff race can still end.
+              Add a Sleeper league ID to see every way the playoff race can still end. Leagues you
+              add are saved in this browser.
             </p>
           )}
         </div>

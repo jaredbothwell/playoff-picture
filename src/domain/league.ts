@@ -56,10 +56,16 @@ export interface League {
   readonly divisions: readonly Division[];
 }
 
+export interface LeagueSeason {
+  readonly id: string;
+  readonly season: string;
+}
+
 export interface LeagueProvider {
   readonly id: League['provider'];
   readonly label: string;
   load(leagueId: string, signal?: AbortSignal): Promise<League>;
+  seasons(leagueId: string, signal?: AbortSignal): Promise<LeagueSeason[]>;
 }
 
 export function byesFor(playoffTeams: number): number {

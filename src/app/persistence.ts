@@ -1,4 +1,4 @@
-import { HeadToHeadRule } from '../domain/league';
+import { HeadToHeadRule, type LeagueSeason } from '../domain/league';
 import {
   MedianOutcome,
   Outcome,
@@ -14,7 +14,14 @@ const PREFIX = 'playoff-picture';
 const LAST_LEAGUE = `${PREFIX}:last-league`;
 const NAME_MODE = `${PREFIX}:name-display`;
 const THEME_MODE = `${PREFIX}:theme`;
+const SAVED_LEAGUES = `${PREFIX}:leagues`;
 const PREFS_VERSION = 2;
+
+export interface SavedLeague {
+  readonly id: string;
+  readonly name: string;
+  readonly seasons: readonly LeagueSeason[];
+}
 
 export interface LeaguePrefs {
   readonly scenario: Scenario;
@@ -92,6 +99,40 @@ export function savePrefs(leagueId: string, prefs: LeaguePrefs): void {
 export function lastLeagueId(): string | null {
   const value = read(LAST_LEAGUE);
   return typeof value === 'string' ? value : null;
+}
+
+export function clearLastLeague(): void {
+  try {
+    localStorage.removeItem(LAST_LEAGUE);
+  } catch {
+    return;
+  }
+}
+
+function parseSeason(value: unknown): LeagueSeason | null {
+  if (!isRecord(value)) return null;
+  const { id, season } = value;
+  return typeof id === 'string' && typeof season === 'string' ? { id, season } : null;
+}
+
+function parseSavedLeague(value: unknown): SavedLeague | null {
+  if (!isRecord(value)) return null;
+  const { id, name, seasons } = value;
+  if (typeof id !== 'string' || typeof name !== 'string') return null;
+  return {
+    id,
+    name,
+    seasons: Array.isArray(seasons) ? seasons.map(parseSeason).filter((s) => s !== null) : [],
+  };
+}
+
+export function loadSavedLeagues(): SavedLeague[] {
+  const value = read(SAVED_LEAGUES);
+  return Array.isArray(value) ? value.map(parseSavedLeague).filter((l) => l !== null) : [];
+}
+
+export function saveSavedLeagues(leagues: readonly SavedLeague[]): void {
+  write(SAVED_LEAGUES, leagues);
 }
 
 export function loadNameMode(): NameMode {

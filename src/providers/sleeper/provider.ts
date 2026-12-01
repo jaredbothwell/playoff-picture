@@ -1,8 +1,9 @@
-import type { League, LeagueProvider } from '../../domain/league';
-import { num, record } from '../guards';
+import type { League, LeagueProvider, LeagueSeason } from '../../domain/league';
+import { num, optStr, record, str } from '../guards';
 import { adaptSleeper } from './adapter';
 
 const BASE = 'https://api.sleeper.app/v1';
+const MAX_SEASONS = 30;
 
 async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
   const res = await fetch(`${BASE}${path}`, { signal });
@@ -32,5 +33,15 @@ export const sleeperProvider: LeagueProvider = {
     );
     const matchups = new Map(weeks.map((w, i) => [w, matchupLists[i]]));
     return adaptSleeper({ league, rosters, users, matchups });
+  },
+  async seasons(leagueId: string, signal?: AbortSignal): Promise<LeagueSeason[]> {
+    const seasons: LeagueSeason[] = [];
+    let id: string | null = leagueId.trim();
+    while (id && id !== '0' && seasons.length < MAX_SEASONS) {
+      const league = record(await getJson(`/league/${id}`, signal), 'league');
+      seasons.push({ id, season: str(league['season'], 'league.season') });
+      id = optStr(league['previous_league_id']);
+    }
+    return seasons;
   },
 };

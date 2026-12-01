@@ -17,14 +17,19 @@ import { defaultWeeklyCap } from '../solver/model';
 import type { ClinchNode, SolveResult, Timeline } from '../solver/types';
 import { applyTheme, NameMode, ThemeMode } from './display';
 import {
+  clearLastLeague,
   lastLeagueId,
   loadNameMode,
   loadPrefs,
+  loadSavedLeagues,
   loadThemeMode,
   saveNameMode,
   savePrefs,
+  saveSavedLeagues,
   saveThemeMode,
+  type SavedLeague,
 } from './persistence';
+import { findSaved, forgetLeague, rememberLeague, withSeasons } from './savedLeagues';
 
 export type LoadState =
   | { readonly kind: 'idle' }
@@ -56,6 +61,7 @@ export interface AppState {
   readonly tree: TreeState;
   readonly nameMode: NameMode;
   readonly themeMode: ThemeMode;
+  readonly savedLeagues: readonly SavedLeague[];
 }
 
 const initialState: AppState = {
@@ -72,6 +78,7 @@ const initialState: AppState = {
   tree: { kind: 'none' },
   nameMode: NameMode.Owner,
   themeMode: ThemeMode.Auto,
+  savedLeagues: [],
 };
 
 let state = initialState;
@@ -180,6 +187,40 @@ function recompute(): void {
   );
 }
 
+function setSavedLeagues(savedLeagues: readonly SavedLeague[]): void {
+  if (savedLeagues === state.savedLeagues) return;
+  setState({ savedLeagues });
+  saveSavedLeagues(savedLeagues);
+}
+
+function refreshSeasons(headId: string): void {
+  sleeperProvider.seasons(headId).then(
+    (seasons) => setSavedLeagues(withSeasons(state.savedLeagues, headId, seasons)),
+    () => undefined,
+  );
+}
+
+function rememberLoaded(league: League): void {
+  setSavedLeagues(rememberLeague(state.savedLeagues, league));
+  const isHead = state.savedLeagues.some((s) => s.id === league.id);
+  if (isHead) refreshSeasons(league.id);
+}
+
+function resetToIdle(): void {
+  loadController?.abort();
+  client.cancel();
+  setState({
+    ...initialState,
+    nameMode: state.nameMode,
+    themeMode: state.themeMode,
+    savedLeagues: state.savedLeagues,
+  });
+  const url = new URL(window.location.href);
+  url.searchParams.delete('league');
+  window.history.replaceState(null, '', url);
+  clearLastLeague();
+}
+
 function updateScenario(scenario: Scenario): void {
   setState({ scenario });
   persist();
@@ -198,6 +239,7 @@ export const actions = {
       ...initialState,
       nameMode: state.nameMode,
       themeMode: state.themeMode,
+      savedLeagues: state.savedLeagues,
       load: { kind: 'loading', leagueId: id },
     });
     const url = new URL(window.location.href);
@@ -221,6 +263,7 @@ export const actions = {
           focusTeamId: myTeamId ?? league.teams[0]?.id ?? null,
         });
         persist();
+        rememberLoaded(league);
         recompute();
       },
       (error: unknown) => {
@@ -228,6 +271,20 @@ export const actions = {
         setState({ load: { kind: 'error', leagueId: id, message: messageOf(error) } });
       },
     );
+  },
+
+  removeSavedLeague(id: string): void {
+    const { load } = state;
+    const currentId =
+      load.kind === 'ready' ? load.league.id : load.kind === 'idle' ? null : load.leagueId;
+    const viewingRemoved =
+      currentId !== null && findSaved(state.savedLeagues, currentId)?.id === id;
+    const remaining = forgetLeague(state.savedLeagues, id);
+    setSavedLeagues(remaining);
+    if (!viewingRemoved) return;
+    const next = remaining[0];
+    if (next) actions.loadLeague(next.id);
+    else resetToIdle();
   },
 
   setGameLock(gameId: string, outcome: Outcome | null): void {
@@ -289,8 +346,12 @@ export const actions = {
 
 export function initApp(): void {
   const themeMode = loadThemeMode();
-  setState({ nameMode: loadNameMode(), themeMode });
+  const savedLeagues = loadSavedLeagues();
+  setState({ nameMode: loadNameMode(), themeMode, savedLeagues });
   applyTheme(themeMode);
-  const startupLeague = new URLSearchParams(window.location.search).get('league') ?? lastLeagueId();
+  const startupLeague =
+    new URLSearchParams(window.location.search).get('league') ??
+    lastLeagueId() ??
+    savedLeagues[0]?.id;
   if (startupLeague) actions.loadLeague(startupLeague);
 }
