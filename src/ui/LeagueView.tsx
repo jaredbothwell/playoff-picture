@@ -7,6 +7,7 @@ import { PointsMode, ProbabilityModel } from '../domain/scenario';
 import type { SolveResult, Timeline } from '../solver/types';
 import { BiggestGames } from './BiggestGames';
 import { ScheduleGrid } from './ScheduleGrid';
+import { AllPlayWeeks, ScheduleStrength } from './ScheduleStrength';
 import { StandingsTable } from './StandingsTable';
 import { TeamPanel } from './TeamPanel';
 import { Toolbar } from './Toolbar';
@@ -130,6 +131,23 @@ export const LeagueView = memo(function LeagueView(props: Props) {
               onMedianLock={props.onMedianLock}
             />
           </section>
+          <section className="pane-section">
+            <div className="section-head">
+              <h2>Strength of schedule</h2>
+              <span className="hint">
+                SOS is opponents' average points per game. Lower Left SOS means an easier path.
+                Click a column to sort.
+              </span>
+            </div>
+            <ScheduleStrength
+              league={league}
+              teams={teams}
+              order={order}
+              focusTeamId={focusTeamId}
+              coinFlip={settings.probabilityModel === ProbabilityModel.CoinFlip}
+              onFocus={props.onFocus}
+            />
+          </section>
           {result && (
             <section className="pane-section">
               <BiggestGames
@@ -141,6 +159,22 @@ export const LeagueView = memo(function LeagueView(props: Props) {
               />
             </section>
           )}
+          <section className="pane-section">
+            <div className="section-head">
+              <h2>All-play by week</h2>
+              <span className="hint">
+                Each week's record if a team had played every other team that week.
+              </span>
+            </div>
+            <AllPlayWeeks
+              league={league}
+              teams={teams}
+              order={order}
+              focusTeamId={focusTeamId}
+              coinFlip={settings.probabilityModel === ProbabilityModel.CoinFlip}
+              onFocus={props.onFocus}
+            />
+          </section>
         </main>
         {result && summary && (
           <TeamPanel

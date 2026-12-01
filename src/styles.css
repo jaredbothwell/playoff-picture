@@ -907,6 +907,102 @@ button {
   color: var(--accent);
 }
 
+/* Data tables: strength of schedule, all-play */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  height: 40px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table .num {
+  text-align: right;
+}
+
+.data-table th {
+  height: 36px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-left: var(--gutter);
+  background: var(--bg);
+}
+
+.data-table th:last-child,
+.data-table td:last-child {
+  padding-right: var(--gutter);
+}
+
+.data-table tbody tr {
+  cursor: pointer;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover td:first-child,
+.data-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.data-table tr.focused,
+.data-table tr.focused td:first-child {
+  background: var(--accent-soft);
+}
+
+.data-table td.good {
+  color: var(--bye);
+}
+
+.data-table td.bad {
+  color: var(--danger);
+}
+
+.data-table td.strong {
+  font-weight: 600;
+}
+
+.sort-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.sort-btn:hover {
+  color: var(--text);
+}
+
+.sort-btn.active {
+  color: var(--accent);
+}
+
+.sort-btn.active::after {
+  content: ' ▾';
+}
+
+.all-play td.heat {
+  font-size: 12px;
+}
+
 /* Biggest games */
 
 .impact-week + .impact-week {
