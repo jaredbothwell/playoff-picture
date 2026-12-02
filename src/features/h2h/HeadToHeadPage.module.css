@@ -4,7 +4,3 @@
   align-items: center;
   font-size: 13px;
 }
-
-.prompt {
-  padding: 24px var(--gutter);
-}

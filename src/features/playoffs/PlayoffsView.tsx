@@ -6,7 +6,6 @@ import text from '../../ui/text.module.css';
 import { BiggestGames } from './BiggestGames';
 import {
   PointsMode,
-  ProbabilityModel,
   type MedianOutcome,
   type Outcome,
   type Scenario,
@@ -62,12 +61,7 @@ export const PlayoffsView = memo(function PlayoffsView(props: Props) {
       )}
       <div className={styles.workspace}>
         <main className={styles.main}>
-          <Section
-            title="Standings"
-            hint={`Top ${league.playoff.teams} make it${
-              league.playoff.byes > 0 ? `, top ${league.playoff.byes} get byes` : ''
-            }`}
-          >
+          <Section title="Standings">
             {result ? (
               <StandingsTable
                 result={result}
@@ -84,15 +78,6 @@ export const PlayoffsView = memo(function PlayoffsView(props: Props) {
           </Section>
           <Section
             title="Remaining schedule"
-            hint={
-              <>
-                Click a game to cycle win, loss, {settings.includeTies ? 'tie, ' : ''}clear.{' '}
-                {settings.probabilityModel === ProbabilityModel.CoinFlip
-                  ? 'Percents are win chances, 50% for every game.'
-                  : "Percents are win chances from each team's scoring this season."}
-                <span className={text.desktopOnly}> ★ marks who to root for.</span>
-              </>
-            }
             actions={
               <button
                 type="button"

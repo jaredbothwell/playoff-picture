@@ -68,7 +68,7 @@ function SeasonNav({ onNavigate }: NavProps) {
             className={styles.link}
             to={item.to}
             params={params}
-            search={(p) => p}
+            search={(p) => (p.team === undefined ? {} : { team: p.team })}
             title={item.label}
             onClick={onNavigate}
           >

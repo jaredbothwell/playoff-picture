@@ -36,7 +36,6 @@ export function SchedulePage() {
     <Page>
       <Section
         title="Season schedule"
-        hint="Every team's opponent each week. Played games show the score; open games show win chance."
         actions={
           <Segmented label="Odds model" options={oddsModels} value={model} onChange={setModel} />
         }
@@ -51,10 +50,7 @@ export function SchedulePage() {
           matchupLink={matchupLink}
         />
       </Section>
-      <Section
-        title="Strength of schedule"
-        hint="SOS is opponents' average points per game. Lower Left SOS means an easier path. Click a column to sort."
-      >
+      <Section title="Strength of schedule">
         <ScheduleStrength
           rows={rows}
           teams={teams}
@@ -64,10 +60,7 @@ export function SchedulePage() {
           wrapTeam={wrapTeam}
         />
       </Section>
-      <Section
-        title="All-play by week"
-        hint="Each week's record if a team had played every other team that week."
-      >
+      <Section title="All-play by week">
         <AllPlayWeeks
           rows={rows}
           teamCount={league.teams.length}

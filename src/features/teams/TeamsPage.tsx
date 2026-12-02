@@ -12,7 +12,7 @@ export function TeamsPage() {
   const rows = useMemo(() => standings(league), [league]);
   return (
     <Page>
-      <Section title="Teams" hint="Open a team for its season log and scoring chart.">
+      <Section title="Teams">
         <div className={styles.grid}>
           {rows.map((r) => {
             const team = teams.get(r.teamId);

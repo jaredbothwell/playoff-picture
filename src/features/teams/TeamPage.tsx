@@ -130,7 +130,7 @@ export function TeamPage() {
           )}
         </StatGrid>
       </Section>
-      <Section title="Points by week" hint="Bars are colored by the result that week.">
+      <Section title="Points by week">
         {detail.weekly.length > 0 ? (
           <ScoreChart points={detail.weekly} />
         ) : (

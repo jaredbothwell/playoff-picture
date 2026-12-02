@@ -58,10 +58,7 @@ export function LineupsPage() {
 
   return (
     <Page>
-      <Section
-        title="Manager efficiency"
-        hint={`Points scored as a share of the best lineup that was on the roster (${report.slots.join(', ')}). IR players are counted, so treat it as a ceiling.`}
-      >
+      <Section title="Manager efficiency">
         <EfficiencyTable
           teams={report.teams}
           names={teams}
@@ -69,7 +66,7 @@ export function LineupsPage() {
           wrapTeam={wrapTeam}
         />
       </Section>
-      <Section title="Biggest lineup misses" hint="Weeks with the most points left on the bench.">
+      <Section title="Biggest lineup misses">
         <Misses
           weeks={report.weeks}
           names={teams}
@@ -78,10 +75,7 @@ export function LineupsPage() {
           wrapTeam={wrapTeam}
         />
       </Section>
-      <Section
-        title="Lineup viewer"
-        hint="Red starters would not be in the best lineup; green players should have started."
-      >
+      <Section title="Lineup viewer">
         <div className={styles.controls}>
           <Field label="Team">
             <select value={focusTeamId ?? ''} onChange={(e) => setFocus(e.target.value)}>

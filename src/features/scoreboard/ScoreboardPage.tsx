@@ -36,7 +36,7 @@ export function ScoreboardPage() {
     <Page>
       <Section
         title="Scoreboard"
-        hint={live ? 'Scores are live and still changing.' : undefined}
+        hint={live ? 'Live' : undefined}
         actions={
           <WeekPicker
             weeks={weeks}
@@ -68,7 +68,7 @@ export function ScoreboardPage() {
       <Section title="Week highlights">
         <Highlights recap={recap} teams={teams} />
       </Section>
-      <Section title="Week ranking" hint="Where each score would have ranked against everyone.">
+      <Section title="Week ranking">
         <WeekRanking
           recap={recap}
           teams={teams}

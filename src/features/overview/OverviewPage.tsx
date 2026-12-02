@@ -37,7 +37,7 @@ export function OverviewPage() {
 
   return (
     <Page>
-      <Section title="Your team" hint={mine ? undefined : 'Pick My team in the sidebar.'}>
+      <Section title="Your team">
         {mine ? (
           <TeamSnapshot
             row={mine}
@@ -47,17 +47,10 @@ export function OverviewPage() {
             teams={teams}
           />
         ) : (
-          <p className={`${text.muted} ${styles.prompt}`}>
-            Choose your team in the sidebar to see your standing, streak and next opponent here.
-          </p>
+          <p className={`${text.muted} ${styles.prompt}`}>Choose your team in the sidebar.</p>
         )}
       </Section>
-      <Section
-        title={source.liveWeek ? `Week ${week} · live` : `Week ${week}`}
-        hint={
-          source.liveWeek ? 'Scores are live and still changing.' : 'Matchups for the current week.'
-        }
-      >
+      <Section title={source.liveWeek ? `Week ${week} · live` : `Week ${week}`}>
         {weekGames.length === 0 ? (
           <p className={`${text.muted} ${text.empty}`}>No games this week.</p>
         ) : (
@@ -75,10 +68,7 @@ export function OverviewPage() {
           </MatchupList>
         )}
       </Section>
-      <Section
-        title="Standings"
-        hint={`Top ${league.playoff.teams} make the playoffs. Ties broken by points for.`}
-      >
+      <Section title="Standings">
         <StandingsOverview
           rows={rows}
           schedule={schedule}

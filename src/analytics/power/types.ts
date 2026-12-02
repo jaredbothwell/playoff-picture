@@ -17,7 +17,6 @@ export interface Ratings {
 
 export interface MethodInfo {
   readonly label: string;
-  readonly summary: string;
   readonly steps: readonly string[];
   readonly ratingLabel: string;
   readonly format: (value: number) => string;

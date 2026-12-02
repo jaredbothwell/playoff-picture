@@ -287,7 +287,7 @@ export function TeamPanel(props: Props) {
         </div>
       </div>
 
-      <Section title="Seed odds" hint="% by final seed">
+      <Section title="Seed odds">
         <SeedDistribution summary={summary} league={league} />
       </Section>
 
@@ -310,7 +310,7 @@ export function TeamPanel(props: Props) {
       </Section>
 
       {rooting.length > 0 && (
-        <Section title="Rooting guide" hint="Next week, biggest swing first">
+        <Section title="Rooting guide">
           <RootingGuide rows={rooting} props={props} />
         </Section>
       )}
@@ -335,7 +335,7 @@ export function TeamPanel(props: Props) {
         )}
       </Section>
 
-      <Section title="Points race" hint="teams within reach on record">
+      <Section title="Points race">
         <PointsRace props={props} />
       </Section>
 

@@ -40,10 +40,10 @@ export function MatchupPage() {
   const title = detail.postseason ? `Playoffs · Week ${game.week}` : `Week ${game.week}`;
   const label =
     detail.status === MatchupStatus.Final
-      ? 'Final. Red starters would not be in the best lineup; green players should have started.'
+      ? 'Final'
       : detail.status === MatchupStatus.Live
         ? 'Live'
-        : 'Upcoming. Showing each team’s current starters.';
+        : 'Upcoming';
   const side = (teamId: string, lineup: typeof detail.home, current: boolean, mirror = false) => (
     <TeamLineup
       teamId={teamId}

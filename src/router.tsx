@@ -1,4 +1,10 @@
-import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  redirect,
+  stringifySearchWith,
+} from '@tanstack/react-router';
 import { loadPlayers } from './data/players';
 import { loadLeague, loadSeasons } from './data/seasons';
 import { liveScoresByDefault } from './domain/league';
@@ -27,6 +33,10 @@ import { shellActions, useShell } from './shell/store';
 
 function savedHead(leagueId: string): string {
   return findSaved(useShell.getState().savedLeagues, leagueId)?.id ?? leagueId;
+}
+
+function rejectParse(): never {
+  throw new Error('Keep search values as plain text');
 }
 
 const rootRoute = createRootRoute({ component: RootLayout });
@@ -177,6 +187,7 @@ const routeTree = rootRoute.addChildren([
 export const router = createRouter({
   routeTree,
   defaultPendingMs: 200,
+  stringifySearch: stringifySearchWith(JSON.stringify, rejectParse),
   defaultPreload: 'intent',
 });
 

@@ -25,7 +25,6 @@ const weight = (w: number) => `${Math.round(w * 100)}%`;
 export const POWER_METHODS: Readonly<Record<PowerMethod, MethodInfo>> = {
   [PowerMethod.Blend]: {
     label: 'Blend',
-    summary: 'A weighted mix of all-play, recent form, record and remaining schedule.',
     steps: [
       `${weight(POWER_WEIGHTS.allPlay)} season all-play: the share of teams you would have beaten each week.`,
       `${weight(POWER_WEIGHTS.recent)} recent form: the same all-play rate over the last ${RECENT_WEEKS} weeks.`,
@@ -38,7 +37,6 @@ export const POWER_METHODS: Readonly<Record<PowerMethod, MethodInfo>> = {
   },
   [PowerMethod.Points]: {
     label: 'Points',
-    summary: 'How far above the league average you score, weighting recent weeks more.',
     steps: [
       'Each week, your score becomes a z-score against that week’s league scoring.',
       `Weeks are capped at ±${POINTS_CAP} so one huge or terrible week cannot dominate.`,
@@ -51,7 +49,6 @@ export const POWER_METHODS: Readonly<Record<PowerMethod, MethodInfo>> = {
   },
   [PowerMethod.Pythagorean]: {
     label: 'Pythagorean',
-    summary: 'The win rate your points scored and allowed say you deserve.',
     steps: [
       'Expected win % = PF^k / (PF^k + PA^k), using season totals.',
       'The exponent k is fitted to your league’s actual results instead of using the NFL value.',
@@ -63,7 +60,6 @@ export const POWER_METHODS: Readonly<Record<PowerMethod, MethodInfo>> = {
   },
   [PowerMethod.Elo]: {
     label: 'Elo',
-    summary: 'A rating that moves each week based on who you outscored and by how much.',
     steps: [
       `Every team starts at ${ELO_START}. Each week you play every other team, so luck of the draw is removed.`,
       'Beating a higher-rated team gains more than beating a lower-rated one.',
@@ -75,7 +71,6 @@ export const POWER_METHODS: Readonly<Record<PowerMethod, MethodInfo>> = {
   },
   [PowerMethod.Srs]: {
     label: 'SRS',
-    summary: 'Average margin of victory, adjusted for how strong your opponents were.',
     steps: [
       'Rating = your average scoring margin + the average rating of the teams you played.',
       'Ratings are solved together until they settle, then centered at zero.',
@@ -87,7 +82,6 @@ export const POWER_METHODS: Readonly<Record<PowerMethod, MethodInfo>> = {
   },
   [PowerMethod.Projected]: {
     label: 'Projected wins',
-    summary: 'Where your win total is headed, from wins so far plus win chances ahead.',
     steps: [
       'Wins and half-wins so far, including median games.',
       'Plus the win probability of each remaining game from both teams’ scoring.',

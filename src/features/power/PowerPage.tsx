@@ -28,11 +28,7 @@ export function PowerPage() {
     <Page>
       <Section
         title="Power rankings"
-        hint={
-          started
-            ? `After week ${league.lastFinalWeek}. Movement is versus the week before.`
-            : 'Rankings start once a week has been played.'
-        }
+        hint={started ? `After week ${league.lastFinalWeek}` : undefined}
         actions={
           <div className={styles.picker}>
             <Field label="Method">
@@ -54,10 +50,6 @@ export function PowerPage() {
           </div>
         }
       >
-        <div className={styles.about}>
-          <span>{info.summary}</span>
-          {result.note && <span className={styles.note}>{result.note}</span>}
-        </div>
         {started ? (
           <PowerTable
             rows={result.rows}
@@ -76,6 +68,7 @@ export function PowerPage() {
             {info.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
+            {result.note && <li>{result.note}</li>}
           </ul>
         </details>
       </Section>

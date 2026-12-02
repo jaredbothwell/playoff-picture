@@ -324,16 +324,6 @@ function GameCard({
   );
 }
 
-function hintFor(view: ImpactView, result: SolveResult): string {
-  if (view === ImpactView.Odds) {
-    return "How each result moves every team's playoff odds.";
-  }
-  const sampled = result.games.some((g) =>
-    g.outcomes.some((o) => o.seedRange.some((r) => !r.exact)),
-  );
-  return `Every team's possible final seeds after each result${sampled ? ' (sampled, so rare seeds may be missing)' : ''}.`;
-}
-
 export function BiggestGames(props: Props) {
   const [view, setView] = useState<ImpactView>(ImpactView.Odds);
   const { result, teams } = props;
@@ -343,7 +333,6 @@ export function BiggestGames(props: Props) {
     <>
       <SectionHead
         title="Game impacts"
-        hint={hintFor(view, result)}
         actions={
           <Segmented label="Show game impact on" options={views} value={view} onChange={setView} />
         }

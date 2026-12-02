@@ -7,7 +7,6 @@ import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
-import text from '../../ui/text.module.css';
 import { H2HMatrix } from './H2HMatrix';
 import styles from './HeadToHeadPage.module.css';
 import { PairGames } from './PairGames';
@@ -29,7 +28,6 @@ export function HeadToHeadPage() {
     <Page>
       <Section
         title="Head to head"
-        hint="Each row team's record against the column team this season, with the point differential under it. Click a cell for the games."
         actions={
           league.postseasonGames.length > 0 ? (
             <label className={styles.toggle}>
@@ -60,8 +58,8 @@ export function HeadToHeadPage() {
           wrapTeam={wrapTeam}
         />
       </Section>
-      <Section title="Matchup">
-        {selected ? (
+      {selected && (
+        <Section title="Matchup">
           <PairGames
             a={selected.a}
             b={selected.b}
@@ -70,12 +68,8 @@ export function HeadToHeadPage() {
             wrapTeam={wrapTeam}
             matchupLink={matchupLink}
           />
-        ) : (
-          <p className={`${text.muted} ${styles.prompt}`}>
-            Select a cell in the matrix to see every game between those two teams.
-          </p>
-        )}
-      </Section>
+        </Section>
+      )}
     </Page>
   );
 }
