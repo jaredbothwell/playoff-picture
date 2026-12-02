@@ -9,43 +9,6 @@
   font-size: 15px;
 }
 
-.trigger {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  min-width: 0;
-}
-
-.avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.name {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.season {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-
 .adding {
   gap: 10px;
 }

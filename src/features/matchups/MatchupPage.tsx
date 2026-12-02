@@ -31,7 +31,7 @@ export function MatchupPage() {
 
   if (!detail) {
     return (
-      <Page title="Matchup">
+      <Page key={gameId} title="Matchup">
         <p className={`${text.muted} ${text.empty}`}>That matchup isn't in this season.</p>
       </Page>
     );
@@ -60,6 +60,7 @@ export function MatchupPage() {
 
   return (
     <Page
+      key={gameId}
       title={title}
       hint={label}
       actions={

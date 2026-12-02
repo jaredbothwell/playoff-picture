@@ -1,35 +1,21 @@
 import { Link, useMatch } from '@tanstack/react-router';
-import type { League } from '../domain/league';
-import { CheckField, FieldGroup } from '../ui/Field';
-import { Dropdown } from '../ui/Dropdown';
 import { Icon, type IconName } from '../ui/Icon';
 import { NameMode } from '../ui/names';
-import { Segmented } from '../ui/Segmented';
+import { Picker, type PickerSection } from '../ui/Picker';
+import { PickerVariant } from '../ui/pickerVariant';
+import { SwitcherLabel } from '../ui/SwitcherLabel';
+import { TeamAvatar } from '../ui/TeamAvatar';
 import { LeagueSwitcher } from './LeagueSwitcher';
 import styles from './Sidebar.module.css';
 import { shellActions, useShell } from './store';
 import { ThemeMode } from './theme';
 import { useSeason } from './useSeason';
 
-const nameModes: readonly { value: NameMode; label: string }[] = [
-  { value: NameMode.Owner, label: 'Username' },
-  { value: NameMode.Team, label: 'Team' },
-];
-
 const themeOptions: readonly { value: ThemeMode; label: string }[] = [
   { value: ThemeMode.Auto, label: 'Auto' },
   { value: ThemeMode.Light, label: 'Light' },
   { value: ThemeMode.Dark, label: 'Dark' },
 ];
-
-function statusLine(league: League, live: boolean): string {
-  const { lastFinalWeek, lastRegularWeek } = league;
-  if (lastFinalWeek <= 0) return 'Season not started';
-  const left = lastRegularWeek - lastFinalWeek;
-  const scored = `Week ${lastFinalWeek} ${live ? 'live scores' : 'final'}`;
-  if (left <= 0) return live ? `${scored} · regular season over` : 'Regular season final';
-  return `${scored} · ${left} ${left === 1 ? 'week' : 'weeks'} left`;
-}
 
 interface NavProps {
   readonly onNavigate: () => void;
@@ -82,55 +68,122 @@ function SeasonNav({ onNavigate }: NavProps) {
   );
 }
 
-function SeasonSettings() {
+const nameModeOptions: readonly { value: NameMode; label: string }[] = [
+  { value: NameMode.Owner, label: 'Username' },
+  { value: NameMode.Team, label: 'Team name' },
+];
+
+function TeamSwitcher() {
   const season = useSeason();
-  const teamOptions = [
-    { value: '', label: 'None' },
-    ...[...season.teams.values()]
-      .filter((t) => t.ownerId !== null)
-      .map((t) => ({ value: t.id, label: t.name })),
+  const mine = season.myTeamId ? season.teams.get(season.myTeamId) : undefined;
+  const claimed = [...season.teams.values()].filter((t) => t.ownerId !== null);
+  const sections: PickerSection[] = [
+    {
+      key: 'teams',
+      title: 'My team',
+      items: [
+        {
+          key: 'none',
+          label: 'None',
+          selected: mine === undefined,
+          onSelect: () => season.setMyTeam(null),
+        },
+        ...claimed.map((t) => ({
+          key: t.id,
+          label: t.name,
+          selected: t.id === mine?.id,
+          onSelect: () => season.setMyTeam(t.id),
+        })),
+      ],
+    },
   ];
   return (
-    <>
-      <p className={styles.status}>{statusLine(season.league, season.liveScores)}</p>
-      <div className={styles.controls}>
-        <FieldGroup label="Names">
-          <NameToggle />
-        </FieldGroup>
-        <FieldGroup label="My team">
-          <Dropdown
-            label="My team"
-            value={season.myTeamId ?? ''}
-            options={teamOptions}
-            onChange={(teamId) => season.setMyTeam(teamId || null)}
-          />
-        </FieldGroup>
-        {season.source.liveWeek && (
-          <FieldGroup label={`Week ${season.source.liveWeek.week}`}>
-            <CheckField
-              title="Treat this week's current Sleeper scores as final"
-              checked={season.liveScores}
-              onChange={season.setLiveScores}
-            >
-              Count live scores
-            </CheckField>
-          </FieldGroup>
-        )}
-      </div>
-    </>
+    <Picker
+      label="My team"
+      variant={PickerVariant.Switcher}
+      trigger={
+        <SwitcherLabel
+          media={<TeamAvatar team={mine} size={36} />}
+          title={mine?.name ?? 'No team selected'}
+          subtitle={mine ? mine.altName : 'Choose your team'}
+        />
+      }
+      sections={sections}
+    />
   );
 }
 
-function NameToggle() {
+interface LiveSetting {
+  readonly week: number;
+  readonly on: boolean;
+  readonly onChange: (on: boolean) => void;
+}
+
+function SettingsMenu({ live }: { readonly live: LiveSetting | null }) {
   const nameMode = useShell((s) => s.nameMode);
+  const themeMode = useShell((s) => s.themeMode);
+  const sections: PickerSection[] = [
+    {
+      key: 'names',
+      title: 'Show names as',
+      items: nameModeOptions.map((o) => ({
+        key: o.value,
+        label: o.label,
+        selected: o.value === nameMode,
+        onSelect: () => shellActions.setNameMode(o.value),
+      })),
+    },
+    {
+      key: 'theme',
+      title: 'Theme',
+      items: themeOptions.map((o) => ({
+        key: o.value,
+        label: o.label,
+        selected: o.value === themeMode,
+        onSelect: () => shellActions.setThemeMode(o.value),
+      })),
+    },
+    ...(live
+      ? [
+          {
+            key: 'live',
+            title: `Week ${live.week}`,
+            items: [
+              {
+                key: 'live',
+                label: 'Count live scores as final',
+                selected: live.on,
+                onSelect: () => live.onChange(!live.on),
+              },
+            ],
+          },
+        ]
+      : []),
+  ];
   return (
-    <Segmented
-      label="Show names as"
-      options={nameModes}
-      value={nameMode}
-      onChange={shellActions.setNameMode}
-      stretch
+    <Picker
+      label="Settings"
+      variant={PickerVariant.Action}
+      trigger={<SwitcherLabel media={<Icon name="settings" size={20} />} title="Settings" />}
+      sections={sections}
     />
+  );
+}
+
+function SeasonBottom() {
+  const season = useSeason();
+  const week = season.source.liveWeek?.week;
+  return (
+    <>
+      <TeamSwitcher />
+      <SettingsMenu
+        live={
+          week === undefined
+            ? null
+            : { week, on: season.liveScores, onChange: season.setLiveScores }
+        }
+      />
+    </>
   );
 }
 
@@ -141,7 +194,6 @@ interface Props {
 
 export function Sidebar({ open, onClose }: Props) {
   const collapsed = useShell((s) => s.sidebarCollapsed);
-  const themeMode = useShell((s) => s.themeMode);
   const inSeason = useMatch({ from: '/$leagueId/$season', shouldThrow: false }) !== undefined;
   const classes = [styles.sidebar, collapsed ? styles.collapsed : '', open ? styles.open : '']
     .filter(Boolean)
@@ -160,15 +212,8 @@ export function Sidebar({ open, onClose }: Props) {
         <LeagueSwitcher />
       </div>
       {inSeason && <SeasonNav onNavigate={onClose} />}
-      <div className={`${styles.bottom} ${styles.full}`}>
-        {inSeason && <SeasonSettings />}
-        <Segmented
-          label="Color theme"
-          options={themeOptions}
-          value={themeMode}
-          onChange={shellActions.setThemeMode}
-          stretch
-        />
+      <div className={styles.bottom}>
+        {inSeason ? <SeasonBottom /> : <SettingsMenu live={null} />}
       </div>
     </aside>
   );

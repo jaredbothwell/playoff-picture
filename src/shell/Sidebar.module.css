@@ -54,26 +54,11 @@
   white-space: nowrap;
 }
 
-.status {
-  padding: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
 .bottom {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 4px;
   margin-top: auto;
-  padding: 0 6px;
-}
-
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
 }
 
 .collapsed .full {
@@ -87,11 +72,14 @@
   }
 
   .collapsed .top [data-collapsible],
-  .collapsed .top svg {
+  .collapsed .bottom [data-collapsible],
+  .collapsed .top button > svg,
+  .collapsed .bottom button > svg {
     display: none;
   }
 
-  .collapsed .top button {
+  .collapsed .top button,
+  .collapsed .bottom button {
     justify-content: center;
     padding: 0;
   }

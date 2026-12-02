@@ -38,7 +38,7 @@ export function TeamPage() {
 
   if (!team || !row || !detail) {
     return (
-      <Page title="Team">
+      <Page key={teamId} title="Team">
         <p className={`${text.muted} ${text.empty}`}>That team isn't in this season.</p>
       </Page>
     );
@@ -48,6 +48,7 @@ export function TeamPage() {
 
   return (
     <Page
+      key={teamId}
       title="Team"
       actions={
         <Link className={styles.back} to="/$leagueId/$season/teams" params={{ leagueId, season }}>

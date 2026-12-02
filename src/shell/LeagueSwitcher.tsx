@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { LeagueId } from '../data/sleeper/schemas';
 import { Picker, type PickerSection } from '../ui/Picker';
 import { PickerVariant } from '../ui/pickerVariant';
+import { SwitcherBadge, SwitcherLabel } from '../ui/SwitcherLabel';
 import styles from './LeagueSwitcher.module.css';
 import { findSaved } from './savedLeagues';
 import { shellActions, useShell } from './store';
@@ -156,15 +157,11 @@ export function LeagueSwitcher() {
       label="League and season"
       variant={PickerVariant.Switcher}
       trigger={
-        <span className={styles.trigger}>
-          <span className={styles.avatar} aria-hidden>
-            {initials(name)}
-          </span>
-          <span className={styles.text} data-collapsible>
-            <span className={styles.name}>{name}</span>
-            {season && <span className={styles.season}>{season}</span>}
-          </span>
-        </span>
+        <SwitcherLabel
+          media={<SwitcherBadge>{initials(name)}</SwitcherBadge>}
+          title={name}
+          subtitle={season}
+        />
       }
       sections={sections}
     />

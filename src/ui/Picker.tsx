@@ -34,6 +34,7 @@ const variantClass: Readonly<Record<PickerVariant, string>> = {
   [PickerVariant.Field]: styles.field ?? '',
   [PickerVariant.Bare]: styles.bare ?? '',
   [PickerVariant.Switcher]: styles.switcher ?? '',
+  [PickerVariant.Action]: styles.switcher ?? '',
 };
 
 function menuItems(menu: HTMLElement): HTMLElement[] {
@@ -58,7 +59,10 @@ export function Picker({
     const rect = button.getBoundingClientRect();
     menu.style.minWidth = `${Math.max(rect.width, MIN_MENU_WIDTH)}px`;
     const maxLeft = window.innerWidth - menu.offsetWidth - EDGE;
-    menu.style.top = `${rect.bottom + GAP}px`;
+    const below = rect.bottom + GAP;
+    const fitsBelow = below + menu.offsetHeight + EDGE <= window.innerHeight;
+    const top = fitsBelow ? below : Math.max(EDGE, rect.top - GAP - menu.offsetHeight);
+    menu.style.top = `${top}px`;
     menu.style.left = `${Math.max(EDGE, Math.min(rect.left, maxLeft))}px`;
   };
 
@@ -96,7 +100,7 @@ export function Picker({
         aria-haspopup="menu"
       >
         <span className={styles.value}>{trigger}</span>
-        {variant === PickerVariant.Switcher ? (
+        {variant === PickerVariant.Switcher && (
           <svg
             className={`${styles.chevron} ${styles.chevronTall}`}
             viewBox="0 0 10 16"
@@ -104,7 +108,8 @@ export function Picker({
           >
             <path d="M2 6l3-3 3 3M2 10l3 3 3-3" />
           </svg>
-        ) : (
+        )}
+        {variant !== PickerVariant.Switcher && variant !== PickerVariant.Action && (
           <svg className={styles.chevron} viewBox="0 0 10 6" aria-hidden>
             <path d="M1 1l4 4 4-4" />
           </svg>
