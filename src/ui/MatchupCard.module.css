@@ -1,0 +1,92 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-areas: 'home homeScore dash awayScore away foot';
+  grid-template-columns: minmax(0, 1fr) 72px 16px 72px minmax(0, 1fr) 100px;
+  gap: 0 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.mine {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.home {
+  grid-area: home;
+  min-width: 0;
+}
+
+.away {
+  grid-area: away;
+  min-width: 0;
+}
+
+.score {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.homeScore {
+  grid-area: homeScore;
+  text-align: right;
+}
+
+.awayScore {
+  grid-area: awayScore;
+  text-align: left;
+}
+
+.dash {
+  grid-area: dash;
+  text-align: center;
+}
+
+.won {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.foot {
+  grid-area: foot;
+  font-size: 12px;
+  text-align: right;
+}
+
+@media (width <= 640px) {
+  .row {
+    grid-template-areas:
+      'home homeScore'
+      'away awayScore'
+      'foot foot';
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding-block: 8px;
+  }
+
+  .dash {
+    display: none;
+  }
+
+  .homeScore,
+  .awayScore {
+    text-align: right;
+  }
+
+  .foot {
+    padding-top: 2px;
+    text-align: left;
+  }
+}

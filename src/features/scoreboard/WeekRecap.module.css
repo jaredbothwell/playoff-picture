@@ -1,0 +1,84 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px var(--gutter);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.tileLabel {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tileValue {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.tileDetail {
+  font-size: 12px;
+  text-wrap: balance;
+}
+
+.wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  height: 40px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  height: 36px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--gutter);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--gutter);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .num {
+  text-align: right;
+}
+
+.above {
+  color: var(--bye);
+}
+
+.below {
+  color: var(--muted);
+}
+
+.mine td {
+  background: var(--accent-soft);
+}

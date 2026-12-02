@@ -1,8 +1,8 @@
 import fixture from './fixtures/sleeper-league.json';
 import { HeadToHeadRule, type Game, type League } from '../domain/league';
-import { PointsMode, ProbabilityModel, type SolverSettings } from '../domain/scenario';
-import { adaptSleeper } from '../providers/sleeper/adapter';
-import { mulberry32 } from '../solver/simulate';
+import { PointsMode, ProbabilityModel, type SolverSettings } from '../features/playoffs/scenario';
+import { adaptSleeper } from '../data/sleeper/adapter';
+import { mulberry32 } from '../features/playoffs/solver/simulate';
 
 export function sleeperFixture(): League {
   return adaptSleeper({
@@ -32,6 +32,7 @@ export function randomLeague(seed: number, teams: number, weeks: number, played:
     for (let i = 0; i < teams; i += 2) {
       const home = order[i];
       const away = order[i + 1];
+      if (home === undefined || away === undefined) continue;
       games.push({
         id: `${week}-${i}`,
         week,
@@ -56,11 +57,14 @@ export function randomLeague(seed: number, teams: number, weeks: number, played:
     teams: ids.map((id) => ({
       id,
       name: `Team ${id}`,
+      ownerId: id,
       ownerName: id,
       avatarUrl: null,
       divisionId: null,
     })),
     games,
+    postseasonGames: [],
+    complete: false,
     firstWeek: 1,
     lastRegularWeek: weeks,
     lastFinalWeek: played,

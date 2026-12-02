@@ -1,0 +1,111 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.table {
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  text-align: left;
+}
+
+.table th {
+  height: 36px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 190px;
+  padding-left: var(--gutter);
+  border-left: 0;
+  background: var(--surface-2);
+  box-shadow: inset -2px 0 0 var(--surface-3);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.current {
+  color: var(--accent);
+}
+
+.teamCell {
+  padding: 0 8px 0 var(--gutter);
+  height: 52px;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  min-width: 116px;
+  height: 52px;
+  padding: 0 10px;
+}
+
+.opponent {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.win {
+  background: var(--bye-bg);
+}
+
+.win .meta {
+  color: var(--bye);
+}
+
+.loss .meta {
+  color: var(--danger);
+}
+
+.tie {
+  background: var(--warn-bg);
+}
+
+.tie .meta {
+  color: var(--warn);
+}
+
+.upcoming .meta {
+  color: var(--muted);
+}
+
+.bye {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.mine td:first-child {
+  background: var(--accent-soft);
+}

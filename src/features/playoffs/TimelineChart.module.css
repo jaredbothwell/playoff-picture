@@ -1,0 +1,89 @@
+.timeline {
+  margin: 0;
+}
+
+.timeline svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.axis {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.zoneIn {
+  fill: var(--in-bg);
+}
+
+.zoneBye {
+  fill: var(--bye-bg);
+}
+
+.cutoff {
+  stroke: var(--bye);
+  stroke-dasharray: 4 3;
+}
+
+.now {
+  stroke: var(--border);
+}
+
+.bandPast {
+  fill: var(--text);
+  opacity: 0.1;
+}
+
+.bandFuture {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 2;
+}
+
+.seedLine {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.seedDot {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.legend span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+}
+
+.keyLine {
+  height: 2px;
+  background: var(--text);
+}
+
+.keyPast {
+  background: var(--text);
+  opacity: 0.15;
+}
+
+.keyFuture {
+  border: 1px dashed var(--muted);
+}

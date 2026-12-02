@@ -1,0 +1,179 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.schedule {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.schedule th,
+.schedule td {
+  height: 46px;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.schedule tbody tr:last-child th,
+.schedule tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.schedule thead th {
+  height: 38px;
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.schedule thead th:first-child,
+.schedule tbody th {
+  width: 230px;
+  padding-left: var(--gutter);
+  box-shadow: inset -2px 0 0 var(--surface-3);
+}
+
+.schedule tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: 8px;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.schedule thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface-2);
+}
+
+.schedule td,
+.schedule thead th + th {
+  border-left: 1px solid var(--border);
+}
+
+.schedule tr.focused th,
+.schedule tr.focused td {
+  background: var(--accent-soft);
+}
+
+.bye {
+  color: var(--muted);
+}
+
+.inner {
+  display: flex;
+  height: 100%;
+}
+
+.button {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  min-height: 45px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.button:hover {
+  background: var(--surface-2);
+}
+
+.mark {
+  flex: none;
+  width: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.opponent {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.prob {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.open .mark {
+  color: var(--warn);
+}
+
+.schedule tr td.win {
+  background: var(--bye-bg);
+}
+
+.win .mark {
+  color: var(--bye);
+}
+
+.loss .button {
+  color: var(--muted);
+}
+
+.loss .mark {
+  color: var(--danger);
+}
+
+.schedule tr td.tie {
+  background: var(--warn-bg);
+}
+
+.tie .mark {
+  color: var(--warn);
+}
+
+.median {
+  flex: none;
+  width: 26px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.medianWin {
+  color: var(--bye);
+}
+
+.medianLoss {
+  color: var(--danger);
+}
+
+@media (width <= 640px) {
+  .schedule {
+    width: 780px;
+    font-size: 13px;
+  }
+
+  .button {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  .open .mark {
+    display: none;
+  }
+
+  .schedule thead th:first-child,
+  .schedule tbody th {
+    width: 165px;
+  }
+}

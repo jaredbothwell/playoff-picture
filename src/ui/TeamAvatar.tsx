@@ -1,4 +1,5 @@
 import type { Team } from '../domain/league';
+import styles from './TeamAvatar.module.css';
 
 interface Props {
   readonly team: Team | undefined;
@@ -13,9 +14,9 @@ export function TeamAvatar({ team, size = 24 }: Props) {
     .join('')
     .toUpperCase();
   return team?.avatarUrl ? (
-    <img className="avatar" src={team.avatarUrl} alt="" width={size} height={size} />
+    <img className={styles.avatar} src={team.avatarUrl} alt="" width={size} height={size} />
   ) : (
-    <span className="avatar avatar-fallback" style={{ width: size, height: size }}>
+    <span className={`${styles.avatar} ${styles.fallback}`} style={{ width: size, height: size }}>
       {initials}
     </span>
   );

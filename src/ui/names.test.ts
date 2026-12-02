@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { UNCLAIMED_OWNER, type Team } from '../domain/league';
-import { NameMode } from '../app/display';
-import { displayTeam } from './names';
+import { displayTeam, NameMode } from './names';
 
 const team: Team = {
   id: '1',
   name: 'Первый секретарь Ботвелин',
+  ownerId: 'u1',
   ownerName: 'jaredbothwell',
   avatarUrl: null,
   divisionId: null,

@@ -1,0 +1,33 @@
+.bar {
+  display: flex;
+  gap: 1px;
+}
+
+.cell {
+  position: relative;
+  width: var(--seed-w, 10px);
+  height: var(--seed-h, 16px);
+  background: var(--surface-2);
+}
+
+.current {
+  outline: 1.5px solid var(--text);
+  outline-offset: -1.5px;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+}
+
+.bye .fill {
+  background: var(--bye);
+}
+
+.in .fill {
+  background: var(--in);
+}
+
+.out .fill {
+  background: var(--muted);
+}

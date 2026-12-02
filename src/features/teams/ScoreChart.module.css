@@ -1,0 +1,74 @@
+.chart {
+  margin: 0;
+  padding: 16px var(--gutter) 8px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.axis {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.grid {
+  stroke: var(--border);
+}
+
+.average {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+}
+
+.win {
+  fill: var(--bye);
+}
+
+.loss {
+  fill: var(--danger);
+  opacity: 0.8;
+}
+
+.tie {
+  fill: var(--warn);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.legend span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+
+.keyWin {
+  background: var(--bye);
+}
+
+.keyLoss {
+  background: var(--danger);
+  opacity: 0.8;
+}
+
+.keyLine {
+  height: 0;
+  border-top: 2px dashed var(--muted);
+}

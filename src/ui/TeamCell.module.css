@@ -1,0 +1,65 @@
+.cell {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.avatar {
+  display: inline-flex;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 160px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wide .name {
+  max-width: none;
+}
+
+.fill {
+  width: 100%;
+}
+
+.fill .name {
+  flex: 1 1 0;
+  max-width: none;
+  overflow: visible;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mine {
+  margin-left: 6px;
+  padding: 0 5px;
+  background: var(--text);
+  color: var(--inverse);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  vertical-align: middle;
+}
+
+@media (width <= 640px) {
+  .cell {
+    max-width: 100%;
+  }
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .phoneHidden {
+    display: none;
+  }
+}

@@ -1,0 +1,12 @@
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--canvas);
+}
+
+@media (width <= 1100px) {
+  .page {
+    overflow: visible;
+  }
+}

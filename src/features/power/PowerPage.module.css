@@ -1,0 +1,39 @@
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.method {
+  padding: 16px var(--gutter) 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.method summary {
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.method ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.method li + li {
+  margin-top: 4px;
+}
+
+.picker select {
+  min-width: 160px;
+}

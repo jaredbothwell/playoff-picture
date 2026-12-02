@@ -1,0 +1,28 @@
+.segmented {
+  display: flex;
+  flex: none;
+  height: var(--control-h);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.segmented button {
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--border);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.stretch button {
+  flex: 1;
+}

@@ -1,0 +1,40 @@
+.muted {
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.empty {
+  padding: 60px var(--gutter);
+  text-align: center;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.textButton:hover {
+  text-decoration: underline;
+}
+
+@media (width <= 640px) {
+  .desktopOnly {
+    display: none;
+  }
+}

@@ -1,0 +1,50 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.field > span {
+  color: var(--muted);
+  line-height: 16px;
+}
+
+.field select,
+.field input[type='number'] {
+  height: var(--control-h);
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+
+.field select {
+  max-width: 190px;
+}
+
+.fill select {
+  width: 100%;
+  max-width: none;
+}
+
+.narrow input {
+  width: 72px;
+}
+
+.check {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+  height: var(--control-h);
+  font-size: 13px;
+}
+
+@media (width <= 640px) {
+  .field select,
+  .narrow input {
+    width: 100%;
+    max-width: none;
+  }
+}

@@ -1,5 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import styles from './Picker.module.css';
 
 export interface PickerItem {
   readonly key: string;
@@ -73,12 +74,12 @@ export function Picker({ label, className, trigger, sections }: Props) {
       <button
         ref={triggerRef}
         type="button"
-        className={`picker-trigger${className ? ` ${className}` : ''}`}
+        className={`${styles.trigger}${className ? ` ${className}` : ''}`}
         popoverTarget={id}
         aria-haspopup="menu"
       >
         {trigger}
-        <svg className="picker-chevron" viewBox="0 0 10 6" aria-hidden>
+        <svg className={styles.chevron} viewBox="0 0 10 6" aria-hidden>
           <path d="M1 1l4 4 4-4" />
         </svg>
       </button>
@@ -89,7 +90,7 @@ export function Picker({ label, className, trigger, sections }: Props) {
           popover="auto"
           role="menu"
           aria-label={label}
-          className="picker-menu"
+          className={styles.menu}
           onBeforeToggle={(e) => {
             if (e.newState === 'open') place();
           }}
@@ -103,11 +104,11 @@ export function Picker({ label, className, trigger, sections }: Props) {
           {sections.map((section) => (
             <div
               key={section.key}
-              className="picker-section"
+              className={styles.section}
               role="group"
               aria-label={section.title}
             >
-              {section.title && <div className="picker-title">{section.title}</div>}
+              {section.title && <div className={styles.title}>{section.title}</div>}
               {section.items.map((item) => (
                 <button
                   key={item.key}
@@ -115,13 +116,13 @@ export function Picker({ label, className, trigger, sections }: Props) {
                   role={item.selected === undefined ? 'menuitem' : 'menuitemradio'}
                   aria-checked={item.selected}
                   data-picker-item
-                  className={`picker-item${item.danger ? ' danger' : ''}`}
+                  className={`${styles.item}${item.danger ? ` ${styles.danger}` : ''}`}
                   onClick={() => {
                     menuRef.current?.hidePopover();
                     item.onSelect();
                   }}
                 >
-                  <span className="picker-check" aria-hidden>
+                  <span className={styles.check} aria-hidden>
                     {item.selected ? '✓' : ''}
                   </span>
                   {item.label}

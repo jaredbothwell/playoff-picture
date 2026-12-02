@@ -1,0 +1,29 @@
+.badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.good {
+  background: var(--bye-bg);
+  color: var(--bye);
+}
+
+.neutral {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.muted {
+  color: var(--muted);
+  text-decoration: line-through;
+}

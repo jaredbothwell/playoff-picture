@@ -1,0 +1,85 @@
+/*
+  Palette: neutrals carry structure, green/amber/red carry playoff meaning,
+  blue is reserved for things you can click or have selected.
+*/
+:root {
+  --bg: #fff;
+  --canvas: #f2f2f4;
+  --surface-2: #f4f4f5;
+  --surface-3: #e7e7ea;
+  --border: #e4e4e7;
+  --text: #18181b;
+  --muted: #6b6b76;
+  --inverse: #fff;
+  --accent: #1d4ed8;
+  --accent-soft: #e8efff;
+  --bye: #15803d;
+  --bye-bg: rgb(21 128 61 / 11%);
+  --in: #86c9a0;
+  --in-bg: rgb(21 128 61 / 5%);
+  --out: #d4d4d8;
+  --warn: #b45309;
+  --warn-bg: rgb(180 83 9 / 11%);
+  --danger: #b91c1c;
+  --gutter: 24px;
+  --control-h: 32px;
+  --side-w: 420px;
+  --sidebar-w: 248px;
+  --rail-w: 56px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #111113;
+    --canvas: #08080a;
+    --surface-2: #1b1b1f;
+    --surface-3: #27272c;
+    --border: #2a2a30;
+    --text: #ececef;
+    --muted: #8e8e99;
+    --inverse: #111113;
+    --accent: #6ea8fe;
+    --accent-soft: #172340;
+    --bye: #3fbf7f;
+    --bye-bg: rgb(63 191 127 / 13%);
+    --in: #2e7d55;
+    --in-bg: rgb(63 191 127 / 5%);
+    --out: #3a3a42;
+    --warn: #f0b429;
+    --warn-bg: rgb(240 180 41 / 12%);
+    --danger: #f87171;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #111113;
+  --canvas: #08080a;
+  --surface-2: #1b1b1f;
+  --surface-3: #27272c;
+  --border: #2a2a30;
+  --text: #ececef;
+  --muted: #8e8e99;
+  --inverse: #111113;
+  --accent: #6ea8fe;
+  --accent-soft: #172340;
+  --bye: #3fbf7f;
+  --bye-bg: rgb(63 191 127 / 13%);
+  --in: #2e7d55;
+  --in-bg: rgb(63 191 127 / 5%);
+  --out: #3a3a42;
+  --warn: #f0b429;
+  --warn-bg: rgb(240 180 41 / 12%);
+  --danger: #f87171;
+
+  color-scheme: dark;
+}
+
+@media (width <= 640px) {
+  :root {
+    --gutter: 16px;
+  }
+}

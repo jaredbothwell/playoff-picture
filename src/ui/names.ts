@@ -1,5 +1,7 @@
-import { NameMode } from '../app/display';
 import { UNCLAIMED_OWNER, type Team } from '../domain/league';
+
+export const NameMode = { Team: 'team', Owner: 'owner' } as const;
+export type NameMode = (typeof NameMode)[keyof typeof NameMode];
 
 export interface DisplayTeam extends Team {
   readonly altName: string;

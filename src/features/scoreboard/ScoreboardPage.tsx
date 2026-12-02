@@ -1,0 +1,79 @@
+import { getRouteApi } from '@tanstack/react-router';
+import { useMemo } from 'react';
+import { weekRecap, weeksWithGames } from '../../analytics/scoreboard';
+import { withLiveWeek } from '../../domain/league';
+import { useSeason } from '../../shell/useSeason';
+import { MatchupCard, MatchupList } from '../../ui/MatchupCard';
+import { useTeamLink } from '../../shell/useTeamLink';
+import { Page } from '../../ui/Page';
+import { Section } from '../../ui/Section';
+import text from '../../ui/text.module.css';
+import { WeekPicker } from './WeekPicker';
+import { Highlights, WeekRanking } from './WeekRecap';
+
+const route = getRouteApi('/$leagueId/$season/scoreboard');
+
+export function ScoreboardPage() {
+  const { league, source, liveScores, teams, myTeamId } = useSeason();
+  const { week: requested } = route.useSearch();
+  const navigate = route.useNavigate();
+  const wrapTeam = useTeamLink();
+
+  const games = useMemo(() => {
+    const view = source.liveWeek ? withLiveWeek(source) : league;
+    return [...view.games, ...view.postseasonGames];
+  }, [source, league]);
+  const weeks = useMemo(() => weeksWithGames(games), [games]);
+  const current = source.liveWeek?.week ?? league.lastFinalWeek;
+  const fallback = weeks.includes(current) ? current : (weeks[0] ?? league.firstWeek);
+  const week = requested !== undefined && weeks.includes(requested) ? requested : fallback;
+  const recap = useMemo(() => weekRecap(games, week), [games, week]);
+  const live = source.liveWeek?.week === week && !liveScores;
+
+  return (
+    <Page>
+      <Section
+        title="Scoreboard"
+        hint={live ? 'Scores are live and still changing.' : undefined}
+        actions={
+          <WeekPicker
+            weeks={weeks}
+            week={week}
+            lastRegularWeek={league.lastRegularWeek}
+            onChange={(next) =>
+              void navigate({ search: (prev) => ({ ...prev, week: next }), replace: true })
+            }
+          />
+        }
+      >
+        {recap.games.length === 0 ? (
+          <p className={`${text.muted} ${text.empty}`}>No games this week.</p>
+        ) : (
+          <MatchupList>
+            {recap.games.map((game) => (
+              <MatchupCard
+                key={game.id}
+                game={game}
+                teams={teams}
+                myTeamId={myTeamId}
+                wrapTeam={wrapTeam}
+              />
+            ))}
+          </MatchupList>
+        )}
+      </Section>
+      <Section title="Week highlights">
+        <Highlights recap={recap} teams={teams} />
+      </Section>
+      <Section title="Week ranking" hint="Where each score would have ranked against everyone.">
+        <WeekRanking
+          recap={recap}
+          teams={teams}
+          myTeamId={myTeamId}
+          medianGame={league.medianGame}
+          wrapTeam={wrapTeam}
+        />
+      </Section>
+    </Page>
+  );
+}
