@@ -60,6 +60,41 @@
   color: var(--muted);
 }
 
+@media (width <= 640px) {
+  .table {
+    table-layout: fixed;
+  }
+
+  .table th,
+  .table td {
+    padding: 0 4px;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: var(--gutter);
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: var(--gutter);
+  }
+
+  .table th:first-child,
+  .table .slot {
+    width: 58px;
+  }
+
+  .table th.num {
+    width: 44px;
+  }
+
+  .table .player {
+    max-width: none;
+    overflow: hidden;
+  }
+}
+
 @media (width > 900px) {
   .mirror {
     direction: rtl;

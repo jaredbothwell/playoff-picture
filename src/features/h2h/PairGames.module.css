@@ -87,8 +87,10 @@
   text-decoration: none;
 }
 
-.view:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .view:hover {
+    text-decoration: underline;
+  }
 }
 
 .empty {

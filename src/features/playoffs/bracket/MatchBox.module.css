@@ -6,8 +6,10 @@
   background: var(--bg);
 }
 
-.box:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .box:hover {
+    background: var(--surface-2);
+  }
 }
 
 .mine {

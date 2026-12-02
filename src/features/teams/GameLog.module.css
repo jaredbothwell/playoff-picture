@@ -46,8 +46,10 @@
   text-decoration: none;
 }
 
-.weekLink:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .weekLink:hover {
+    text-decoration: underline;
+  }
 }
 
 .win {

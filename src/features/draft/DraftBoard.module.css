@@ -106,8 +106,10 @@
   background: color-mix(in srgb, var(--tone) 14%, var(--bg));
 }
 
-.cell:hover {
-  background: color-mix(in srgb, var(--tone) 22%, var(--bg));
+@media (hover: hover) and (pointer: fine) {
+  .cell:hover {
+    background: color-mix(in srgb, var(--tone) 22%, var(--bg));
+  }
 }
 
 .top {

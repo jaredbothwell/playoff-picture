@@ -38,9 +38,11 @@
   visibility: hidden;
 }
 
-.clearLocks:hover {
-  background: var(--accent);
-  color: var(--inverse);
+@media (hover: hover) and (pointer: fine) {
+  .clearLocks:hover {
+    background: var(--accent);
+    color: var(--inverse);
+  }
 }
 
 @media (width <= 1100px) {

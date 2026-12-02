@@ -149,7 +149,13 @@ export function TransactionsPage() {
         )}
       </Section>
       <Section title="Team activity">
-        <TeamActivity rows={activity} teams={teams} myTeamId={myTeamId} wrapTeam={wrapTeam} />
+        <TeamActivity
+          rows={activity}
+          teams={teams}
+          myTeamId={myTeamId}
+          wrapTeam={wrapTeam}
+          showFaab={faab > 0}
+        />
       </Section>
     </Page>
   );

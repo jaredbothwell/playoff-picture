@@ -33,8 +33,10 @@
   border-bottom: 0;
 }
 
-.table tbody tr:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 
 .num {
@@ -46,8 +48,10 @@
   background: var(--accent-soft);
 }
 
-.mine:hover {
-  background: var(--accent-soft) !important;
+@media (hover: hover) and (pointer: fine) {
+  .mine:hover {
+    background: var(--accent-soft) !important;
+  }
 }
 
 .wrap {

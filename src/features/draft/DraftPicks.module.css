@@ -46,8 +46,10 @@
   border-bottom: 0;
 }
 
-.table tbody tr:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 
 .num {

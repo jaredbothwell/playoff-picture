@@ -13,8 +13,10 @@
   font-size: 16px;
 }
 
-.step:hover:not(:disabled) {
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .step:hover:not(:disabled) {
+    color: var(--text);
+  }
 }
 
 .step:disabled {

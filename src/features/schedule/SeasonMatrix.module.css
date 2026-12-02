@@ -64,8 +64,10 @@
   text-decoration: none;
 }
 
-.cellLink:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .cellLink:hover {
+    background: var(--surface-2);
+  }
 }
 
 .opponent {

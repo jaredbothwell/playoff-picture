@@ -41,13 +41,20 @@
   cursor: pointer;
 }
 
-.standings tbody tr:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .standings tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 
-.standings tr.focused,
-.standings tr.focused:hover {
+.standings tr.focused {
   background: var(--accent-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .standings tr.focused:hover {
+    background: var(--accent-soft);
+  }
 }
 
 .standings tr.cutoff td {

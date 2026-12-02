@@ -29,8 +29,10 @@
   font-size: 12px;
 }
 
-.textButton:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .textButton:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (width <= 640px) {

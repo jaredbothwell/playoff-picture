@@ -45,9 +45,11 @@
   color: var(--muted);
 }
 
-.toggle:hover {
-  background: var(--surface-2);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
 }
 
 .divider {
@@ -70,6 +72,11 @@
   .shell {
     height: auto;
     min-height: 100%;
+    min-height: 100dvh;
+  }
+
+  .content {
+    padding-bottom: env(safe-area-inset-bottom, 0);
   }
 }
 

@@ -10,9 +10,10 @@ interface Props {
   readonly teams: ReadonlyMap<string, DisplayTeam>;
   readonly myTeamId: string | null;
   readonly wrapTeam: WrapTeam;
+  readonly showFaab: boolean;
 }
 
-export function TeamActivity({ rows, teams, myTeamId, wrapTeam }: Props) {
+export function TeamActivity({ rows, teams, myTeamId, wrapTeam, showFaab }: Props) {
   const peak = Math.max(1, ...rows.map((r) => r.adds + r.trades));
   return (
     <table className={styles.table}>
@@ -24,7 +25,7 @@ export function TeamActivity({ rows, teams, myTeamId, wrapTeam }: Props) {
           <th className={styles.num}>Drops</th>
           <th className={styles.num}>Trades</th>
           <th className={styles.num}>Claims</th>
-          <th className={styles.num}>FAAB spent</th>
+          {showFaab && <th className={`${styles.num} ${styles.faab}`}>FAAB spent</th>}
         </tr>
       </thead>
       <tbody>
@@ -52,7 +53,7 @@ export function TeamActivity({ rows, teams, myTeamId, wrapTeam }: Props) {
             <td className={styles.num}>{r.drops}</td>
             <td className={styles.num}>{r.trades}</td>
             <td className={styles.num}>{r.claims}</td>
-            <td className={styles.num}>{r.spent > 0 ? `$${r.spent}` : '–'}</td>
+            {showFaab && <td className={styles.num}>{r.spent > 0 ? `$${r.spent}` : '–'}</td>}
           </tr>
         ))}
       </tbody>

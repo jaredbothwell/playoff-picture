@@ -37,9 +37,11 @@
   text-decoration: none;
 }
 
-.link:hover {
-  background: var(--surface-2);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
 }
 
 .link[data-status='active'] {

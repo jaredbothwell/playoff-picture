@@ -46,9 +46,11 @@
   border-bottom: 0;
 }
 
-.table tbody tr:hover td:first-child,
-.table tbody tr:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:hover td:first-child,
+  .table tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 
 .table tr.focused,
@@ -84,8 +86,10 @@
   font: inherit;
 }
 
-.sort:hover {
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .sort:hover {
+    color: var(--text);
+  }
 }
 
 .sort.active {

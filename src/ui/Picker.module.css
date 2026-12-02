@@ -37,10 +37,16 @@
   font-weight: 600;
 }
 
-.plain:hover,
 .plain:focus-visible {
   background: var(--surface-3);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plain:hover {
+    background: var(--surface-3);
+    outline: none;
+  }
 }
 
 .field {
@@ -54,8 +60,10 @@
   font-size: 13px;
 }
 
-.field:hover {
-  border-color: var(--muted);
+@media (hover: hover) and (pointer: fine) {
+  .field:hover {
+    border-color: var(--muted);
+  }
 }
 
 .field:focus-visible {
@@ -75,10 +83,16 @@
   font-weight: 600;
 }
 
-.bare:hover,
 .bare:focus-visible {
   background: var(--surface-3);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bare:hover {
+    background: var(--surface-3);
+    outline: none;
+  }
 }
 
 .switcher {
@@ -87,10 +101,16 @@
   padding: 6px;
 }
 
-.switcher:hover,
 .switcher:focus-visible {
   background: var(--surface-2);
   outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .switcher:hover {
+    background: var(--surface-2);
+    outline: none;
+  }
 }
 
 .switcher .value {
@@ -137,10 +157,16 @@
   white-space: nowrap;
 }
 
-.item:hover,
 .item:focus-visible {
   outline: none;
   background: var(--surface-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    outline: none;
+    background: var(--surface-2);
+  }
 }
 
 .item[aria-checked='true'] {

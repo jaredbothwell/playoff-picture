@@ -7,8 +7,10 @@
   border-bottom: 1px solid var(--border);
 }
 
-.card:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    background: var(--surface-2);
+  }
 }
 
 .failed {

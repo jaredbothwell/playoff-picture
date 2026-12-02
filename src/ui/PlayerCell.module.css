@@ -18,9 +18,23 @@
   white-space: nowrap;
 }
 
+.short {
+  display: none;
+}
+
 .meta {
   color: var(--muted);
   font-size: 11px;
+}
+
+@media (width <= 640px) {
+  .full {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
 }
 
 @media (width > 900px) {
