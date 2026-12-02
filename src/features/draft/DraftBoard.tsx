@@ -43,7 +43,7 @@ export function DraftBoard({ draft, analysis, teams, myTeamId, wrapTeam }: Props
   const board = useMemo(() => draftBoard(draft), [draft]);
   const upcoming = draft.status !== DraftStatus.Complete && draft.picks.length === 0;
   const columns = {
-    gridTemplateColumns: `var(--round-w) repeat(${draft.teamCount}, minmax(150px, 1fr))`,
+    gridTemplateColumns: `var(--round-w) repeat(${draft.teamCount}, minmax(168px, 1fr))`,
   };
   const name = (id: string | null) => (id ? (teams.get(id)?.name ?? `Team ${id}`) : null);
 
@@ -58,11 +58,9 @@ export function DraftBoard({ draft, analysis, teams, myTeamId, wrapTeam }: Props
               {teamId ? (
                 wrapTeam(
                   teamId,
-                  <TeamCell
-                    team={teams.get(teamId)}
-                    layout={TeamCellLayout.Wrap}
-                    mine={teamId === myTeamId}
-                  />,
+                  <span className={teamId === myTeamId ? styles.mineHead : undefined}>
+                    <TeamCell team={teams.get(teamId)} layout={TeamCellLayout.Wrap} />
+                  </span>,
                 )
               ) : (
                 <span className={styles.slotLabel}>Slot {i + 1}</span>
@@ -93,7 +91,7 @@ export function DraftBoard({ draft, analysis, teams, myTeamId, wrapTeam }: Props
                 return (
                   <div
                     key={cell.slot}
-                    className={`${styles.cell} ${positionTone(pick.position)}${moved ? ` ${styles.traded}` : ''}${mine ? ` ${styles.mine}` : ''}`}
+                    className={`${styles.cell} ${positionTone(pick.position)}${mine ? ` ${styles.mine}` : ''}`}
                     title={`Pick ${pick.pickNo} · ${pick.name}`}
                   >
                     <div className={styles.top}>
