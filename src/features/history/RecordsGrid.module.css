@@ -18,6 +18,7 @@
 .label {
   color: var(--muted);
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .value {
@@ -34,4 +35,42 @@
 .note {
   color: var(--muted);
   font-size: 12px;
+}
+
+@media (width <= 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .card {
+    display: grid;
+    grid-template-areas:
+      'label label'
+      'who value'
+      'note note';
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    align-items: center;
+  }
+
+  .label {
+    grid-area: label;
+    font-size: 12px;
+  }
+
+  .value {
+    grid-area: value;
+    font-size: 22px;
+    text-align: right;
+  }
+
+  .who {
+    grid-area: who;
+    padding-top: 0;
+  }
+
+  .note {
+    grid-area: note;
+  }
 }

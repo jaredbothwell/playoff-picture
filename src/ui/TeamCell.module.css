@@ -14,10 +14,10 @@
 }
 
 .name {
-  overflow: hidden;
-  max-width: 160px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  max-width: 220px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .wide .name {
@@ -31,9 +31,6 @@
 .fill .name {
   flex: 1 1 0;
   max-width: none;
-  overflow: visible;
-  line-height: 1.25;
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 

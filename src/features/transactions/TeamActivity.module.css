@@ -89,6 +89,10 @@
     width: 46px;
   }
 
+  .table th.num:last-child {
+    width: 64px;
+  }
+
   .table th.faab {
     width: 76px;
   }
