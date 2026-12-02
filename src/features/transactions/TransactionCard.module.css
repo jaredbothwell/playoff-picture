@@ -1,0 +1,148 @@
+.card {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  align-items: start;
+  padding: 16px var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+
+.card:hover {
+  background: var(--surface-2);
+}
+
+.failed {
+  color: var(--muted);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+
+.badges {
+  display: flex;
+  gap: 6px;
+}
+
+.time {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.single {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.moves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.move {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.add {
+  background: var(--bye-bg);
+  color: var(--bye);
+}
+
+.drop {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.parties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px 32px;
+}
+
+.party {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.partyHead {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.receives {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.assetLabel {
+  padding-left: 38px;
+  font-size: 13px;
+}
+
+.nothing {
+  padding-left: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.note {
+  font-size: 12px;
+}
+
+.bid {
+  padding-top: 2px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+@media (width <= 640px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .meta {
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    grid-column: 1 / -1;
+  }
+
+  .body {
+    grid-column: 1;
+  }
+}

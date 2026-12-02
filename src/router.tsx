@@ -6,7 +6,7 @@ import {
   stringifySearchWith,
 } from '@tanstack/react-router';
 import { loadPlayers } from './data/players';
-import { loadLeague, loadSeasons } from './data/seasons';
+import { loadLeague, loadSeasons, loadTransactions } from './data/seasons';
 import { liveScoresByDefault } from './domain/league';
 import { MatchupPage } from './features/matchups/MatchupPage';
 import { LineupsPage } from './features/lineups/LineupsPage';
@@ -18,6 +18,7 @@ import { OverviewPage } from './features/overview/OverviewPage';
 import { PlayoffsPage } from './features/playoffs/PlayoffsPage';
 import { ScoreboardPage } from './features/scoreboard/ScoreboardPage';
 import { SchedulePage } from './features/schedule/SchedulePage';
+import { TransactionsPage } from './features/transactions/TransactionsPage';
 import {
   h2hSearchSchema,
   homeSearchSchema,
@@ -159,6 +160,19 @@ const scheduleRoute = createRoute({
   component: SchedulePage,
 });
 
+const transactionsRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'transactions',
+  loader: async ({ parentMatchPromise }) => {
+    const parent = await parentMatchPromise;
+    const source = parent.loaderData?.source;
+    if (!source) throw new Error('League is not loaded');
+    const [transactions, players] = await Promise.all([loadTransactions(source), loadPlayers()]);
+    return { transactions, players };
+  },
+  component: TransactionsPage,
+});
+
 const scoreboardRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: 'scoreboard',
@@ -181,6 +195,7 @@ const routeTree = rootRoute.addChildren([
       teamsRoute.addChildren([teamsIndexRoute, teamRoute]),
       playoffsRoute,
       scheduleRoute,
+      transactionsRoute,
     ]),
   ]),
 ]);

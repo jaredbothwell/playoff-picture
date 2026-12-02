@@ -1,0 +1,50 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+
+.team {
+  width: 200px;
+}
+
+.search {
+  width: 200px;
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface-2);
+}
+
+.search:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.week {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.week span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (width <= 640px) {
+  .team,
+  .search {
+    width: 100%;
+  }
+}
