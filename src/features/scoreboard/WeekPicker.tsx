@@ -1,3 +1,5 @@
+import { Dropdown } from '../../ui/Dropdown';
+import { PickerVariant } from '../../ui/pickerVariant';
 import styles from './WeekPicker.module.css';
 
 interface Props {
@@ -8,6 +10,10 @@ interface Props {
 }
 
 export function WeekPicker({ weeks, week, lastRegularWeek, onChange }: Props) {
+  const weekOptions = weeks.map((w) => ({
+    value: w,
+    label: w > lastRegularWeek ? `Playoffs · Week ${w}` : `Week ${w}`,
+  }));
   const index = weeks.indexOf(week);
   const previous = weeks[index - 1];
   const next = weeks[index + 1];
@@ -22,18 +28,13 @@ export function WeekPicker({ weeks, week, lastRegularWeek, onChange }: Props) {
       >
         ‹
       </button>
-      <select
-        className={styles.select}
+      <Dropdown
+        label="Week"
+        variant={PickerVariant.Bare}
         value={week}
-        aria-label="Week"
-        onChange={(e) => onChange(Number(e.target.value))}
-      >
-        {weeks.map((w) => (
-          <option key={w} value={w}>
-            {w > lastRegularWeek ? `Playoffs · Week ${w}` : `Week ${w}`}
-          </option>
-        ))}
-      </select>
+        options={weekOptions}
+        onChange={onChange}
+      />
       <button
         type="button"
         className={styles.step}

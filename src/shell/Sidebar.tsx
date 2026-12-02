@@ -1,6 +1,7 @@
 import { Link, useMatch } from '@tanstack/react-router';
 import type { League } from '../domain/league';
-import { CheckField, Field, FieldGroup } from '../ui/Field';
+import { CheckField, FieldGroup } from '../ui/Field';
+import { Dropdown } from '../ui/Dropdown';
 import { Icon, type IconName } from '../ui/Icon';
 import { NameMode } from '../ui/names';
 import { Segmented } from '../ui/Segmented';
@@ -52,7 +53,7 @@ function SeasonNav({ onNavigate }: NavProps) {
   }[] = [
     { to: '/$leagueId/$season/overview', label: 'Overview', icon: 'overview' },
     { to: '/$leagueId/$season/scoreboard', label: 'Scoreboard', icon: 'scoreboard' },
-    { to: '/$leagueId/$season/power', label: 'Power', icon: 'power' },
+    { to: '/$leagueId/$season/power', label: 'Power rankings', icon: 'power' },
     { to: '/$leagueId/$season/lineups', label: 'Lineups', icon: 'lineups' },
     { to: '/$leagueId/$season/h2h', label: 'Head to head', icon: 'h2h' },
     { to: '/$leagueId/$season/teams', label: 'Teams', icon: 'teams' },
@@ -77,28 +78,33 @@ function SeasonNav({ onNavigate }: NavProps) {
           </Link>
         ))}
       </nav>
-      <p className={`${styles.status} ${styles.full}`}>
-        {statusLine(season.league, season.liveScores)}
-      </p>
-      <div className={`${styles.controls} ${styles.full}`}>
+    </>
+  );
+}
+
+function SeasonSettings() {
+  const season = useSeason();
+  const teamOptions = [
+    { value: '', label: 'None' },
+    ...[...season.teams.values()]
+      .filter((t) => t.ownerId !== null)
+      .map((t) => ({ value: t.id, label: t.name })),
+  ];
+  return (
+    <>
+      <p className={styles.status}>{statusLine(season.league, season.liveScores)}</p>
+      <div className={styles.controls}>
         <FieldGroup label="Names">
           <NameToggle />
         </FieldGroup>
-        <Field label="My team" fill>
-          <select
+        <FieldGroup label="My team">
+          <Dropdown
+            label="My team"
             value={season.myTeamId ?? ''}
-            onChange={(e) => season.setMyTeam(e.target.value || null)}
-          >
-            <option value="">None</option>
-            {[...season.teams.values()]
-              .filter((t) => t.ownerId !== null)
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-          </select>
-        </Field>
+            options={teamOptions}
+            onChange={(teamId) => season.setMyTeam(teamId || null)}
+          />
+        </FieldGroup>
         {season.source.liveWeek && (
           <FieldGroup label={`Week ${season.source.liveWeek.week}`}>
             <CheckField
@@ -165,7 +171,8 @@ export function Sidebar({ open, onClose }: Props) {
         </button>
       </div>
       {inSeason && <SeasonNav onNavigate={onClose} />}
-      <div className={`${styles.footer} ${styles.full}`}>
+      <div className={`${styles.bottom} ${styles.full}`}>
+        {inSeason && <SeasonSettings />}
         <Segmented
           label="Color theme"
           options={themeOptions}

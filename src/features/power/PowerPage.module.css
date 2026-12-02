@@ -19,7 +19,3 @@
 .method li + li {
   margin-top: 4px;
 }
-
-.picker select {
-  min-width: 160px;
-}

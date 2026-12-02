@@ -1,5 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { useMemo } from 'react';
+import { matchupContext } from '../../analytics/matchupContext';
 import { weekRecap, weeksWithGames } from '../../analytics/scoreboard';
 import { withLiveWeek } from '../../domain/league';
 import { useSeason } from '../../shell/useSeason';
@@ -30,6 +31,7 @@ export function ScoreboardPage() {
   const fallback = weeks.includes(current) ? current : (weeks[0] ?? league.firstWeek);
   const week = requested !== undefined && weeks.includes(requested) ? requested : fallback;
   const recap = useMemo(() => weekRecap(games, week), [games, week]);
+  const context = useMemo(() => matchupContext(league), [league]);
   const live = source.liveWeek?.week === week && !liveScores;
 
   return (
@@ -60,6 +62,9 @@ export function ScoreboardPage() {
                 myTeamId={myTeamId}
                 wrapTeam={wrapTeam}
                 matchupLink={matchupLink}
+                standing={game.homePoints === null ? context.standing : undefined}
+                homeWinProbability={context.homeWinProbability.get(game.id)}
+                live={live}
               />
             ))}
           </MatchupList>

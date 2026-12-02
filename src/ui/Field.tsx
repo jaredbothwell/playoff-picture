@@ -4,24 +4,29 @@ import styles from './Field.module.css';
 interface Props {
   readonly label: string;
   readonly narrow?: boolean;
-  readonly fill?: boolean;
   readonly children: ReactNode;
 }
 
-export function Field({ label, narrow = false, fill = false, children }: Props) {
+export function Field({ label, narrow = false, children }: Props) {
   return (
-    <label
-      className={`${styles.field}${narrow ? ` ${styles.narrow}` : ''}${fill ? ` ${styles.fill}` : ''}`}
-    >
+    <label className={`${styles.field}${narrow ? ` ${styles.narrow}` : ''}`}>
       <span>{label}</span>
       {children}
     </label>
   );
 }
 
-export function FieldGroup({ label, children }: Props) {
+export function FieldGroup({
+  label,
+  inline = false,
+  children,
+}: {
+  readonly label: string;
+  readonly inline?: boolean;
+  readonly children: ReactNode;
+}) {
   return (
-    <div className={styles.field}>
+    <div className={`${styles.field}${inline ? ` ${styles.inline}` : ''}`}>
       <span>{label}</span>
       {children}
     </div>

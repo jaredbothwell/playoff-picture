@@ -10,7 +10,6 @@
   line-height: 16px;
 }
 
-.field select,
 .field input[type='number'] {
   height: var(--control-h);
   padding: 0 8px;
@@ -19,13 +18,14 @@
   background: var(--surface-2);
 }
 
-.field select {
-  max-width: 190px;
+.inline {
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
 }
 
-.fill select {
-  width: 100%;
-  max-width: none;
+.inline > :not(span) {
+  width: auto;
 }
 
 .narrow input {
@@ -42,7 +42,6 @@
 }
 
 @media (width <= 640px) {
-  .field select,
   .narrow input {
     width: 100%;
     max-width: none;

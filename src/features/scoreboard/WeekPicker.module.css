@@ -22,12 +22,6 @@
   cursor: default;
 }
 
-.select {
-  min-width: 120px;
-  padding: 0 8px;
-  border: 0;
-  border-inline: 1px solid var(--border);
-  border-radius: 0;
-  background: none;
-  font-weight: 600;
+.picker > * + * {
+  border-left: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
 }

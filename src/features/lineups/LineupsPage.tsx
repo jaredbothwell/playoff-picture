@@ -3,7 +3,8 @@ import { useMemo } from 'react';
 import { lineupReport } from '../../analytics/lineups';
 import { useSeason } from '../../shell/useSeason';
 import { useTeamLink } from '../../shell/useTeamLink';
-import { Field } from '../../ui/Field';
+import { Dropdown } from '../../ui/Dropdown';
+import { FieldGroup } from '../../ui/Field';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
 import text from '../../ui/text.module.css';
@@ -27,6 +28,8 @@ export function LineupsPage() {
   );
   const week =
     requested !== undefined && weeks.includes(requested) ? requested : weeks[weeks.length - 1];
+  const teamOptions = [...teams.values()].map((t) => ({ value: t.id, label: t.name }));
+  const weekOptions = weeks.map((w) => ({ value: w, label: `Week ${w}` }));
   const stats = report.weeks.find((w) => w.week === week && w.teamId === focusTeamId) ?? null;
 
   if (players === null) {
@@ -77,32 +80,24 @@ export function LineupsPage() {
       </Section>
       <Section title="Lineup viewer">
         <div className={styles.controls}>
-          <Field label="Team">
-            <select value={focusTeamId ?? ''} onChange={(e) => setFocus(e.target.value)}>
-              {[...teams.values()].map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Week">
-            <select
-              value={week ?? ''}
-              onChange={(e) =>
-                void navigate({
-                  search: (prev) => ({ ...prev, week: Number(e.target.value) }),
-                  replace: true,
-                })
+          <FieldGroup label="Team">
+            <Dropdown
+              label="Team"
+              value={focusTeamId ?? ''}
+              options={teamOptions}
+              onChange={setFocus}
+            />
+          </FieldGroup>
+          <FieldGroup label="Week">
+            <Dropdown
+              label="Week"
+              value={week ?? 0}
+              options={weekOptions}
+              onChange={(next) =>
+                void navigate({ search: (prev) => ({ ...prev, week: next }), replace: true })
               }
-            >
-              {weeks.map((w) => (
-                <option key={w} value={w}>
-                  Week {w}
-                </option>
-              ))}
-            </select>
-          </Field>
+            />
+          </FieldGroup>
         </div>
         <LineupViewer stats={stats} slots={report.slots} players={players} />
       </Section>

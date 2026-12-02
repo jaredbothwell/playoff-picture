@@ -6,12 +6,12 @@
 .row {
   position: relative;
   display: grid;
-  grid-template-areas: 'home homeScore dash awayScore away foot';
-  grid-template-columns: minmax(0, 1fr) 72px 16px 72px minmax(0, 1fr) 100px;
-  gap: 0 8px;
+  grid-template-areas: 'home homeValue middle awayValue away';
+  grid-template-columns: minmax(0, 1fr) 72px minmax(120px, 240px) 72px minmax(0, 1fr);
+  gap: 0 12px;
   align-items: center;
-  min-height: 48px;
-  padding: 0 var(--gutter);
+  min-height: 64px;
+  padding: 8px var(--gutter);
   border-bottom: 1px solid var(--border);
   color: var(--muted);
 }
@@ -20,13 +20,13 @@
   border-bottom: 0;
 }
 
+.row:hover {
+  background: var(--surface-2);
+}
+
 .mine {
   background: var(--accent-soft);
   box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.row:hover {
-  background: var(--surface-2);
 }
 
 .mine:hover {
@@ -38,55 +38,71 @@
   inset: 0;
 }
 
-.home,
-.away {
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
   pointer-events: none;
 }
 
-.home a,
-.away a {
+.team a {
   position: relative;
   pointer-events: auto;
 }
 
 .home {
-  display: flex;
   grid-area: home;
-  align-items: center;
-  min-width: 0;
 }
 
 .away {
-  display: flex;
   grid-area: away;
-  align-items: center;
-  min-width: 0;
 }
 
-@media (width > 640px) {
-  .away {
-    justify-content: flex-end;
-  }
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  padding-left: 30px;
 }
 
-.score {
+.value {
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 
-.homeScore {
-  grid-area: homeScore;
+.homeValue {
+  grid-area: homeValue;
   text-align: right;
 }
 
-.awayScore {
-  grid-area: awayScore;
+.awayValue {
+  grid-area: awayValue;
   text-align: left;
 }
 
-.dash {
-  grid-area: dash;
-  text-align: center;
+.middle {
+  display: flex;
+  grid-area: middle;
+  align-items: center;
+  justify-content: center;
+}
+
+.note {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.bar {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-3);
+}
+
+.fill {
+  height: 100%;
+  background: var(--accent);
 }
 
 .won {
@@ -94,34 +110,35 @@
   font-weight: 600;
 }
 
-.foot {
-  grid-area: foot;
-  font-size: 12px;
-  text-align: right;
+@media (width > 640px) {
+  .away {
+    align-items: flex-end;
+  }
+
+  .away .sub {
+    padding-right: 30px;
+    padding-left: 0;
+    text-align: right;
+  }
 }
 
 @media (width <= 640px) {
   .row {
     grid-template-areas:
-      'home homeScore'
-      'away awayScore'
-      'foot foot';
+      'home homeValue'
+      'away awayValue'
+      'middle middle';
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 12px;
-    padding-block: 8px;
+    gap: 6px 12px;
+    padding-block: 10px;
   }
 
-  .dash {
-    display: none;
-  }
-
-  .homeScore,
-  .awayScore {
+  .homeValue,
+  .awayValue {
     text-align: right;
   }
 
-  .foot {
-    padding-top: 2px;
-    text-align: left;
+  .middle {
+    justify-content: flex-start;
   }
 }

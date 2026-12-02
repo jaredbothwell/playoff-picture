@@ -4,12 +4,18 @@ import { POWER_METHODS, PowerMethod, powerRankings } from '../../analytics/power
 import { standings } from '../../analytics/standings';
 import { useSeason } from '../../shell/useSeason';
 import { useTeamLink } from '../../shell/useTeamLink';
-import { Field } from '../../ui/Field';
+import { Dropdown } from '../../ui/Dropdown';
+import { FieldGroup } from '../../ui/Field';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
 import text from '../../ui/text.module.css';
 import styles from './PowerPage.module.css';
 import { PowerTable } from './PowerTable';
+
+const methodOptions = Object.values(PowerMethod).map((m) => ({
+  value: m,
+  label: POWER_METHODS[m].label,
+}));
 
 const route = getRouteApi('/$leagueId/$season/power');
 
@@ -30,24 +36,16 @@ export function PowerPage() {
         title="Power rankings"
         hint={started ? `After week ${league.lastFinalWeek}` : undefined}
         actions={
-          <div className={styles.picker}>
-            <Field label="Method">
-              <select
-                value={method}
-                onChange={(e) => {
-                  const next = Object.values(PowerMethod).find((m) => m === e.target.value);
-                  if (next)
-                    void navigate({ search: (prev) => ({ ...prev, method: next }), replace: true });
-                }}
-              >
-                {Object.values(PowerMethod).map((m) => (
-                  <option key={m} value={m}>
-                    {POWER_METHODS[m].label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
+          <FieldGroup label="Method" inline>
+            <Dropdown
+              label="Method"
+              value={method}
+              options={methodOptions}
+              onChange={(next) =>
+                void navigate({ search: (prev) => ({ ...prev, method: next }), replace: true })
+              }
+            />
+          </FieldGroup>
         }
       >
         {started ? (

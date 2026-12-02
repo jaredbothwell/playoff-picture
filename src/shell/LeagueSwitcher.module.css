@@ -19,14 +19,21 @@
   white-space: nowrap;
 }
 
+.meta > span {
+  flex: none;
+}
+
 .meta > * + *::before {
   margin-right: 6px;
   content: '·';
 }
 
-.seasonPick {
+.meta .seasonPick {
+  max-width: calc(100% + 20px);
+  margin: -6px -10px;
+  padding: 6px 10px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .adding {

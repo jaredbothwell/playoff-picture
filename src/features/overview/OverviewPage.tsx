@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { matchupContext } from '../../analytics/matchupContext';
 import { nextGame } from '../../analytics/nextGame';
 import { scheduleStrength } from '../../analytics/schedule';
 import { weekRecap } from '../../analytics/scoreboard';
@@ -29,6 +30,12 @@ export function OverviewPage() {
     () => weekRecap(source.liveWeek ? withLiveWeek(source).games : league.games, week).games,
     [source, league, week],
   );
+  const context = useMemo(() => matchupContext(league), [league]);
+  const weekStatus = source.liveWeek
+    ? 'Live'
+    : weekGames.length > 0 && weekGames.every((g) => g.homePoints !== null)
+      ? 'Final'
+      : 'Upcoming';
   const mine = rows.find((r) => r.teamId === myTeamId);
   const next = useMemo(
     () => (myTeamId ? nextGame(league, myTeamId, false) : null),
@@ -50,7 +57,7 @@ export function OverviewPage() {
           <p className={`${text.muted} ${styles.prompt}`}>Choose your team in the sidebar.</p>
         )}
       </Section>
-      <Section title={source.liveWeek ? `Week ${week} · live` : `Week ${week}`}>
+      <Section title={`Week ${week}`} hint={weekStatus}>
         {weekGames.length === 0 ? (
           <p className={`${text.muted} ${text.empty}`}>No games this week.</p>
         ) : (
@@ -63,6 +70,9 @@ export function OverviewPage() {
                 myTeamId={myTeamId}
                 wrapTeam={wrapTeam}
                 matchupLink={matchupLink}
+                standing={context.standing}
+                homeWinProbability={context.homeWinProbability.get(game.id)}
+                live={source.liveWeek !== null}
               />
             ))}
           </MatchupList>

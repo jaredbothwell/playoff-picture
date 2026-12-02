@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { z } from 'zod';
 import { HeadToHeadRule } from '../../domain/league';
 import { compactCount } from '../../ui/format';
+import { Dropdown } from '../../ui/Dropdown';
 import { CheckField, Field, FieldGroup } from '../../ui/Field';
 import { PointsMode, ProbabilityModel, type SolverSettings } from './scenario';
 import styles from './Toolbar.module.css';
@@ -15,18 +16,28 @@ interface Props {
 const MIN_CAP = 50;
 const MAX_CAP = 400;
 const capSchema = z.coerce.number().min(MIN_CAP).max(MAX_CAP);
-const exactLimits = [16, 18, 20, 22];
-const sampleCounts = [20000, 50000, 100000, 250000];
+const exactLimitOptions = [16, 18, 20, 22].map((p) => ({
+  value: 2 ** p,
+  label: compactCount(2 ** p),
+}));
+const sampleCountOptions = [20000, 50000, 100000, 250000].map((c) => ({
+  value: c,
+  label: compactCount(c),
+}));
+const pointsModeOptions: readonly { value: PointsMode; label: string }[] = [
+  { value: PointsMode.Bounded, label: 'Weekly cap' },
+  { value: PointsMode.Open, label: 'No cap' },
+];
+const probabilityOptions: readonly { value: ProbabilityModel; label: string }[] = [
+  { value: ProbabilityModel.Scoring, label: 'Team scoring' },
+  { value: ProbabilityModel.CoinFlip, label: 'Coin flip' },
+];
 
 const headToHeadOptions: readonly { value: HeadToHeadRule; label: string }[] = [
   { value: HeadToHeadRule.None, label: 'Points for' },
   { value: HeadToHeadRule.WinPct, label: 'H2H win %, then PF' },
   { value: HeadToHeadRule.Sweep, label: 'H2H sweep, then PF' },
 ];
-
-function parseHeadToHead(value: string): HeadToHeadRule {
-  return headToHeadOptions.find((o) => o.value === value)?.value ?? HeadToHeadRule.None;
-}
 
 export function Toolbar({ settings, onSettings, status }: Props) {
   const [open, setOpen] = useState(false);
@@ -41,32 +52,22 @@ export function Toolbar({ settings, onSettings, status }: Props) {
         {open ? 'Done' : 'Solver settings'}
       </button>
       <div className={styles.fields}>
-        <Field label="Tiebreak">
-          <select
+        <FieldGroup label="Tiebreak">
+          <Dropdown
+            label="Tiebreak"
             value={settings.headToHead}
-            onChange={(e) => onSettings({ headToHead: parseHeadToHead(e.target.value) })}
-          >
-            {headToHeadOptions.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="PF tiebreak">
-          <select
+            options={headToHeadOptions}
+            onChange={(headToHead) => onSettings({ headToHead })}
+          />
+        </FieldGroup>
+        <FieldGroup label="PF tiebreak">
+          <Dropdown
+            label="PF tiebreak"
             value={settings.pointsMode}
-            onChange={(e) =>
-              onSettings({
-                pointsMode:
-                  e.target.value === PointsMode.Open ? PointsMode.Open : PointsMode.Bounded,
-              })
-            }
-          >
-            <option value={PointsMode.Bounded}>Weekly cap</option>
-            <option value={PointsMode.Open}>No cap</option>
-          </select>
-        </Field>
+            options={pointsModeOptions}
+            onChange={(pointsMode) => onSettings({ pointsMode })}
+          />
+        </FieldGroup>
         {settings.pointsMode === PointsMode.Bounded && (
           <Field label="Cap" narrow>
             <input
@@ -90,46 +91,30 @@ export function Toolbar({ settings, onSettings, status }: Props) {
             />
           </Field>
         )}
-        <Field label="Odds model">
-          <select
+        <FieldGroup label="Odds model">
+          <Dropdown
+            label="Odds model"
             value={settings.probabilityModel}
-            onChange={(e) =>
-              onSettings({
-                probabilityModel:
-                  e.target.value === ProbabilityModel.CoinFlip
-                    ? ProbabilityModel.CoinFlip
-                    : ProbabilityModel.Scoring,
-              })
-            }
-          >
-            <option value={ProbabilityModel.Scoring}>Team scoring</option>
-            <option value={ProbabilityModel.CoinFlip}>Coin flip</option>
-          </select>
-        </Field>
-        <Field label="Exact up to">
-          <select
+            options={probabilityOptions}
+            onChange={(probabilityModel) => onSettings({ probabilityModel })}
+          />
+        </FieldGroup>
+        <FieldGroup label="Exact up to">
+          <Dropdown
+            label="Exact up to"
             value={settings.exactLimit}
-            onChange={(e) => onSettings({ exactLimit: Number(e.target.value) })}
-          >
-            {exactLimits.map((p) => (
-              <option key={p} value={2 ** p}>
-                {compactCount(2 ** p)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Simulations">
-          <select
+            options={exactLimitOptions}
+            onChange={(exactLimit) => onSettings({ exactLimit })}
+          />
+        </FieldGroup>
+        <FieldGroup label="Simulations">
+          <Dropdown
+            label="Simulations"
             value={settings.sampleCount}
-            onChange={(e) => onSettings({ sampleCount: Number(e.target.value) })}
-          >
-            {sampleCounts.map((c) => (
-              <option key={c} value={c}>
-                {compactCount(c)}
-              </option>
-            ))}
-          </select>
-        </Field>
+            options={sampleCountOptions}
+            onChange={(sampleCount) => onSettings({ sampleCount })}
+          />
+        </FieldGroup>
         <FieldGroup label="Ties">
           <CheckField
             checked={settings.includeTies}

@@ -76,22 +76,25 @@
 }
 
 .status {
-  padding: 0 6px;
+  padding: 0;
   color: var(--muted);
   font-size: 12px;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: auto;
+  padding: 0 6px;
 }
 
 .controls {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px 6px 0;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
-}
-
-.footer {
-  margin-top: auto;
-  padding: 0 6px;
 }
 
 .collapsed .full {

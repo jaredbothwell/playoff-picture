@@ -1,6 +1,7 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './Picker.module.css';
+import { PickerVariant } from './pickerVariant';
 
 export interface PickerItem {
   readonly key: string;
@@ -19,18 +20,32 @@ export interface PickerSection {
 interface Props {
   readonly label: string;
   readonly className?: string;
+  readonly variant?: PickerVariant;
   readonly trigger: ReactNode;
   readonly sections: readonly PickerSection[];
 }
 
 const GAP = 6;
 const EDGE = 8;
+const MIN_MENU_WIDTH = 160;
+
+const variantClass: Readonly<Record<PickerVariant, string>> = {
+  [PickerVariant.Plain]: styles.plain ?? '',
+  [PickerVariant.Field]: styles.field ?? '',
+  [PickerVariant.Bare]: styles.bare ?? '',
+};
 
 function menuItems(menu: HTMLElement): HTMLElement[] {
   return Array.from(menu.querySelectorAll<HTMLElement>('[data-picker-item]'));
 }
 
-export function Picker({ label, className, trigger, sections }: Props) {
+export function Picker({
+  label,
+  className,
+  variant = PickerVariant.Plain,
+  trigger,
+  sections,
+}: Props) {
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -40,6 +55,7 @@ export function Picker({ label, className, trigger, sections }: Props) {
     const menu = menuRef.current;
     if (!button || !menu) return;
     const rect = button.getBoundingClientRect();
+    menu.style.minWidth = `${Math.max(rect.width, MIN_MENU_WIDTH)}px`;
     const maxLeft = window.innerWidth - menu.offsetWidth - EDGE;
     menu.style.top = `${rect.bottom + GAP}px`;
     menu.style.left = `${Math.max(EDGE, Math.min(rect.left, maxLeft))}px`;
@@ -74,11 +90,11 @@ export function Picker({ label, className, trigger, sections }: Props) {
       <button
         ref={triggerRef}
         type="button"
-        className={`${styles.trigger}${className ? ` ${className}` : ''}`}
+        className={`${styles.trigger} ${variantClass[variant]}${className ? ` ${className}` : ''}`}
         popoverTarget={id}
         aria-haspopup="menu"
       >
-        {trigger}
+        <span className={styles.value}>{trigger}</span>
         <svg className={styles.chevron} viewBox="0 0 10 6" aria-hidden>
           <path d="M1 1l4 4 4-4" />
         </svg>
