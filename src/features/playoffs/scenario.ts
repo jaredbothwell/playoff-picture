@@ -1,4 +1,10 @@
-import type { HeadToHeadRule, League } from '../../domain/league';
+import type { z } from 'zod';
+import type { League } from '../../domain/league';
+import type {
+  scenarioSchema,
+  settingsOverridesSchema,
+  solverSettingsSchema,
+} from './scenarioSchemas';
 
 export const Outcome = {
   Home: 'home',
@@ -13,10 +19,7 @@ export const MedianOutcome = {
 } as const;
 export type MedianOutcome = (typeof MedianOutcome)[keyof typeof MedianOutcome];
 
-export interface Scenario {
-  readonly gameLocks: Readonly<Record<string, Outcome>>;
-  readonly medianLocks: Readonly<Record<string, MedianOutcome>>;
-}
+export type Scenario = z.output<typeof scenarioSchema>;
 
 export const emptyScenario: Scenario = { gameLocks: {}, medianLocks: {} };
 
@@ -52,12 +55,20 @@ export const PointsMode = {
 } as const;
 export type PointsMode = (typeof PointsMode)[keyof typeof PointsMode];
 
-export interface SolverSettings {
-  readonly exactLimit: number;
-  readonly sampleCount: number;
-  readonly probabilityModel: ProbabilityModel;
-  readonly includeTies: boolean;
-  readonly pointsMode: PointsMode;
-  readonly maxWeeklyScore: number;
-  readonly headToHead: HeadToHeadRule;
+export type SolverSettings = z.output<typeof solverSettingsSchema>;
+export type SettingsOverrides = z.output<typeof settingsOverridesSchema>;
+
+export function resolveSettings(
+  base: SolverSettings,
+  overrides: SettingsOverrides,
+): SolverSettings {
+  return {
+    exactLimit: overrides.exactLimit ?? base.exactLimit,
+    sampleCount: overrides.sampleCount ?? base.sampleCount,
+    probabilityModel: overrides.probabilityModel ?? base.probabilityModel,
+    includeTies: overrides.includeTies ?? base.includeTies,
+    pointsMode: overrides.pointsMode ?? base.pointsMode,
+    maxWeeklyScore: overrides.maxWeeklyScore ?? base.maxWeeklyScore,
+    headToHead: overrides.headToHead ?? base.headToHead,
+  };
 }

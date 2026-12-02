@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { z } from 'zod';
 import { HeadToHeadRule } from '../../domain/league';
 import { compactCount } from '../../ui/format';
 import { CheckField, Field, FieldGroup } from '../../ui/Field';
@@ -12,6 +13,8 @@ interface Props {
 }
 
 const MIN_CAP = 50;
+const MAX_CAP = 400;
+const capSchema = z.coerce.number().min(MIN_CAP).max(MAX_CAP);
 const exactLimits = [16, 18, 20, 22];
 const sampleCounts = [20000, 50000, 100000, 250000];
 
@@ -70,15 +73,15 @@ export function Toolbar({ settings, onSettings, status }: Props) {
               key={settings.maxWeeklyScore}
               type="number"
               min={MIN_CAP}
-              max={400}
+              max={MAX_CAP}
               step={10}
               defaultValue={settings.maxWeeklyScore}
               onBlur={(e) => {
-                const value = Number(e.currentTarget.value);
-                if (!Number.isFinite(value) || value < MIN_CAP) {
+                const cap = capSchema.safeParse(e.currentTarget.value);
+                if (!cap.success) {
                   e.currentTarget.value = String(settings.maxWeeklyScore);
-                } else if (value !== settings.maxWeeklyScore) {
-                  onSettings({ maxWeeklyScore: value });
+                } else if (cap.data !== settings.maxWeeklyScore) {
+                  onSettings({ maxWeeklyScore: cap.data });
                 }
               }}
               onKeyDown={(e) => {

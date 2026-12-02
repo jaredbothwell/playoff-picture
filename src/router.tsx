@@ -2,7 +2,6 @@ import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/
 import { loadLeague, loadSeasons } from './data/seasons';
 import { liveScoresByDefault } from './domain/league';
 import { HeadToHeadPage } from './features/h2h/HeadToHeadPage';
-import { PowerMethod } from './analytics/power';
 import { PowerPage } from './features/power/PowerPage';
 import { TeamPage } from './features/teams/TeamPage';
 import { TeamsPage } from './features/teams/TeamsPage';
@@ -10,21 +9,18 @@ import { OverviewPage } from './features/overview/OverviewPage';
 import { PlayoffsPage } from './features/playoffs/PlayoffsPage';
 import { ScoreboardPage } from './features/scoreboard/ScoreboardPage';
 import { SchedulePage } from './features/schedule/SchedulePage';
+import {
+  h2hSearchSchema,
+  homeSearchSchema,
+  powerSearchSchema,
+  scoreboardSearchSchema,
+  seasonSearchSchema,
+} from './searchParams';
 import { RootLayout, WelcomePage } from './shell/RootLayout';
 import { Failed, Pending } from './shell/RouteStates';
 import { findSaved } from './shell/savedLeagues';
 import { lastLeagueId } from './shell/persistence';
 import { shellActions, useShell } from './shell/store';
-
-function asId(value: unknown): string | undefined {
-  if (typeof value === 'string' && value !== '') return value;
-  return typeof value === 'number' ? String(value) : undefined;
-}
-
-function parseSearch(search: Record<string, unknown>): { team?: string } {
-  const team = asId(search['team']);
-  return team === undefined ? {} : { team };
-}
 
 function savedHead(leagueId: string): string {
   return findSaved(useShell.getState().savedLeagues, leagueId)?.id ?? leagueId;
@@ -35,8 +31,7 @@ const rootRoute = createRootRoute({ component: RootLayout });
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  validateSearch: (search: Record<string, unknown>): { league?: string } =>
-    typeof search['league'] === 'string' ? { league: search['league'] } : {},
+  validateSearch: (search) => homeSearchSchema.parse(search),
   beforeLoad: ({ search }) => {
     const target =
       search.league ?? lastLeagueId() ?? useShell.getState().savedLeagues[0]?.id ?? null;
@@ -69,7 +64,7 @@ const leagueIndexRoute = createRoute({
 const seasonRoute = createRoute({
   getParentRoute: () => leagueRoute,
   path: '$season',
-  validateSearch: parseSearch,
+  validateSearch: (search) => seasonSearchSchema.parse(search),
   loader: async ({ params }) => {
     const seasons = await loadSeasons(params.leagueId);
     const entry = seasons.find((s) => s.season === params.season);
@@ -98,27 +93,14 @@ const overviewRoute = createRoute({
 const h2hRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: 'h2h',
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { a?: string; b?: string; playoffs?: boolean | undefined } => {
-    const a = asId(search['a']);
-    const b = asId(search['b']);
-    return {
-      ...(a === undefined ? {} : { a }),
-      ...(b === undefined ? {} : { b }),
-      ...(search['playoffs'] === true || search['playoffs'] === 'true' ? { playoffs: true } : {}),
-    };
-  },
+  validateSearch: (search) => h2hSearchSchema.parse(search),
   component: HeadToHeadPage,
 });
 
 const powerRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: 'power',
-  validateSearch: (search: Record<string, unknown>): { method?: PowerMethod } => {
-    const method = Object.values(PowerMethod).find((m) => m === search['method']);
-    return method ? { method } : {};
-  },
+  validateSearch: (search) => powerSearchSchema.parse(search),
   component: PowerPage,
 });
 
@@ -151,10 +133,7 @@ const scheduleRoute = createRoute({
 const scoreboardRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: 'scoreboard',
-  validateSearch: (search: Record<string, unknown>): { week?: number } => {
-    const week = Number(search['week']);
-    return Number.isInteger(week) && week > 0 ? { week } : {};
-  },
+  validateSearch: (search) => scoreboardSearchSchema.parse(search),
   component: ScoreboardPage,
 });
 

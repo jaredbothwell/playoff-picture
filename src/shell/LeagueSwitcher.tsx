@@ -1,5 +1,7 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { z } from 'zod';
+import { LeagueId } from '../data/sleeper/schemas';
 import { Picker, type PickerSection } from '../ui/Picker';
 import text from '../ui/text.module.css';
 import styles from './LeagueSwitcher.module.css';
@@ -11,11 +13,16 @@ function AddLeagueForm({ onCancel }: { readonly onCancel: (() => void) | null })
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const add = async (leagueId: string) => {
+  const add = async (input: string) => {
+    const leagueId = LeagueId.safeParse(input.trim());
+    if (!leagueId.success) {
+      setError(leagueId.error.issues[0]?.message ?? 'Enter a Sleeper league ID');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const added = await shellActions.addLeague(leagueId);
+      const added = await shellActions.addLeague(leagueId.data);
       onCancel?.();
       await navigate({
         to: '/$leagueId/$season',
@@ -34,8 +41,7 @@ function AddLeagueForm({ onCancel }: { readonly onCancel: (() => void) | null })
         className={styles.form}
         onSubmit={(e) => {
           e.preventDefault();
-          const value = new FormData(e.currentTarget).get('leagueId');
-          if (typeof value === 'string' && value.trim()) void add(value);
+          void add(z.string().catch('').parse(new FormData(e.currentTarget).get('leagueId')));
         }}
       >
         <input

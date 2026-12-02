@@ -6,7 +6,14 @@ import {
   type League,
   type Team,
 } from '../../domain/league';
-import { array, isRecord, num, optNum, optStr, record, str, type JsonRecord } from '../guards';
+import { parse } from '../validate';
+import {
+  metadataText,
+  SleeperLeague,
+  SleeperMatchups,
+  SleeperRosters,
+  SleeperUsers,
+} from './schemas';
 
 export interface SleeperRaw {
   readonly league: unknown;
@@ -22,61 +29,43 @@ interface MatchupEntry {
 }
 
 function parseMatchups(raw: unknown, week: number): MatchupEntry[] {
-  return array(raw, `matchups week ${week}`).flatMap((entry) => {
-    const e = record(entry, `matchup entry week ${week}`);
-    const matchupId = optNum(e['matchup_id']);
-    if (matchupId === null) return [];
-    const custom = optNum(e['custom_points']);
-    return [
-      {
-        rosterId: num(e['roster_id'], 'matchup roster_id'),
-        matchupId,
-        points: custom ?? optNum(e['points']) ?? 0,
-      },
-    ];
-  });
-}
-
-function teamName(user: JsonRecord | undefined, rosterId: number): string {
-  if (!user) return `Team ${rosterId}`;
-  const metadata = isRecord(user['metadata']) ? user['metadata'] : {};
-  return optStr(metadata['team_name']) ?? optStr(user['display_name']) ?? `Team ${rosterId}`;
+  return parse(SleeperMatchups, raw, `matchups for week ${week}`).flatMap((entry) =>
+    entry.matchup_id === null
+      ? []
+      : [
+          {
+            rosterId: entry.roster_id,
+            matchupId: entry.matchup_id,
+            points: entry.custom_points ?? entry.points ?? 0,
+          },
+        ],
+  );
 }
 
 export function adaptSleeper(raw: SleeperRaw): League {
-  const league = record(raw.league, 'league');
-  const settings = record(league['settings'], 'league.settings');
-  const metadata = isRecord(league['metadata']) ? league['metadata'] : {};
+  const league = parse(SleeperLeague, raw.league, 'Sleeper league');
+  const { settings } = league;
+  const rosters = parse(SleeperRosters, raw.rosters, 'Sleeper rosters');
+  const users = new Map(parse(SleeperUsers, raw.users, 'Sleeper users').map((u) => [u.user_id, u]));
 
-  const users = new Map<string, JsonRecord>();
-  for (const u of array(raw.users, 'users')) {
-    const user = record(u, 'user');
-    users.set(str(user['user_id'], 'user_id'), user);
-  }
-
-  const divisionCount = optNum(settings['divisions']) ?? 0;
-  const teams: Team[] = array(raw.rosters, 'rosters').map((r) => {
-    const roster = record(r, 'roster');
-    const rosterId = num(roster['roster_id'], 'roster_id');
-    const ownerId = optStr(roster['owner_id']);
-    const user = ownerId ? users.get(ownerId) : undefined;
-    const rosterSettings = isRecord(roster['settings']) ? roster['settings'] : {};
-    const division = optNum(rosterSettings['division']);
-    const avatar = user ? optStr(user['avatar']) : null;
+  const divisionCount = settings.divisions ?? 0;
+  const teams: Team[] = rosters.map((roster) => {
+    const user = roster.owner_id ? users.get(roster.owner_id) : undefined;
+    const division = roster.settings?.division ?? null;
     return {
-      id: String(rosterId),
-      name: teamName(user, rosterId),
-      ownerId,
-      ownerName: (user && optStr(user['display_name'])) ?? UNCLAIMED_OWNER,
-      avatarUrl: avatar ? `https://sleepercdn.com/avatars/thumbs/${avatar}` : null,
+      id: String(roster.roster_id),
+      name: user?.metadata?.team_name ?? user?.display_name ?? `Team ${roster.roster_id}`,
+      ownerId: roster.owner_id,
+      ownerName: user?.display_name ?? UNCLAIMED_OWNER,
+      avatarUrl: user?.avatar ? `https://sleepercdn.com/avatars/thumbs/${user.avatar}` : null,
       divisionId: divisionCount > 1 && division !== null ? String(division) : null,
     };
   });
 
-  const playoffWeekStart = num(settings['playoff_week_start'], 'playoff_week_start');
-  const firstWeek = optNum(settings['start_week']) ?? 1;
+  const playoffWeekStart = settings.playoff_week_start;
+  const firstWeek = settings.start_week ?? 1;
   const lastRegularWeek = playoffWeekStart - 1;
-  const lastScored = optNum(settings['last_scored_leg']) ?? firstWeek - 1;
+  const lastScored = settings.last_scored_leg ?? firstWeek - 1;
   const lastFinalWeek = Math.min(lastScored, lastRegularWeek);
 
   const liveScores: Record<string, { homePoints: number; awayPoints: number }> = {};
@@ -121,21 +110,21 @@ export function adaptSleeper(raw: SleeperRaw): League {
     .sort((a, b) => a - b)
     .flatMap((week) => gamesForWeek(week, week <= lastScored));
 
-  const playoffTeams = num(settings['playoff_teams'], 'playoff_teams');
+  const playoffTeams = settings.playoff_teams;
   const divisions = Array.from({ length: divisionCount > 1 ? divisionCount : 0 }, (_, i) => ({
     id: String(i + 1),
-    name: optStr(metadata[`division_${i + 1}`]) ?? `Division ${i + 1}`,
+    name: metadataText(league.metadata, `division_${i + 1}`) ?? `Division ${i + 1}`,
   }));
 
   return {
     provider: 'sleeper',
-    id: str(league['league_id'], 'league_id'),
-    name: optStr(league['name']) ?? 'Sleeper League',
-    season: optStr(league['season']) ?? '',
+    id: league.league_id,
+    name: league.name ?? 'Sleeper League',
+    season: league.season ?? '',
     teams,
     games,
     postseasonGames,
-    complete: optStr(league['status']) === 'complete',
+    complete: league.status === 'complete',
     firstWeek,
     lastRegularWeek,
     lastFinalWeek,
@@ -145,7 +134,7 @@ export function adaptSleeper(raw: SleeperRaw): League {
       divisionWinnersFirst: divisions.length > 1,
     },
     headToHead: HeadToHeadRule.None,
-    medianGame: optNum(settings['league_average_match']) === 1,
+    medianGame: settings.league_average_match === 1,
     divisions,
     liveWeek:
       liveWeekNumber <= lastRegularWeek &&

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import fixture from '../../test/fixtures/sleeper-league.json';
 import { memoryStore } from '../kv';
 import { adaptSleeper } from './adapter';
-import { createSleeperProvider } from './provider';
+import { createSleeperProvider, parseCachedRaw } from './provider';
 
 const LEAGUE_ID = '1312169252534353920';
 
@@ -79,5 +79,62 @@ describe('sleeper adapter', () => {
     expect(league.postseasonGames.length).toBeGreaterThan(0);
     expect(league.postseasonGames.every((g) => g.week === 15)).toBe(true);
     expect(league.games.every((g) => g.week <= league.lastRegularWeek)).toBe(true);
+  });
+});
+
+describe('sleeper response validation', () => {
+  const raw = () => ({
+    league: fixture.league,
+    rosters: fixture.rosters,
+    users: fixture.users,
+    matchups: new Map<number, unknown>(
+      Object.entries(fixture.matchups).map(([w, m]) => [Number(w), m]),
+    ),
+  });
+
+  it('names the missing league setting when the response is malformed', () => {
+    const settings = { ...fixture.league.settings, playoff_week_start: 'soon' };
+    expect(() => adaptSleeper({ ...raw(), league: { ...fixture.league, settings } })).toThrow(
+      /playoff_week_start/,
+    );
+  });
+
+  it('rejects rosters and matchups with the wrong shape', () => {
+    expect(() => adaptSleeper({ ...raw(), rosters: { not: 'a list' } })).toThrow(/rosters/);
+    const matchups = new Map(raw().matchups);
+    matchups.set(1, [{ roster_id: 'one' }]);
+    expect(() => adaptSleeper({ ...raw(), matchups })).toThrow(/week 1/);
+  });
+
+  it('tolerates a user without a team name or avatar by falling back to the display name', () => {
+    const users = fixture.users.map((u) => ({ ...u, metadata: null, avatar: null }));
+    const league = adaptSleeper({ ...raw(), users });
+    expect(league.teams.every((t) => t.avatarUrl === null)).toBe(true);
+    expect(league.teams.some((t) => t.name === t.ownerName)).toBe(true);
+  });
+
+  it('refuses a league id that is not all digits before making any request', async () => {
+    const fetchMock = stubFetch('complete');
+    await expect(createSleeperProvider(memoryStore()).load('abc')).rejects.toThrow(/numbers/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('cached sleeper payloads', () => {
+  it('round-trips a stored payload and rejects one with the wrong shape', () => {
+    const stored = {
+      league: { league_id: '1' },
+      rosters: [],
+      users: [],
+      matchups: [
+        [1, []],
+        [2, [{ roster_id: 1 }]],
+      ],
+    };
+    const parsed = parseCachedRaw(stored);
+    expect([...(parsed?.matchups.keys() ?? [])]).toEqual([1, 2]);
+    expect(parseCachedRaw({ ...stored, matchups: 'nope' })).toBeNull();
+    expect(parseCachedRaw(null)).toBeNull();
+    expect(parseCachedRaw(undefined)).toBeNull();
   });
 });

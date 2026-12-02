@@ -1,5 +1,6 @@
+import { z } from 'zod';
+import { lenientArray, lenientRecord } from '../data/validate';
 import type { LeagueSeason } from '../domain/league';
-import { isRecord } from '../data/guards';
 import { NameMode } from '../ui/names';
 import { keysWithPrefix, PREFIX, read, remove, write } from './storage';
 import { ThemeMode } from './theme';
@@ -19,95 +20,67 @@ export interface SavedLeague {
   readonly seasons: readonly LeagueSeason[];
 }
 
-export function lastLeagueId(): string | null {
-  const value = read(LAST_LEAGUE);
-  return typeof value === 'string' ? value : null;
-}
+const savedSeason = z.object({ id: z.string(), season: z.string() });
 
-export function saveLastLeague(leagueId: string): void {
-  write(LAST_LEAGUE, leagueId);
-}
+const savedLeague = z.object({
+  id: z.string(),
+  name: z.string(),
+  seasons: lenientArray(savedSeason).catch([]),
+});
 
-export function clearLastLeague(): void {
-  remove(LAST_LEAGUE);
-}
+const savedLeagues = lenientArray(savedLeague).catch([]);
+const nameMode = z.enum(NameMode).catch(NameMode.Owner);
+const themeMode = z.enum(ThemeMode).catch(ThemeMode.Auto);
+const lastLeague = z.string().nullable().catch(null);
+const sidebarCollapsed = z.boolean().catch(false);
+const stringRecord = lenientRecord(z.string()).catch({});
+const legacyPrefs = z.looseObject({ myTeamId: z.string() });
 
-function parseSeason(value: unknown): LeagueSeason | null {
-  if (!isRecord(value)) return null;
-  const { id, season } = value;
-  return typeof id === 'string' && typeof season === 'string' ? { id, season } : null;
-}
+export const parseSavedLeagues = (value: unknown): SavedLeague[] => savedLeagues.parse(value);
+export const parseNameMode = (value: unknown): NameMode => nameMode.parse(value);
+export const parseThemeMode = (value: unknown): ThemeMode => themeMode.parse(value);
+export const parseLastLeague = (value: unknown): string | null => lastLeague.parse(value);
+export const parseSidebarCollapsed = (value: unknown): boolean => sidebarCollapsed.parse(value);
+export const parseStringRecord = (value: unknown): Record<string, string> =>
+  stringRecord.parse(value);
 
-function parseSavedLeague(value: unknown): SavedLeague | null {
-  if (!isRecord(value)) return null;
-  const { id, name, seasons } = value;
-  if (typeof id !== 'string' || typeof name !== 'string') return null;
-  return {
-    id,
-    name,
-    seasons: Array.isArray(seasons) ? seasons.map(parseSeason).filter((s) => s !== null) : [],
-  };
-}
-
-export function loadSavedLeagues(): SavedLeague[] {
-  const value = read(SAVED_LEAGUES);
-  return Array.isArray(value) ? value.map(parseSavedLeague).filter((l) => l !== null) : [];
-}
-
-export function saveSavedLeagues(leagues: readonly SavedLeague[]): void {
-  write(SAVED_LEAGUES, leagues);
-}
-
-export function loadNameMode(): NameMode {
-  const value = read(NAME_MODE);
-  return value === NameMode.Team ? NameMode.Team : NameMode.Owner;
-}
-
-export function saveNameMode(mode: NameMode): void {
-  write(NAME_MODE, mode);
-}
-
-export function loadThemeMode(): ThemeMode {
-  const value = read(THEME_MODE);
-  return value === ThemeMode.Light || value === ThemeMode.Dark ? value : ThemeMode.Auto;
-}
-
-export function saveThemeMode(mode: ThemeMode): void {
-  write(THEME_MODE, mode);
-}
-
-function stringRecord(value: unknown): Record<string, string> {
-  if (!isRecord(value)) return {};
-  return Object.fromEntries(
-    Object.entries(value).filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string',
-    ),
-  );
-}
-
-export function loadMyOwners(): Record<string, string> {
-  return stringRecord(read(MY_OWNERS));
-}
-
-export function saveMyOwners(owners: Readonly<Record<string, string>>): void {
-  write(MY_OWNERS, owners);
-}
-
-export function loadLegacyTeams(): Record<string, string> {
+export function parseLegacyTeams(
+  prefsByLeague: Readonly<Record<string, unknown>>,
+  myTeams: unknown,
+): Record<string, string> {
   const fromPrefs = Object.fromEntries(
-    keysWithPrefix(LEGACY_PREFS).flatMap((key) => {
-      const prefs = read(key);
-      const teamId = isRecord(prefs) ? prefs['myTeamId'] : null;
-      return typeof teamId === 'string' ? [[key.slice(LEGACY_PREFS.length), teamId]] : [];
+    Object.entries(prefsByLeague).flatMap(([leagueId, prefs]) => {
+      const parsed = legacyPrefs.safeParse(prefs);
+      return parsed.success ? [[leagueId, parsed.data.myTeamId] as const] : [];
     }),
   );
-  return { ...fromPrefs, ...stringRecord(read(LEGACY_MY_TEAMS)) };
+  return { ...fromPrefs, ...parseStringRecord(myTeams) };
 }
 
-export function loadSidebarCollapsed(): boolean {
-  return read(SIDEBAR) === true;
-}
+export const lastLeagueId = (): string | null => parseLastLeague(read(LAST_LEAGUE));
+export const saveLastLeague = (leagueId: string): void => write(LAST_LEAGUE, leagueId);
+export const clearLastLeague = (): void => remove(LAST_LEAGUE);
 
-export function saveSidebarCollapsed(collapsed: boolean): void {
-  write(SIDEBAR, collapsed);
+export const loadSavedLeagues = (): SavedLeague[] => parseSavedLeagues(read(SAVED_LEAGUES));
+export const saveSavedLeagues = (leagues: readonly SavedLeague[]): void =>
+  write(SAVED_LEAGUES, leagues);
+
+export const loadNameMode = (): NameMode => parseNameMode(read(NAME_MODE));
+export const saveNameMode = (mode: NameMode): void => write(NAME_MODE, mode);
+
+export const loadThemeMode = (): ThemeMode => parseThemeMode(read(THEME_MODE));
+export const saveThemeMode = (mode: ThemeMode): void => write(THEME_MODE, mode);
+
+export const loadMyOwners = (): Record<string, string> => parseStringRecord(read(MY_OWNERS));
+export const saveMyOwners = (owners: Readonly<Record<string, string>>): void =>
+  write(MY_OWNERS, owners);
+
+export const loadSidebarCollapsed = (): boolean => parseSidebarCollapsed(read(SIDEBAR));
+export const saveSidebarCollapsed = (collapsed: boolean): void => write(SIDEBAR, collapsed);
+
+export function loadLegacyTeams(): Record<string, string> {
+  const prefs = Object.fromEntries(
+    keysWithPrefix(LEGACY_PREFS).map((key) => [key.slice(LEGACY_PREFS.length), read(key)] as const),
+  );
+  return parseLegacyTeams(prefs, read(LEGACY_MY_TEAMS));
 }

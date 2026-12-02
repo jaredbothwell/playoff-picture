@@ -11,6 +11,8 @@ import {
   ProbabilityModel,
   type MedianOutcome,
   type Scenario,
+  resolveSettings,
+  type SettingsOverrides,
   type SolverSettings,
 } from './scenario';
 import { SolverClient, SupersededError } from './solver/client';
@@ -31,7 +33,7 @@ interface PlayoffsState {
   readonly focusTeamId: string | null;
   readonly scenario: Scenario;
   readonly settings: SolverSettings | null;
-  readonly overrides: Partial<SolverSettings>;
+  readonly overrides: SettingsOverrides;
   readonly result: SolveResult | null;
   readonly solve: SolveState;
   readonly timeline: Timeline | null;
@@ -165,7 +167,7 @@ export const playoffsActions = {
         league,
         focusTeamId,
         scenario: liveScenario(league, prefs?.scenario ?? emptyScenario),
-        settings: { ...defaultSettings(league), ...overrides },
+        settings: resolveSettings(defaultSettings(league), overrides),
         overrides,
       });
     }

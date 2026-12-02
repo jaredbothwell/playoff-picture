@@ -16,7 +16,9 @@
     "src/features/playoffs/scenario.ts",
     "src/domain",
     "src/analytics/scoring.ts",
-    "src/analytics/median.ts"
+    "src/analytics/median.ts",
+    "src/data/validate.ts",
+    "src/features/playoffs/scenarioSchemas.ts"
   ],
   "exclude": ["src/**/*.test.ts"]
 }
