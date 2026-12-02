@@ -51,6 +51,8 @@
 }
 
 .grid {
+  --round-w: 52px;
+
   display: grid;
   gap: 6px;
   min-width: min-content;
@@ -147,8 +149,14 @@
 
 .via {
   margin-top: auto;
-  color: var(--muted);
+  color: var(--accent);
   font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.traded {
+  border-left-color: var(--accent);
 }
 
 .empty {
@@ -170,4 +178,18 @@
 
 .mine {
   box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+@media (width <= 640px) {
+  .grid {
+    --round-w: 28px;
+
+    gap: 4px;
+    padding-top: 12px;
+  }
+
+  .round {
+    justify-content: center;
+    font-size: 11px;
+  }
 }

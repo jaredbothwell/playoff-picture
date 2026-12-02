@@ -1,3 +1,36 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+
+.info {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .seasons {
   padding: 14px var(--gutter) 0;
+}
+
+@media (width <= 640px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar > :first-child {
+    width: 100%;
+  }
+
+  .info {
+    justify-content: space-between;
+  }
 }

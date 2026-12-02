@@ -1,0 +1,89 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  padding: 16px var(--gutter);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+
+.head h3 {
+  font-size: 18px;
+}
+
+.progress {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.podium,
+.extras {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extras {
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.podium {
+  padding-bottom: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 16px;
+}
+
+.champion {
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.champion .label {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.team {
+  min-width: 0;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}

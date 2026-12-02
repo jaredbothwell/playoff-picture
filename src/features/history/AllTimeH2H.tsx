@@ -8,7 +8,6 @@ import type { DisplayTeam } from '../../ui/names';
 import type { WrapTeam } from '../../ui/wrapTeam';
 import { H2HMatrix } from '../h2h/H2HMatrix';
 import styles from './AllTimeH2H.module.css';
-import tables from './Tables.module.css';
 
 interface Props {
   readonly order: readonly string[];
@@ -57,47 +56,37 @@ export function AllTimeH2H({ order, owners, records, myOwnerKey, wrapOwner }: Pr
             )}
           </header>
           {record && record.games.length > 0 ? (
-            <table className={tables.table}>
-              <thead>
-                <tr>
-                  <th>Season</th>
-                  <th className={tables.num}>Week</th>
-                  <th className={tables.num}>{name(selected.a)}</th>
-                  <th className={tables.num}>{name(selected.b)}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {record.games
-                  .slice()
-                  .reverse()
-                  .map((g) => (
-                    <tr key={g.gameId}>
-                      <td>{g.season}</td>
-                      <td className={tables.num}>{g.postseason ? 'Playoffs' : g.week}</td>
-                      <td
-                        className={`${tables.num} ${g.result === GameResult.Win ? tables.strong : tables.dim}`}
-                      >
-                        {g.points.toFixed(2)}
-                      </td>
-                      <td
-                        className={`${tables.num} ${g.result === GameResult.Loss ? tables.strong : tables.dim}`}
-                      >
-                        {g.opponentPoints.toFixed(2)}
-                      </td>
-                      <td>
-                        <Badge tone={resultTone[g.result]}>
-                          {g.result === GameResult.Win
-                            ? `${name(selected.a)} won`
-                            : g.result === GameResult.Loss
-                              ? `${name(selected.b)} won`
-                              : 'Tie'}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+            <ul className={styles.games}>
+              {record.games
+                .slice()
+                .reverse()
+                .map((g) => (
+                  <li key={g.gameId} className={styles.game}>
+                    <span className={styles.when}>
+                      {g.season}
+                      <span>{g.postseason ? 'Playoffs' : `Week ${g.week}`}</span>
+                    </span>
+                    <span
+                      className={`${styles.score} ${g.result === GameResult.Win ? styles.won : ''}`}
+                    >
+                      {g.points.toFixed(2)}
+                    </span>
+                    <span className={styles.dash}>–</span>
+                    <span
+                      className={`${styles.score} ${g.result === GameResult.Loss ? styles.won : ''}`}
+                    >
+                      {g.opponentPoints.toFixed(2)}
+                    </span>
+                    <Badge tone={resultTone[g.result]}>
+                      {g.result === GameResult.Win
+                        ? `${name(selected.a)} won`
+                        : g.result === GameResult.Loss
+                          ? `${name(selected.b)} won`
+                          : 'Tie'}
+                    </Badge>
+                  </li>
+                ))}
+            </ul>
           ) : (
             <p className={styles.none}>These managers haven't met.</p>
           )}

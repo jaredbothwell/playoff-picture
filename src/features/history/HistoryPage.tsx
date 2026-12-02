@@ -11,10 +11,10 @@ import { Stat, StatGrid } from '../../ui/StatGrid';
 import text from '../../ui/text.module.css';
 import type { WrapTeam } from '../../ui/wrapTeam';
 import { AllTimeH2H } from './AllTimeH2H';
-import { ManagerTable } from './ManagerTable';
+import { ManagerCards } from './ManagerCards';
 import { ownerTeams } from './owners';
 import { RecordsGrid } from './RecordsGrid';
-import { SeasonTable } from './SeasonTable';
+import { SeasonCards } from './SeasonCards';
 
 const route = getRouteApi('/$leagueId/$season/history');
 
@@ -105,7 +105,7 @@ export function HistoryPage() {
         </StatGrid>
       </Section>
       <Section title="Season by season">
-        <SeasonTable
+        <SeasonCards
           seasons={seasons}
           owners={owners}
           myOwnerKey={myOwnerKey}
@@ -113,7 +113,7 @@ export function HistoryPage() {
         />
       </Section>
       <Section title="All-time standings">
-        <ManagerTable
+        <ManagerCards
           managers={history.managers}
           owners={owners}
           myOwnerKey={myOwnerKey}

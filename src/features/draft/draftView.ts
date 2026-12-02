@@ -10,5 +10,5 @@ export const viewLabels: Readonly<Record<DraftView, string>> = {
   [DraftView.Board]: 'Board',
   [DraftView.Grades]: 'Grades',
   [DraftView.Picks]: 'Picks',
-  [DraftView.Capital]: 'Draft capital',
+  [DraftView.Capital]: 'Capital',
 };

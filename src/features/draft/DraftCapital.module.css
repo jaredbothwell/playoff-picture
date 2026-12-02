@@ -47,39 +47,27 @@
   font-weight: 400;
 }
 
-.rounds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
+.picks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.pip {
+.pick {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  height: 32px;
   background: var(--surface-3);
-  color: var(--text);
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
-.none {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--border);
-  color: var(--muted);
-  opacity: 0.6;
-}
-
-.many {
+.acquired {
   background: var(--accent);
   color: #fff;
-}
-
-.quiet {
-  color: var(--muted);
-  font-size: 12px;
 }
 
 .moves {

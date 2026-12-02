@@ -1,0 +1,98 @@
+.toolbar {
+  padding: 14px var(--gutter) 0;
+  overflow-x: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  padding: 16px var(--gutter);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.mine {
+  border-color: var(--accent);
+}
+
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.rank {
+  width: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.team {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.titles {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--warn);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+}
+
+.figure + .figure {
+  border-left: 1px solid var(--border);
+}
+
+.value {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (width <= 640px) {
+  .figure {
+    padding: 10px 10px 10px 12px;
+  }
+}

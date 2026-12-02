@@ -69,24 +69,31 @@ export function DraftPage() {
   }));
 
   return (
-    <Page
-      title="Draft"
-      hint={`${draft.season} · ${statusLabel[draft.status]} · ${draft.teamCount} teams, ${draft.rounds} rounds`}
-      actions={
-        <>
-          {data.drafts.length > 1 && (
-            <Dropdown label="Draft" value={draft.id} options={draftOptions} onChange={setChosen} />
-          )}
+    <Page title="Draft">
+      <SectionBody>
+        <div className={styles.toolbar}>
           <Segmented
+            stretch
             label="Draft view"
             options={views.map((v) => ({ value: v, label: viewLabels[v] }))}
             value={active}
             onChange={setView}
           />
-        </>
-      }
-    >
-      <SectionBody>
+          <div className={styles.info}>
+            {data.drafts.length > 1 && (
+              <Dropdown
+                label="Draft"
+                value={draft.id}
+                options={draftOptions}
+                onChange={setChosen}
+              />
+            )}
+            <span>
+              {draft.season} · {statusLabel[draft.status]} · {draft.teamCount} teams, {draft.rounds}{' '}
+              rounds
+            </span>
+          </div>
+        </div>
         {active === DraftView.Board && (
           <DraftBoard
             draft={draft}
@@ -103,7 +110,6 @@ export function DraftPage() {
             teams={teams}
             myTeamId={myTeamId}
             wrapTeam={wrapTeam}
-            complete={league.complete}
           />
         )}
         {active === DraftView.Picks && (

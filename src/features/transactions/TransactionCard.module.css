@@ -1,15 +1,20 @@
 .card {
-  display: grid;
-  grid-template-columns: 148px minmax(0, 1fr) auto;
-  gap: 8px 20px;
-  align-items: start;
-  padding: 16px var(--gutter);
-  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.trade {
+  grid-column: 1 / -1;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
-    background: var(--surface-2);
+    border-color: var(--muted);
   }
 }
 
@@ -19,20 +24,21 @@
 
 .meta {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
-  padding-top: 2px;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .badges {
   display: flex;
-  gap: 6px;
+  gap: 8px;
+  align-items: center;
 }
 
 .time {
   color: var(--muted);
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .body {
@@ -126,25 +132,7 @@
 }
 
 .bid {
-  padding-top: 2px;
-  font-size: 15px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-}
-
-@media (width <= 640px) {
-  .card {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .meta {
-    flex-direction: row;
-    gap: 10px;
-    align-items: center;
-    grid-column: 1 / -1;
-  }
-
-  .body {
-    grid-column: 1;
-  }
 }

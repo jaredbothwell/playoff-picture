@@ -15,7 +15,6 @@ interface Props {
   readonly teams: ReadonlyMap<string, DisplayTeam>;
   readonly myTeamId: string | null;
   readonly wrapTeam: WrapTeam;
-  readonly complete: boolean;
 }
 
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}`;
@@ -80,7 +79,7 @@ function Leaders({
   );
 }
 
-export function DraftGrades({ draft, analysis, teams, myTeamId, wrapTeam, complete }: Props) {
+export function DraftGrades({ draft, analysis, teams, myTeamId, wrapTeam }: Props) {
   if (draft.status !== DraftStatus.Complete) {
     return (
       <p className={`${text.muted} ${text.empty}`}>
@@ -103,11 +102,6 @@ export function DraftGrades({ draft, analysis, teams, myTeamId, wrapTeam, comple
 
   return (
     <div>
-      {!complete && (
-        <p className={styles.note}>
-          Provisional grades after {analysis.weeksPlayed} weeks. They shift as the season plays out.
-        </p>
-      )}
       <div className={styles.cards}>
         {analysis.teams.map((t) => {
           const counts = POSITIONS.map((position) => ({

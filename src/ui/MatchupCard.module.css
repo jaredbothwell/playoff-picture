@@ -61,6 +61,7 @@
 
 .away {
   grid-area: away;
+  align-items: flex-end;
 }
 
 .sub {
@@ -114,35 +115,36 @@
   font-weight: 600;
 }
 
-@media (width > 640px) {
-  .away {
-    align-items: flex-end;
-  }
-
-  .away .sub {
-    padding-right: 30px;
-    padding-left: 0;
-    text-align: right;
-  }
+.away .sub {
+  padding-right: 30px;
+  padding-left: 0;
+  text-align: right;
 }
 
 @media (width <= 640px) {
   .row {
     grid-template-areas:
-      'home homeValue'
-      'away awayValue'
+      'home away'
+      'homeValue awayValue'
       'middle middle';
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 12px;
-    padding-block: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 16px;
+    padding-block: 12px;
   }
 
-  .homeValue,
+  .value {
+    font-size: 18px;
+  }
+
+  .homeValue {
+    text-align: left;
+  }
+
   .awayValue {
     text-align: right;
   }
 
   .middle {
-    justify-content: flex-start;
+    justify-content: center;
   }
 }

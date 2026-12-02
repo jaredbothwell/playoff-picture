@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { draftCapital } from '../../analytics/draft';
 import type { PickTrade } from '../../domain/draft';
 import type { DisplayTeam } from '../../ui/names';
+import { balancedColumns } from '../../ui/statGridColumns';
 import { TeamCell } from '../../ui/TeamCell';
 import { TeamCellLayout } from '../../ui/teamCellLayout';
 import type { WrapTeam } from '../../ui/wrapTeam';
@@ -16,6 +17,8 @@ interface Props {
   readonly myTeamId: string | null;
   readonly wrapTeam: WrapTeam;
 }
+
+const MAX_PER_ROW = 8;
 
 export function DraftCapital({
   season,
@@ -35,11 +38,11 @@ export function DraftCapital({
 
   return (
     <div>
-      <p className={styles.summary}>
-        {moved === 0
-          ? `Every ${season} pick is still with its original team.`
-          : `${moved} of ${rounds * teamIds.length} ${season} picks have changed hands.`}
-      </p>
+      {moved > 0 && (
+        <p className={styles.summary}>
+          {moved} of {rounds * teamIds.length} {season} picks have changed hands.
+        </p>
+      )}
       <div className={styles.grid}>
         {capital.map((c) => {
           const acquired = c.owned.filter((p) => p.acquired);
@@ -66,22 +69,25 @@ export function DraftCapital({
                   <span> picks</span>
                 </span>
               </header>
-              <div className={styles.rounds} aria-hidden>
-                {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => {
-                  const held = c.owned.filter((p) => p.round === round);
-                  return (
-                    <span
-                      key={round}
-                      className={`${styles.pip}${held.length === 0 ? ` ${styles.none}` : ''}${held.length > 1 ? ` ${styles.many}` : ''}`}
-                    >
-                      {round}
-                    </span>
-                  );
-                })}
-              </div>
-              {acquired.length === 0 && c.tradedAway.length === 0 ? (
-                <p className={styles.quiet}>Holding all of its own picks.</p>
-              ) : (
+              <ul
+                className={styles.picks}
+                style={{
+                  gridTemplateColumns: `repeat(${balancedColumns(total, MAX_PER_ROW)}, 1fr)`,
+                }}
+              >
+                {c.owned.map((p) => (
+                  <li
+                    key={`${p.round}-${p.originalTeamId}`}
+                    className={`${styles.pick}${p.acquired ? ` ${styles.acquired}` : ''}`}
+                    title={
+                      p.acquired ? `Round ${p.round} from ${name(p.originalTeamId)}` : undefined
+                    }
+                  >
+                    R{p.round}
+                  </li>
+                ))}
+              </ul>
+              {(acquired.length > 0 || c.tradedAway.length > 0) && (
                 <ul className={styles.moves}>
                   {acquired.map((p) => (
                     <li key={`in-${p.round}-${p.originalTeamId}`}>

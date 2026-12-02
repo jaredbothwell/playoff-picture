@@ -42,7 +42,9 @@ function Legend() {
 export function DraftBoard({ draft, analysis, teams, myTeamId, wrapTeam }: Props) {
   const board = useMemo(() => draftBoard(draft), [draft]);
   const upcoming = draft.status !== DraftStatus.Complete && draft.picks.length === 0;
-  const columns = { gridTemplateColumns: `52px repeat(${draft.teamCount}, minmax(150px, 1fr))` };
+  const columns = {
+    gridTemplateColumns: `var(--round-w) repeat(${draft.teamCount}, minmax(150px, 1fr))`,
+  };
   const name = (id: string | null) => (id ? (teams.get(id)?.name ?? `Team ${id}`) : null);
 
   return (
@@ -91,7 +93,7 @@ export function DraftBoard({ draft, analysis, teams, myTeamId, wrapTeam }: Props
                 return (
                   <div
                     key={cell.slot}
-                    className={`${styles.cell} ${positionTone(pick.position)}${mine ? ` ${styles.mine}` : ''}`}
+                    className={`${styles.cell} ${positionTone(pick.position)}${moved ? ` ${styles.traded}` : ''}${mine ? ` ${styles.mine}` : ''}`}
                     title={`Pick ${pick.pickNo} · ${pick.name}`}
                   >
                     <div className={styles.top}>
@@ -108,8 +110,8 @@ export function DraftBoard({ draft, analysis, teams, myTeamId, wrapTeam }: Props
                     <span className={styles.meta}>
                       {[pick.position, pick.nflTeam].filter(Boolean).join(' · ')}
                     </span>
-                    {moved && cell.slotTeamId && (
-                      <span className={styles.via}>via {name(cell.slotTeamId)}</span>
+                    {moved && cell.ownerTeamId && (
+                      <span className={styles.via}>Drafted by {name(cell.ownerTeamId)}</span>
                     )}
                   </div>
                 );

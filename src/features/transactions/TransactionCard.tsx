@@ -160,24 +160,28 @@ function MoveBody({ transaction: t, teams, players, myTeamId, wrapTeam = noWrap 
 export function TransactionCard(props: Props) {
   const { transaction: t } = props;
   const failed = t.status === TransactionStatus.Failed;
+  const trade = t.type === TransactionType.Trade;
+  const classes = [styles.card, failed ? styles.failed : '', trade ? styles.trade : '']
+    .filter(Boolean)
+    .join(' ');
   return (
-    <article className={`${styles.card}${failed ? ` ${styles.failed}` : ''}`}>
-      <div className={styles.meta}>
+    <article className={classes}>
+      <header className={styles.meta}>
         <div className={styles.badges}>
           <Badge tone={tones[t.type]}>{labels[t.type]}</Badge>
           {failed && <Badge tone={BadgeTone.Muted}>Failed</Badge>}
+          {t.type === TransactionType.Waiver && t.bid !== null && (
+            <span className={styles.bid}>${t.bid}</span>
+          )}
         </div>
         <time className={styles.time} dateTime={new Date(t.createdAt).toISOString()}>
           {formatTime.format(t.createdAt)}
         </time>
-      </div>
+      </header>
       <div className={styles.body}>
-        {t.type === TransactionType.Trade ? <TradeBody {...props} /> : <MoveBody {...props} />}
+        {trade ? <TradeBody {...props} /> : <MoveBody {...props} />}
         {failed && t.note && <p className={styles.note}>{t.note}</p>}
       </div>
-      {t.type === TransactionType.Waiver && t.bid !== null && (
-        <span className={styles.bid}>${t.bid}</span>
-      )}
     </article>
   );
 }

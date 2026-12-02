@@ -64,14 +64,12 @@
   }
 }
 
-@media (width > 640px) {
-  .mirror {
-    flex-direction: row-reverse;
-    justify-content: flex-start;
-    text-align: right;
-  }
+.mirror {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+}
 
-  .mirror .mine {
-    margin: 0 6px 0 0;
-  }
+.mirror .mine {
+  margin: 0 6px 0 0;
 }

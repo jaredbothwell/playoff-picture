@@ -134,16 +134,18 @@ export function TransactionsPage() {
                 <h3>Week {group.week}</h3>
                 <span>{plural(group.items.length, 'move')}</span>
               </div>
-              {group.items.map((t) => (
-                <TransactionCard
-                  key={t.id}
-                  transaction={t}
-                  teams={teams}
-                  players={players ?? noPlayers}
-                  myTeamId={myTeamId}
-                  wrapTeam={wrapTeam}
-                />
-              ))}
+              <div className={styles.feed}>
+                {group.items.map((t) => (
+                  <TransactionCard
+                    key={t.id}
+                    transaction={t}
+                    teams={teams}
+                    players={players ?? noPlayers}
+                    myTeamId={myTeamId}
+                    wrapTeam={wrapTeam}
+                  />
+                ))}
+              </div>
             </div>
           ))
         )}

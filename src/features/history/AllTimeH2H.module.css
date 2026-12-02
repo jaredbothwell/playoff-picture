@@ -20,3 +20,57 @@
   padding: 24px var(--gutter);
   color: var(--muted);
 }
+
+.games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+
+.when {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.when span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.score {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.won {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dash {
+  color: var(--muted);
+}
+
+@media (width <= 640px) {
+  .game {
+    grid-template-columns: 1fr auto auto auto;
+  }
+
+  .game > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

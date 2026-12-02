@@ -37,6 +37,14 @@
   background: var(--surface-2);
 }
 
+.feed {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  padding: 16px var(--gutter);
+  background: var(--canvas);
+}
+
 .week span {
   color: var(--muted);
   font-size: 12px;

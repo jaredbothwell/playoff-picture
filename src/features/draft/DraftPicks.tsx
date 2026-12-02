@@ -78,7 +78,7 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
           <Dropdown label="Team" value={teamId} options={teamOptions} onChange={setTeamId} />
         </div>
       </div>
-      <table className={styles.table}>
+      <table className={`${styles.table} ${styles.desktop}`}>
         <thead>
           <tr>
             <th>Pick</th>
@@ -155,6 +155,53 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
           })}
         </tbody>
       </table>
+      <ol className={styles.list}>
+        {rows.map((p) => {
+          const graded = analysis.picks.get(p.pickNo);
+          const scored = analysis.ready && graded && graded.verdict !== PickVerdict.Keeper;
+          return (
+            <li key={p.pickNo} className={styles.item}>
+              <div className={styles.number}>
+                <span className={styles.overall}>{p.pickNo}</span>
+                <span className={styles.round}>
+                  {p.round}.{String(p.slot).padStart(2, '0')}
+                </span>
+              </div>
+              <div className={styles.main}>
+                <div className={styles.line}>
+                  <span className={`${styles.pos} ${positionTone(p.position)}`}>{p.position}</span>
+                  <span className={styles.name}>{p.name}</span>
+                  {graded && <Verdict verdict={graded.verdict} />}
+                </div>
+                <div className={styles.sub}>
+                  {wrapTeam(
+                    p.teamId,
+                    <TeamCell
+                      team={teams.get(p.teamId)}
+                      size={16}
+                      layout={TeamCellLayout.Wide}
+                      mine={p.teamId === myTeamId}
+                    />,
+                  )}
+                  {p.nflTeam && <span className={styles.meta}>{p.nflTeam}</span>}
+                </div>
+              </div>
+              <div className={styles.figures}>
+                {scored && graded ? (
+                  <span className={graded.value >= 0 ? styles.up : styles.down}>
+                    {signed(graded.value)}
+                  </span>
+                ) : (
+                  <span className={styles.meta}>–</span>
+                )}
+                <span className={styles.meta}>
+                  {graded ? `${graded.points.toFixed(1)} pts` : ''}
+                </span>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
       {rows.length === 0 && (
         <p className={`${text.muted} ${text.empty}`}>No picks match these filters.</p>
       )}
