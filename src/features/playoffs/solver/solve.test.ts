@@ -59,7 +59,7 @@ describe('sleeper fixture', () => {
     expect(result.games.length).toBeGreaterThan(0);
     for (const game of result.games) {
       result.teams.forEach((team, t) => {
-        const ranges = game.outcomes.map((o) => o.seedRange[t]);
+        const ranges = game.outcomes.map((o) => o.seedRange[t]!);
         expect(Math.min(...ranges.map((r) => r.best))).toBe(team.range.best);
         expect(Math.max(...ranges.map((r) => r.worst))).toBe(team.range.worst);
       });
@@ -68,7 +68,7 @@ describe('sleeper fixture', () => {
 
   it('a locked result has the same seed ranges as that result in the open solve', () => {
     const open = solve(league, emptyScenario, testSettings).result;
-    const game = open.games[0];
+    const game = open.games[0]!;
     const home = game.outcomes.find((o) => o.outcome === 'home');
     const locked = solve(
       league,
@@ -133,7 +133,7 @@ describe('sleeper fixture', () => {
     const sampled = solve(league, emptyScenario, { ...testSettings, exactLimit: 1000 }).result;
     expect(sampled.method).toBe(SolveMethod.Sampled);
     exact.teams.forEach((team, i) => {
-      const other = sampled.teams[i];
+      const other = sampled.teams[i]!;
       expect(other.range.best).toBe(team.range.best);
       expect(other.range.worst).toBe(team.range.worst);
       expect(other.status).toBe(team.status);

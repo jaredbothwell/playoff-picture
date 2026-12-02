@@ -29,11 +29,11 @@ function rootingFor(impact: GameImpact | undefined, focusIndex: number): Outcome
   if (!impact || focusIndex < 0) return null;
   const ranked = impact.outcomes
     .filter((o) => o.outcome !== Outcome.Tie)
-    .map((o) => ({
-      outcome: o.outcome,
-      p: o.playoffProb[focusIndex],
-      seed: o.expectedSeed[focusIndex],
-    }))
+    .flatMap((o) => {
+      const p = o.playoffProb[focusIndex];
+      const seed = o.expectedSeed[focusIndex];
+      return p === undefined || seed === undefined ? [] : [{ outcome: o.outcome, p, seed }];
+    })
     .sort((a, b) => b.p - a.p || a.seed - b.seed);
   const [first, second] = ranked;
   if (!first || !second) return null;
@@ -45,7 +45,7 @@ function focusSwing(impact: GameImpact | undefined, focusIndex: number): number 
   if (!impact || focusIndex < 0) return 0;
   const values = impact.outcomes
     .filter((o) => o.outcome !== Outcome.Tie)
-    .map((o) => o.playoffProb[focusIndex]);
+    .flatMap((o) => o.playoffProb[focusIndex] ?? []);
   return values.length > 1 ? Math.max(...values) - Math.min(...values) : 0;
 }
 

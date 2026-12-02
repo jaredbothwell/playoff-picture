@@ -11,7 +11,7 @@ export class SupersededError extends Error {
 interface Pending {
   readonly resolve: (response: WorkerResponse) => void;
   readonly reject: (error: Error) => void;
-  readonly onProgress?: (fraction: number) => void;
+  readonly onProgress?: ((fraction: number) => void) | undefined;
 }
 
 class WorkerLane {

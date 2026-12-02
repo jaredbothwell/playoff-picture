@@ -7,7 +7,7 @@ const BASE = 'https://api.sleeper.app/v1';
 const MAX_SEASONS = 30;
 
 async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
-  const res = await fetch(`${BASE}${path}`, { signal });
+  const res = await fetch(`${BASE}${path}`, { signal: signal ?? null });
   if (!res.ok) throw new Error(`Sleeper request failed (${res.status}) for ${path}`);
   const body: unknown = await res.json();
   if (body === null) throw new Error(`League not found (${path})`);

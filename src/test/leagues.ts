@@ -32,6 +32,7 @@ export function randomLeague(seed: number, teams: number, weeks: number, played:
     for (let i = 0; i < teams; i += 2) {
       const home = order[i];
       const away = order[i + 1];
+      if (home === undefined || away === undefined) continue;
       games.push({
         id: `${week}-${i}`,
         week,

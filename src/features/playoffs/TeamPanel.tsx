@@ -52,7 +52,7 @@ function Section({
   children,
 }: {
   readonly title: string;
-  readonly hint?: string;
+  readonly hint?: string | undefined;
   readonly children: React.ReactNode;
 }) {
   return (
@@ -119,7 +119,11 @@ function rootingRows({ result, summary }: Props): RootingRow[] {
     .flatMap((g) => {
       const options = g.outcomes
         .filter((o) => o.outcome !== Outcome.Tie)
-        .map((o) => ({ outcome: o.outcome, p: o.playoffProb[index], seed: o.expectedSeed[index] }))
+        .flatMap((o) => {
+          const p = o.playoffProb[index];
+          const seed = o.expectedSeed[index];
+          return p === undefined || seed === undefined ? [] : [{ outcome: o.outcome, p, seed }];
+        })
         .sort((a, b) => b.p - a.p || a.seed - b.seed);
       const best = options[0];
       const worst = options[options.length - 1];

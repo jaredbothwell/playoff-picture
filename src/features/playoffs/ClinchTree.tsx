@@ -149,7 +149,7 @@ export function ClinchTree(props: Props) {
 
   const shared = sharedConditions(alive);
   const sharedList = sortedConditions(
-    alive[0].conditions.filter((c) => shared.has(conditionKey(c))),
+    (alive[0]?.conditions ?? []).filter((c) => shared.has(conditionKey(c))),
     props,
   );
 

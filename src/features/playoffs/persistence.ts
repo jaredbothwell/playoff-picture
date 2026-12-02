@@ -32,9 +32,12 @@ function parseSettings(value: unknown, legacy: boolean): Partial<SolverSettings>
   if (!isRecord(value)) return {};
   const out: { -readonly [K in keyof SolverSettings]?: SolverSettings[K] } = {};
   const num = (k: string) => (typeof value[k] === 'number' ? value[k] : undefined);
-  out.exactLimit = num('exactLimit');
-  out.sampleCount = num('sampleCount');
-  if (!legacy) out.maxWeeklyScore = num('maxWeeklyScore');
+  const exactLimit = num('exactLimit');
+  if (exactLimit !== undefined) out.exactLimit = exactLimit;
+  const sampleCount = num('sampleCount');
+  if (sampleCount !== undefined) out.sampleCount = sampleCount;
+  const maxWeeklyScore = num('maxWeeklyScore');
+  if (!legacy && maxWeeklyScore !== undefined) out.maxWeeklyScore = maxWeeklyScore;
   if (typeof value['includeTies'] === 'boolean') out.includeTies = value['includeTies'];
   const model = value['probabilityModel'];
   if (includes(Object.values(ProbabilityModel), model)) out.probabilityModel = model;
@@ -42,7 +45,7 @@ function parseSettings(value: unknown, legacy: boolean): Partial<SolverSettings>
   if (includes(Object.values(PointsMode), points)) out.pointsMode = points;
   const h2h = value['headToHead'];
   if (includes(Object.values(HeadToHeadRule), h2h)) out.headToHead = h2h;
-  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+  return out;
 }
 
 export function loadPrefs(leagueId: string): PlayoffPrefs | null {

@@ -1,0 +1,21 @@
+{
+  "extends": "@jaredbothwell/tsconfig/react",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "outDir": "./node_modules/.tmp/solver",
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.solver.tsbuildinfo",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": ["vite/client"],
+    "noUncheckedIndexedAccess": false
+  },
+  "include": [
+    "src/features/playoffs/solver",
+    "src/features/playoffs/scenario.ts",
+    "src/domain",
+    "src/analytics/scoring.ts"
+  ],
+  "exclude": ["src/**/*.test.ts"]
+}

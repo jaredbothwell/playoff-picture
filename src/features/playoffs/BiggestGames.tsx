@@ -110,15 +110,19 @@ function OddsChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
   const { result, teams, focusTeamId, playoffTeams } = props;
   const { home, away, homeName, awayName } = matchup;
   const rows = result.teams
-    .map((team, t) => ({
-      teamId: team.teamId,
-      now: team.playoffProb,
-      ifHome: home.playoffProb[t],
-      ifAway: away.playoffProb[t],
-      nowText: seedOdds(team.playoffProb, team.range, 1, playoffTeams),
-      homeText: seedOdds(home.playoffProb[t], home.seedRange[t], 1, playoffTeams),
-      awayText: seedOdds(away.playoffProb[t], away.seedRange[t], 1, playoffTeams),
-    }))
+    .map((team, t) => {
+      const ifHome = home.playoffProb[t] ?? team.playoffProb;
+      const ifAway = away.playoffProb[t] ?? team.playoffProb;
+      return {
+        teamId: team.teamId,
+        now: team.playoffProb,
+        ifHome,
+        ifAway,
+        nowText: seedOdds(team.playoffProb, team.range, 1, playoffTeams),
+        homeText: seedOdds(ifHome, home.seedRange[t] ?? team.range, 1, playoffTeams),
+        awayText: seedOdds(ifAway, away.seedRange[t] ?? team.range, 1, playoffTeams),
+      };
+    })
     .sort((a, b) => Math.abs(b.ifHome - b.ifAway) - Math.abs(a.ifHome - a.ifAway));
   const moves = (row: (typeof rows)[number]) =>
     Math.abs(row.ifHome - row.now) >= ROUNDS_TO_ZERO ||
@@ -219,8 +223,8 @@ function SeedChart({ matchup, props }: { readonly matchup: Matchup; readonly pro
     .map((team, t) => ({
       teamId: team.teamId,
       now: team.range,
-      ifHome: home.seedRange[t],
-      ifAway: away.seedRange[t],
+      ifHome: home.seedRange[t] ?? team.range,
+      ifAway: away.seedRange[t] ?? team.range,
     }))
     .sort(
       (a, b) =>
