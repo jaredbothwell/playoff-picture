@@ -1,6 +1,10 @@
+.wrap {
+  container-type: inline-size;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(var(--cols-lg), minmax(0, 1fr));
 }
 
 .stat {
@@ -36,4 +40,16 @@
 
 .bad {
   color: var(--danger);
+}
+
+@container (width < 900px) {
+  .grid {
+    grid-template-columns: repeat(var(--cols-md), minmax(0, 1fr));
+  }
+}
+
+@container (width < 560px) {
+  .grid {
+    grid-template-columns: repeat(var(--cols-sm), minmax(0, 1fr));
+  }
 }

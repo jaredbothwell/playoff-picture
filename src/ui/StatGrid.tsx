@@ -1,9 +1,24 @@
-import type { ReactNode } from 'react';
+import { Children, type CSSProperties, type ReactNode } from 'react';
 import styles from './StatGrid.module.css';
+import { balancedColumns } from './statGridColumns';
 import type { StatTone } from './statTone';
 
+type ColumnVars = CSSProperties & { [key: `--${string}`]: number };
+
 export function StatGrid({ children }: { readonly children: ReactNode }) {
-  return <div className={styles.grid}>{children}</div>;
+  const count = Children.toArray(children).length;
+  const style: ColumnVars = {
+    '--cols-lg': balancedColumns(count, 8),
+    '--cols-md': balancedColumns(count, 4),
+    '--cols-sm': balancedColumns(count, 2),
+  };
+  return (
+    <div className={styles.wrap}>
+      <div className={styles.grid} style={style}>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 interface StatProps {
