@@ -1,0 +1,95 @@
+.lineups {
+  padding: 4px 0 12px;
+  border-top: 1px solid var(--border);
+}
+
+.notice {
+  padding: 16px var(--gutter) 0;
+  text-align: center;
+}
+
+.group + .group {
+  margin-top: 28px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: center;
+  padding: 0 var(--gutter);
+}
+
+.slot,
+.groupTitle {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.groupTitle {
+  padding: 10px 0 4px;
+  font-weight: 600;
+}
+
+.total {
+  padding: 10px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.homeTotal {
+  text-align: right;
+}
+
+.awayTotal {
+  text-align: left;
+}
+
+.cell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  height: 48px;
+  padding: 0 10px;
+}
+
+.away {
+  flex-direction: row-reverse;
+}
+
+.player {
+  min-width: 0;
+}
+
+.points {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.emptySlot {
+  color: var(--muted);
+}
+
+.toneOut {
+  background: var(--danger-bg);
+}
+
+.toneIn {
+  background: var(--bye-bg);
+}
+
+@media (width <= 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+    gap: 0 4px;
+  }
+
+  .cell {
+    gap: 6px;
+    padding: 0 4px;
+  }
+}

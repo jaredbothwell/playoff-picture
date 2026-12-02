@@ -143,6 +143,7 @@ const teamsIndexRoute = createRoute({
 const teamRoute = createRoute({
   getParentRoute: () => teamsRoute,
   path: '$teamId',
+  loader: () => loadPlayers(),
   component: TeamPage,
 });
 

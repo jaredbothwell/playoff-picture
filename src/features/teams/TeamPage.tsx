@@ -14,6 +14,7 @@ import { MineTag } from '../../ui/TeamCell';
 import { TeamAvatar } from '../../ui/TeamAvatar';
 import text from '../../ui/text.module.css';
 import { GameLog } from './GameLog';
+import { Roster } from './Roster';
 import { ScoreChart } from './ScoreChart';
 import styles from './TeamPage.module.css';
 
@@ -25,6 +26,7 @@ const record = (r: { wins: number; losses: number; ties: number }) =>
 
 export function TeamPage() {
   const { leagueId, season, teamId } = route.useParams();
+  const players = route.useLoaderData();
   const { league, teams, myTeamId } = useSeason();
   const wrapTeam = useTeamLink();
   const matchupLink = useMatchupLink();
@@ -131,6 +133,9 @@ export function TeamPage() {
           )}
         </StatGrid>
       </SectionBody>
+      <Section title="Roster">
+        <Roster league={league} teamId={teamId} players={players} />
+      </Section>
       <Section title="Points by week">
         {detail.weekly.length > 0 ? (
           <ScoreChart points={detail.weekly} />

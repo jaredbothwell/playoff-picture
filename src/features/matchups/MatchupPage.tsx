@@ -10,7 +10,7 @@ import { SectionBody } from '../../ui/Section';
 import text from '../../ui/text.module.css';
 import { MatchupHeader } from './MatchupHeader';
 import styles from './MatchupPage.module.css';
-import { TeamLineup } from './TeamLineup';
+import { MatchupLineups } from './MatchupLineups';
 
 const route = getRouteApi('/$leagueId/$season/matchups/$gameId');
 const noPlayers: PlayerDirectory = new Map();
@@ -44,20 +44,6 @@ export function MatchupPage() {
       : detail.status === MatchupStatus.Live
         ? 'Live'
         : 'Upcoming';
-  const side = (teamId: string, lineup: typeof detail.home, current: boolean, mirror = false) => (
-    <TeamLineup
-      teamId={teamId}
-      mirror={mirror}
-      lineup={lineup}
-      current={current}
-      slots={slots}
-      players={loaded ?? noPlayers}
-      playersAvailable={loaded !== null}
-      final={detail.status === MatchupStatus.Final}
-      teams={teams}
-    />
-  );
-
   return (
     <Page
       key={gameId}
@@ -82,10 +68,15 @@ export function MatchupPage() {
           wrapTeam={wrapTeam}
           maxPoints={maxPoints}
         />
-        <div className={styles.columns}>
-          {side(game.home, detail.home, detail.homeCurrent)}
-          {side(game.away, detail.away, detail.awayCurrent, true)}
-        </div>
+        <MatchupLineups
+          home={{ teamId: game.home, lineup: detail.home, current: detail.homeCurrent }}
+          away={{ teamId: game.away, lineup: detail.away, current: detail.awayCurrent }}
+          slots={slots}
+          players={loaded ?? noPlayers}
+          playersAvailable={loaded !== null}
+          final={detail.status === MatchupStatus.Final}
+          teams={teams}
+        />
       </SectionBody>
     </Page>
   );

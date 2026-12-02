@@ -9,6 +9,7 @@ export interface LineupRow {
   readonly playerId: string | null;
   readonly points: number;
   readonly tone?: LineupTone | undefined;
+  readonly extra?: readonly string[];
 }
 
 interface Props {
@@ -16,9 +17,16 @@ interface Props {
   readonly players: PlayerDirectory;
   readonly showPoints?: boolean;
   readonly mirror?: boolean;
+  readonly extraHeaders?: readonly string[];
 }
 
-export function LineupTable({ rows, players, showPoints = true, mirror = false }: Props) {
+export function LineupTable({
+  rows,
+  players,
+  showPoints = true,
+  mirror = false,
+  extraHeaders = [],
+}: Props) {
   return (
     <table className={`${styles.table}${mirror ? ` ${styles.mirror}` : ''}`}>
       <thead>
@@ -26,6 +34,11 @@ export function LineupTable({ rows, players, showPoints = true, mirror = false }
           <th>Slot</th>
           <th>Player</th>
           {showPoints && <th className={styles.num}>Pts</th>}
+          {extraHeaders.map((h) => (
+            <th key={h} className={styles.num}>
+              {h}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -40,6 +53,11 @@ export function LineupTable({ rows, players, showPoints = true, mirror = false }
               )}
             </td>
             {showPoints && <td className={styles.num}>{row.points.toFixed(1)}</td>}
+            {extraHeaders.map((h, j) => (
+              <td key={h} className={styles.num}>
+                {row.extra?.[j] ?? ''}
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>
