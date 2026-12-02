@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { loadLeague, loadSeasons } from './data/seasons';
 import { liveScoresByDefault } from './domain/league';
+import { HeadToHeadPage } from './features/h2h/HeadToHeadPage';
 import { PowerMethod } from './analytics/power';
 import { PowerPage } from './features/power/PowerPage';
 import { TeamPage } from './features/teams/TeamPage';
@@ -15,8 +16,14 @@ import { findSaved } from './shell/savedLeagues';
 import { lastLeagueId } from './shell/persistence';
 import { shellActions, useShell } from './shell/store';
 
+function asId(value: unknown): string | undefined {
+  if (typeof value === 'string' && value !== '') return value;
+  return typeof value === 'number' ? String(value) : undefined;
+}
+
 function parseSearch(search: Record<string, unknown>): { team?: string } {
-  return typeof search['team'] === 'string' ? { team: search['team'] } : {};
+  const team = asId(search['team']);
+  return team === undefined ? {} : { team };
 }
 
 function savedHead(leagueId: string): string {
@@ -88,6 +95,23 @@ const overviewRoute = createRoute({
   component: OverviewPage,
 });
 
+const h2hRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'h2h',
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { a?: string; b?: string; playoffs?: boolean | undefined } => {
+    const a = asId(search['a']);
+    const b = asId(search['b']);
+    return {
+      ...(a === undefined ? {} : { a }),
+      ...(b === undefined ? {} : { b }),
+      ...(search['playoffs'] === true || search['playoffs'] === 'true' ? { playoffs: true } : {}),
+    };
+  },
+  component: HeadToHeadPage,
+});
+
 const powerRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: 'power',
@@ -143,6 +167,7 @@ const routeTree = rootRoute.addChildren([
       overviewRoute,
       scoreboardRoute,
       powerRoute,
+      h2hRoute,
       teamsRoute.addChildren([teamsIndexRoute, teamRoute]),
       playoffsRoute,
       scheduleRoute,

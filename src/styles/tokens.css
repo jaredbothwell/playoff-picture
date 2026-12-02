@@ -21,6 +21,7 @@
   --warn: #b45309;
   --warn-bg: rgb(180 83 9 / 11%);
   --danger: #b91c1c;
+  --danger-bg: rgb(185 28 28 / 10%);
   --gutter: 24px;
   --control-h: 32px;
   --side-w: 420px;
@@ -50,6 +51,7 @@
     --warn: #f0b429;
     --warn-bg: rgb(240 180 41 / 12%);
     --danger: #f87171;
+    --danger-bg: rgb(248 113 113 / 12%);
 
     color-scheme: dark;
   }
@@ -74,6 +76,7 @@
   --warn: #f0b429;
   --warn-bg: rgb(240 180 41 / 12%);
   --danger: #f87171;
+  --danger-bg: rgb(248 113 113 / 12%);
 
   color-scheme: dark;
 }

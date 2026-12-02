@@ -1,0 +1,10 @@
+.toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.prompt {
+  padding: 24px var(--gutter);
+}
