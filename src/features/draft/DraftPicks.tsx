@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { PickVerdict, type DraftAnalysis } from '../../analytics/draft';
+import { isScored, PickVerdict, type DraftAnalysis } from '../../analytics/draft';
 import type { Draft } from '../../domain/draft';
 import { Badge } from '../../ui/Badge';
 import { BadgeTone } from '../../ui/badgeTone';
@@ -49,6 +49,7 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
       id ? [{ value: id, label: teams.get(id)?.name ?? `Team ${id}` }] : [],
     ),
   ];
+  const byTeam = teamId !== ALL;
   const rows = useMemo(
     () =>
       draft.picks.filter((p) => {
@@ -83,7 +84,7 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
           <tr>
             <th>Pick</th>
             <th>Player</th>
-            <th>Team</th>
+            {!byTeam && <th>Team</th>}
             <th className={styles.num}>Points</th>
             {analysis.ready && (
               <>
@@ -119,23 +120,23 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
                     </span>
                   </div>
                 </td>
-                <td>
-                  {wrapTeam(
-                    p.teamId,
-                    <TeamCell
-                      team={teams.get(p.teamId)}
-                      layout={TeamCellLayout.Wide}
-                      mine={p.teamId === myTeamId}
-                    />,
-                  )}
-                </td>
+                {!byTeam && (
+                  <td>
+                    {wrapTeam(
+                      p.teamId,
+                      <TeamCell
+                        team={teams.get(p.teamId)}
+                        layout={TeamCellLayout.Wide}
+                        mine={p.teamId === myTeamId}
+                      />,
+                    )}
+                  </td>
+                )}
                 <td className={styles.num}>{graded ? graded.points.toFixed(1) : '–'}</td>
                 {analysis.ready && (
                   <>
                     <td className={styles.num}>
-                      {graded && graded.verdict !== PickVerdict.Keeper
-                        ? graded.vorp.toFixed(1)
-                        : '–'}
+                      {graded && isScored(graded.verdict) ? graded.vorp.toFixed(1) : '–'}
                     </td>
                     <td className={styles.num}>{graded?.finish ?? '–'}</td>
                     <td
@@ -143,7 +144,7 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
                         graded && graded.value >= 0 ? styles.up : styles.down
                       }`}
                     >
-                      {graded && graded.verdict !== PickVerdict.Keeper ? signed(graded.value) : '–'}
+                      {graded && isScored(graded.verdict) ? signed(graded.value) : '–'}
                     </td>
                     <td className={styles.verdict}>
                       {graded && <Verdict verdict={graded.verdict} />}
@@ -158,7 +159,7 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
       <ol className={styles.list}>
         {rows.map((p) => {
           const graded = analysis.picks.get(p.pickNo);
-          const scored = analysis.ready && graded && graded.verdict !== PickVerdict.Keeper;
+          const scored = analysis.ready && graded && isScored(graded.verdict);
           return (
             <li key={p.pickNo} className={styles.item}>
               <div className={styles.number}>
@@ -174,15 +175,16 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
                   {graded && <Verdict verdict={graded.verdict} />}
                 </div>
                 <div className={styles.sub}>
-                  {wrapTeam(
-                    p.teamId,
-                    <TeamCell
-                      team={teams.get(p.teamId)}
-                      size={16}
-                      layout={TeamCellLayout.Wide}
-                      mine={p.teamId === myTeamId}
-                    />,
-                  )}
+                  {!byTeam &&
+                    wrapTeam(
+                      p.teamId,
+                      <TeamCell
+                        team={teams.get(p.teamId)}
+                        size={16}
+                        layout={TeamCellLayout.Wide}
+                        mine={p.teamId === myTeamId}
+                      />,
+                    )}
                   {p.nflTeam && <span className={styles.meta}>{p.nflTeam}</span>}
                 </div>
               </div>

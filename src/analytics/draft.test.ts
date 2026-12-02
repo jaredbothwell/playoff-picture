@@ -114,6 +114,16 @@ describe('analyzeDraft', () => {
     expect(analysis.picks.get(4)?.verdict).toBe(PickVerdict.Keeper);
   });
 
+  it('leaves kickers and defenses out of the grading', () => {
+    const withKicker: Draft = {
+      ...draft,
+      picks: [pick(1), pick(2), pick(3), pick(4, { position: 'K' })],
+    };
+    const graded = analyzeDraft(withKicker, league).picks.get(4);
+    expect(graded?.verdict).toBe(PickVerdict.Ungraded);
+    expect(graded?.value).toBe(0);
+  });
+
   it('ranks drafted players by production above replacement', () => {
     expect(analysis.picks.get(2)?.finish).toBe(1);
     expect(analysis.picks.get(1)?.finish).toBe(3);

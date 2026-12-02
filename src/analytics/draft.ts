@@ -11,8 +11,14 @@ export const PickVerdict = {
   Reach: 'reach',
   Fair: 'fair',
   Keeper: 'keeper',
+  Ungraded: 'ungraded',
 } as const;
 export type PickVerdict = (typeof PickVerdict)[keyof typeof PickVerdict];
+
+export const isScored = (verdict: PickVerdict) =>
+  verdict !== PickVerdict.Keeper && verdict !== PickVerdict.Ungraded;
+
+const isGradable = (pick: DraftPick) => !pick.keeper && !UNGRADED_POSITIONS.has(pick.position);
 
 export interface GradedPick {
   readonly pick: DraftPick;
@@ -45,6 +51,7 @@ export interface DraftAnalysis {
   readonly ready: boolean;
 }
 
+const UNGRADED_POSITIONS: ReadonlySet<string> = new Set(['K', 'DEF']);
 const STEAL_Z = 1;
 const MIN_WEEKS = 3;
 
@@ -93,10 +100,8 @@ export function valueOverReplacement(
     for (const [position, points] of pools) {
       const slots = starters.get(position);
       const rank = Math.max(1, Math.round(teamCount * (slots ?? 0)));
-      baseline.set(
-        position,
-        slots === undefined ? 0 : (points.sort((a, b) => b - a)[rank - 1] ?? 0),
-      );
+      const sorted = points.sort((a, b) => b - a);
+      baseline.set(position, slots === undefined ? 0 : (sorted[rank - 1] ?? sorted.at(-1) ?? 0));
     }
     for (const [id, points] of scores) {
       const above = points - (baseline.get(positionOf(id)) ?? 0);
@@ -145,10 +150,10 @@ export function analyzeDraft(
 
   const graded = draft.picks.map((pick) => {
     const t = totals.get(pick.playerId);
-    const vorp = pick.keeper ? 0 : (vor.get(pick.playerId) ?? 0);
+    const vorp = isGradable(pick) ? (vor.get(pick.playerId) ?? 0) : 0;
     return { pick, games: t?.games ?? 0, points: t?.total ?? 0, vorp };
   });
-  const open = graded.filter((g) => !g.pick.keeper);
+  const open = graded.filter((g) => isGradable(g.pick));
   const fit = nonIncreasingFit(open.map((g) => g.vorp));
   const finish = new Map(
     open
@@ -162,7 +167,7 @@ export function analyzeDraft(
   const picks = new Map<number, GradedPick>();
   for (const g of graded) {
     const exp = expected.get(g.pick.pickNo) ?? 0;
-    const value = g.pick.keeper ? 0 : g.vorp - exp;
+    const value = isGradable(g.pick) ? g.vorp - exp : 0;
     const z = spread > 0 ? value / spread : 0;
     picks.set(g.pick.pickNo, {
       ...g,
@@ -171,18 +176,20 @@ export function analyzeDraft(
       finish: finish.get(g.pick.pickNo) ?? null,
       verdict: g.pick.keeper
         ? PickVerdict.Keeper
-        : z >= STEAL_Z
-          ? PickVerdict.Steal
-          : z <= -STEAL_Z
-            ? PickVerdict.Reach
-            : PickVerdict.Fair,
+        : !isGradable(g.pick)
+          ? PickVerdict.Ungraded
+          : z >= STEAL_Z
+            ? PickVerdict.Steal
+            : z <= -STEAL_Z
+              ? PickVerdict.Reach
+              : PickVerdict.Fair,
     });
   }
 
   const teamIds = [...new Set(draft.picks.map((p) => p.teamId))];
   const rows = teamIds.map((teamId) => {
     const own = [...picks.values()].filter((g) => g.pick.teamId === teamId);
-    const counted = own.filter((g) => g.verdict !== PickVerdict.Keeper);
+    const counted = own.filter((g) => isScored(g.verdict));
     const byValue = counted.slice().sort((a, b) => b.value - a.value);
     return {
       teamId,

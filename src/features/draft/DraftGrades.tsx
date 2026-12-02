@@ -1,4 +1,4 @@
-import { PickVerdict, type DraftAnalysis, type GradedPick } from '../../analytics/draft';
+import { isScored, type DraftAnalysis, type GradedPick } from '../../analytics/draft';
 import { DraftStatus, type Draft } from '../../domain/draft';
 import { ordinal } from '../../ui/format';
 import type { DisplayTeam } from '../../ui/names';
@@ -95,7 +95,7 @@ export function DraftGrades({ draft, analysis, teams, myTeamId, wrapTeam }: Prop
       </p>
     );
   }
-  const scored = [...analysis.picks.values()].filter((g) => g.verdict !== PickVerdict.Keeper);
+  const scored = [...analysis.picks.values()].filter((g) => isScored(g.verdict));
   const byValue = scored.slice().sort((a, b) => b.value - a.value);
   const steals = byValue.slice(0, 6);
   const reaches = byValue.slice(-6).reverse();
