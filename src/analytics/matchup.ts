@@ -30,18 +30,12 @@ function fromRoster(roster: RosterLineup, week: number): Lineup {
   };
 }
 
-function withRosterSlots(
-  lineup: Lineup,
-  roster: RosterLineup | undefined,
-  scoredZeroOnly: boolean,
-): Lineup {
+function withRosterSlots(lineup: Lineup, roster: RosterLineup | undefined): Lineup {
   if (!roster) return lineup;
   const reserve = new Set(roster.reserve);
   const taxi = new Set(roster.taxi);
-  const matches = (ids: ReadonlySet<string>) => (p: LineupPlayer) =>
-    ids.has(p.playerId) && (!scoredZeroOnly || p.points === 0);
-  const onReserve = matches(reserve);
-  const onTaxi = matches(taxi);
+  const onReserve = (p: LineupPlayer) => reserve.has(p.playerId);
+  const onTaxi = (p: LineupPlayer) => taxi.has(p.playerId);
   return {
     ...lineup,
     bench: lineup.bench.filter((p) => !onReserve(p) && !onTaxi(p)),
@@ -80,7 +74,7 @@ export function findMatchup(league: League, gameId: string): MatchupDetail | nul
     const roster = league.rosters.find((r) => r.teamId === teamId);
     if (scored) {
       return {
-        lineup: withRosterSlots(scored, roster, status === MatchupStatus.Final),
+        lineup: status === MatchupStatus.Live ? withRosterSlots(scored, roster) : scored,
         current: false,
       };
     }

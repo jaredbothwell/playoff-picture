@@ -1,5 +1,6 @@
 .link {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   min-width: 0;
   max-width: 100%;
   color: inherit;

@@ -50,18 +50,21 @@
 }
 
 .home {
+  display: flex;
   grid-area: home;
+  align-items: center;
   min-width: 0;
 }
 
 .away {
+  display: flex;
   grid-area: away;
+  align-items: center;
   min-width: 0;
 }
 
 @media (width > 640px) {
   .away {
-    display: flex;
     justify-content: flex-end;
   }
 }

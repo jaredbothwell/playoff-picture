@@ -23,6 +23,8 @@
 }
 
 .name {
+  display: flex;
+  align-items: center;
   overflow-wrap: anywhere;
   font-size: 16px;
   font-weight: 600;
@@ -31,6 +33,11 @@
 .alt {
   color: var(--muted);
   font-size: 12px;
+}
+
+.away .name {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
 }
 
 .loser .name {
@@ -53,6 +60,14 @@
   flex-direction: column;
   align-items: center;
   line-height: 1.15;
+}
+
+.homeScore {
+  align-items: flex-end;
+}
+
+.awayScore {
+  align-items: flex-start;
 }
 
 .max {

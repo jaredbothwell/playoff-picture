@@ -77,7 +77,7 @@ export function TeamLineup({
       {reserve.length > 0 && (
         <>
           <div className={`${styles.benchHead}${mirror ? ` ${styles.mirror}` : ''}`}>
-            {final ? 'Injured reserve · as of now' : 'Injured reserve'}
+            Injured reserve
           </div>
           <LineupTable rows={reserve} players={players} showPoints={!current} mirror={mirror} />
         </>
@@ -85,7 +85,7 @@ export function TeamLineup({
       {taxi.length > 0 && (
         <>
           <div className={`${styles.benchHead}${mirror ? ` ${styles.mirror}` : ''}`}>
-            {final ? 'Taxi squad · as of now' : 'Taxi squad'}
+            Taxi squad
           </div>
           <LineupTable rows={taxi} players={players} showPoints={!current} mirror={mirror} />
         </>

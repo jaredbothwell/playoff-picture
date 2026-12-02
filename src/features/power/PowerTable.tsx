@@ -35,7 +35,7 @@ export function PowerTable({ rows, method, records, teams, myTeamId, wrapTeam = 
           <tr>
             <th className={styles.num}>#</th>
             <th>Move</th>
-            <th>Team</th>
+            <th className={styles.teamCol}>Team</th>
             <th>{method.ratingLabel}</th>
             <th className={styles.num}>Record</th>
             <th className={`${styles.num} ${styles.hideOnNarrow}`} title="Points per game">
@@ -55,7 +55,7 @@ export function PowerTable({ rows, method, records, teams, myTeamId, wrapTeam = 
                 <td>
                   <Movement row={r} />
                 </td>
-                <td>
+                <td className={styles.teamCol}>
                   {wrapTeam(
                     r.teamId,
                     <TeamCell team={teams.get(r.teamId)} mine={r.teamId === myTeamId} />,

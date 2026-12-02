@@ -80,12 +80,12 @@ export function MatchupHeader({ detail, teams, myTeamId, wrapTeam, maxPoints }: 
           wrapTeam={wrapTeam}
         />
         <div className={styles.scores}>
-          <div className={styles.score}>
+          <div className={`${styles.score} ${styles.homeScore}`}>
             <span className={homeLoses ? styles.dim : undefined}>{score(homePoints)}</span>
             <MaxPoints value={maxPoints.home} />
           </div>
           <span className={styles.dash}>–</span>
-          <div className={styles.score}>
+          <div className={`${styles.score} ${styles.awayScore}`}>
             <span className={awayLoses ? styles.dim : undefined}>{score(awayPoints)}</span>
             <MaxPoints value={maxPoints.away} />
           </div>

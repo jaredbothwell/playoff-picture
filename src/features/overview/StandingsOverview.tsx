@@ -33,7 +33,7 @@ export function StandingsOverview({
         <thead>
           <tr>
             <th className={styles.num}>#</th>
-            <th>Team</th>
+            <th className={styles.teamCol}>Team</th>
             <th className={styles.num}>Record</th>
             <th className={styles.num}>PF</th>
             <th className={join(styles.num, styles.hideOnPhone)}>PA</th>
@@ -54,7 +54,7 @@ export function StandingsOverview({
                 )}
               >
                 <td className={join(styles.num, styles.muted)}>{r.rank}</td>
-                <td>
+                <td className={styles.teamCol}>
                   {wrapTeam(
                     r.teamId,
                     <TeamCell team={teams.get(r.teamId)} mine={r.teamId === myTeamId} />,

@@ -21,7 +21,7 @@ export function EfficiencyTable({ teams, names, myTeamId, wrapTeam = noWrap }: P
         <thead>
           <tr>
             <th className={styles.num}>#</th>
-            <th>Team</th>
+            <th className={styles.teamCol}>Team</th>
             <th>Efficiency</th>
             <th className={`${styles.num} ${styles.hideOnNarrow}`}>Scored</th>
             <th className={`${styles.num} ${styles.hideOnNarrow}`}>Best possible</th>
@@ -36,7 +36,7 @@ export function EfficiencyTable({ teams, names, myTeamId, wrapTeam = noWrap }: P
           {rows.map((t, i) => (
             <tr key={t.teamId} className={t.teamId === myTeamId ? styles.mine : undefined}>
               <td className={`${styles.num} ${styles.rank}`}>{i + 1}</td>
-              <td>
+              <td className={styles.teamCol}>
                 {wrapTeam(
                   t.teamId,
                   <TeamCell team={names.get(t.teamId)} mine={t.teamId === myTeamId} />,

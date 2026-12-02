@@ -10,7 +10,7 @@
 }
 
 .avatar {
-  display: inline-flex;
+  display: flex;
 }
 
 .name {

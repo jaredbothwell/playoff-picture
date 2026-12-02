@@ -105,7 +105,7 @@ describe('findMatchup', () => {
     expect(detail).toMatchObject({ home: null, away: null, homeCurrent: false });
   });
 
-  it('shows a finished game’s zero-scoring players who are on IR now under IR, but keeps scorers on the bench', () => {
+  it('keeps IR players on the bench for a finished game, since past IR status is not recorded', () => {
     const week1: Lineup = {
       week: 1,
       teamId: 'a',
@@ -115,19 +115,9 @@ describe('findMatchup', () => {
         { playerId: '13', points: 0 },
       ],
     };
-    const quiet = findMatchup(league({ lineups: [week1] }), '1-1');
-    expect(quiet?.home?.bench.map((p) => p.playerId)).toEqual(['12']);
-    expect(quiet?.home?.reserve?.map((p) => p.playerId)).toEqual(['13']);
-    const scored: Lineup = {
-      ...week1,
-      bench: [
-        { playerId: '12', points: 3 },
-        { playerId: '13', points: 7 },
-      ],
-    };
-    const active = findMatchup(league({ lineups: [scored] }), '1-1');
-    expect(active?.home?.bench.map((p) => p.playerId)).toEqual(['12', '13']);
-    expect(active?.home?.reserve).toEqual([]);
+    const detail = findMatchup(league({ lineups: [week1] }), '1-1');
+    expect(detail?.home?.bench.map((p) => p.playerId)).toEqual(['12', '13']);
+    expect(detail?.home?.reserve).toBeUndefined();
   });
 
   it('finds playoff games and flags them as postseason', () => {

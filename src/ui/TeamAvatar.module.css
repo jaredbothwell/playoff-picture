@@ -1,11 +1,12 @@
 .avatar {
+  display: block;
   flex: none;
   border-radius: 50%;
   object-fit: cover;
 }
 
 .fallback {
-  display: inline-grid;
+  display: grid;
   place-items: center;
   background: var(--surface-3);
   color: var(--muted);
