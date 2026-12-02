@@ -22,7 +22,9 @@ export function HeadToHeadPage() {
   const includePlayoffs = playoffs === true && league.postseasonGames.length > 0;
   const records = useMemo(() => headToHead(league, includePlayoffs), [league, includePlayoffs]);
   const order = useMemo(() => standings(league).map((r) => r.teamId), [league]);
-  const selected = a && b && teams.has(a) && teams.has(b) ? { a, b } : null;
+  const [first, second] = order;
+  const chosen = a && b && teams.has(a) && teams.has(b) ? { a, b } : null;
+  const selected = chosen ?? (first && second ? { a: first, b: second } : null);
 
   return (
     <Page

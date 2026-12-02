@@ -26,7 +26,9 @@ const resultTone = {
 } as const;
 
 export function AllTimeH2H({ order, owners, records, myOwnerKey, wrapOwner }: Props) {
-  const [selected, setSelected] = useState<{ a: string; b: string } | null>(null);
+  const [chosen, setSelected] = useState<{ a: string; b: string } | null>(null);
+  const [first, second] = order;
+  const selected = chosen ?? (first && second ? { a: first, b: second } : null);
   const record = selected ? records.get(pairKey(selected.a, selected.b)) : undefined;
   const name = (key: string) => owners.get(key)?.name ?? key;
 
