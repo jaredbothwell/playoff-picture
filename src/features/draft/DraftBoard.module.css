@@ -169,15 +169,18 @@
 }
 
 .mine {
-  background: color-mix(in srgb, var(--tone) 28%, var(--bg));
+  background: color-mix(in srgb, var(--tone) 40%, var(--bg));
 }
 
 .mine .number {
-  color: var(--text);
+  color: var(--accent);
   font-weight: 700;
 }
 
 .mineHead {
+  display: block;
+  padding: 4px 8px;
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
