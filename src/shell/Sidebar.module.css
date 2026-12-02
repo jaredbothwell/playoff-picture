@@ -1,0 +1,154 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-self: start;
+  width: var(--sidebar-w);
+  height: 100vh;
+  height: 100dvh;
+  padding: 16px 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.top {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+.iconButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.iconButton:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.link[data-status='active'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.footer {
+  margin-top: auto;
+  padding: 0 6px;
+}
+
+.collapsed .full {
+  display: none;
+}
+
+@media (width > 900px) {
+  .collapsed {
+    width: var(--rail-w);
+    padding-inline: 8px;
+  }
+
+  .collapsed .top {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .collapsed .link {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .collapsed .label {
+    display: none;
+  }
+}
+
+@media (width <= 900px) {
+  .sidebar,
+  .collapsed {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(var(--sidebar-w), 86vw);
+    padding-inline: 12px;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 30%);
+    transform: translateX(-102%);
+    transition: transform 0.18s ease;
+  }
+
+  .collapsed .full {
+    display: revert;
+  }
+
+  .collapsed .label {
+    display: revert;
+  }
+
+  .collapsed .link {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+
+  .open {
+    transform: none;
+  }
+
+  .collapseButton {
+    display: none;
+  }
+}

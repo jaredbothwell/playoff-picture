@@ -1,8 +1,8 @@
 import fixture from './fixtures/sleeper-league.json';
 import { HeadToHeadRule, type Game, type League } from '../domain/league';
-import { PointsMode, ProbabilityModel, type SolverSettings } from '../domain/scenario';
-import { adaptSleeper } from '../providers/sleeper/adapter';
-import { mulberry32 } from '../solver/simulate';
+import { PointsMode, ProbabilityModel, type SolverSettings } from '../features/playoffs/scenario';
+import { adaptSleeper } from '../data/sleeper/adapter';
+import { mulberry32 } from '../features/playoffs/solver/simulate';
 
 export function sleeperFixture(): League {
   return adaptSleeper({
