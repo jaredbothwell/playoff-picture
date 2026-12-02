@@ -49,20 +49,44 @@
 
 .cell {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  justify-content: space-between;
   min-width: 0;
-  height: 48px;
+  height: 52px;
   padding: 0 10px;
 }
 
 .away {
   flex-direction: row-reverse;
+  text-align: right;
 }
 
-.player {
+.avatar {
+  display: flex;
+  flex: none;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
+  line-height: 1.25;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.short {
+  display: none;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .points {
@@ -84,12 +108,63 @@
 
 @media (width <= 640px) {
   .row {
-    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
-    gap: 0 4px;
+    grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+    gap: 0 2px;
   }
 
   .cell {
-    gap: 6px;
-    padding: 0 4px;
+    display: grid;
+    grid-template-areas:
+      'avatar name points'
+      'avatar meta meta';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 6px;
+    align-items: center;
+    height: auto;
+    min-height: 56px;
+    padding: 6px 2px;
+  }
+
+  .away {
+    grid-template-areas:
+      'points name avatar'
+      'meta meta avatar';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .text {
+    display: contents;
+  }
+
+  .avatar {
+    grid-area: avatar;
+  }
+
+  .name {
+    grid-area: name;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .meta {
+    grid-area: meta;
+  }
+
+  .points {
+    grid-area: points;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .full {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .emptySlot {
+    grid-area: name;
   }
 }

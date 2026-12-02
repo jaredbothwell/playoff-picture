@@ -3,7 +3,8 @@ import { EMPTY_SLOT, type Lineup, type LineupPlayer } from '../../domain/league'
 import type { PlayerDirectory } from '../../domain/player';
 import { LineupTone } from '../../ui/lineupTone';
 import type { DisplayTeam } from '../../ui/names';
-import { PlayerCell } from '../../ui/PlayerCell';
+import { PlayerAvatar } from '../../ui/PlayerAvatar';
+import { playerLabel, positionLabel, shortName } from '../../ui/playerLabel';
 import text from '../../ui/text.module.css';
 import styles from './MatchupLineups.module.css';
 
@@ -73,6 +74,8 @@ function build(
   };
 }
 
+const AVATAR_SIZE = 28;
+
 const toneClass: Readonly<Record<LineupTone, string>> = {
   [LineupTone.In]: styles.toneIn ?? '',
   [LineupTone.Out]: styles.toneOut ?? '',
@@ -93,16 +96,29 @@ function Cell({
     .filter(Boolean)
     .join(' ');
   if (!row) return <div className={classes} />;
-  const empty = row.playerId === EMPTY_SLOT;
+  if (row.playerId === EMPTY_SLOT) {
+    return (
+      <div className={classes}>
+        <span className={styles.emptySlot}>Empty</span>
+      </div>
+    );
+  }
+  const name = playerLabel(row.playerId, players);
+  const team = players.get(row.playerId)?.team;
+  const position = positionLabel(row.playerId, players);
+  const meta = [position, team].filter(Boolean).join(' · ');
   return (
     <div className={classes}>
-      <div className={styles.player}>
-        {empty ? (
-          <span className={styles.emptySlot}>Empty</span>
-        ) : (
-          <PlayerCell playerId={row.playerId} players={players} mirror={away} />
-        )}
-      </div>
+      <span className={styles.avatar}>
+        <PlayerAvatar playerId={row.playerId} name={name} size={AVATAR_SIZE} />
+      </span>
+      <span className={styles.text}>
+        <span className={styles.name}>
+          <span className={styles.full}>{name}</span>
+          <span className={styles.short}>{shortName(name, position)}</span>
+        </span>
+        {meta && <span className={styles.meta}>{meta}</span>}
+      </span>
       {showPoints && <span className={styles.points}>{row.points.toFixed(1)}</span>}
     </div>
   );
