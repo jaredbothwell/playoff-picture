@@ -1,0 +1,17 @@
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 0;
+}
+
+.who {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.trophy {
+  display: inline-flex;
+  color: var(--warn);
+}

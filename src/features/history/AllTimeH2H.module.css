@@ -1,0 +1,22 @@
+.detail {
+  border-top: 1px solid var(--border);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 16px var(--gutter);
+  border-bottom: 1px solid var(--border);
+}
+
+.summary {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.none {
+  padding: 24px var(--gutter);
+  color: var(--muted);
+}

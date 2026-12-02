@@ -18,6 +18,7 @@ import { OverviewPage } from './features/overview/OverviewPage';
 import { PlayoffsPage } from './features/playoffs/PlayoffsPage';
 import { ScoreboardPage } from './features/scoreboard/ScoreboardPage';
 import { SchedulePage } from './features/schedule/SchedulePage';
+import { HistoryPage } from './features/history/HistoryPage';
 import { DraftPage } from './features/draft/DraftPage';
 import { TransactionsPage } from './features/transactions/TransactionsPage';
 import {
@@ -186,6 +187,18 @@ const draftRoute = createRoute({
   component: DraftPage,
 });
 
+const historyRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'history',
+  loader: async ({ parentMatchPromise }) => {
+    const parent = await parentMatchPromise;
+    const seasons = parent.loaderData?.seasons;
+    if (!seasons) throw new Error('League is not loaded');
+    return { leagues: await Promise.all(seasons.map((s) => loadLeague(s.id))) };
+  },
+  component: HistoryPage,
+});
+
 const scoreboardRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: 'scoreboard',
@@ -210,6 +223,7 @@ const routeTree = rootRoute.addChildren([
       scheduleRoute,
       transactionsRoute,
       draftRoute,
+      historyRoute,
     ]),
   ]),
 ]);
