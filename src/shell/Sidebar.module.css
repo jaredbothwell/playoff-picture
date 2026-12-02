@@ -16,28 +16,7 @@
 }
 
 .top {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 0 6px;
-}
-
-.iconButton {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
   padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-}
-
-.iconButton:hover {
-  background: var(--surface-2);
-  color: var(--text);
 }
 
 .nav {
@@ -107,7 +86,12 @@
     padding-inline: 8px;
   }
 
-  .collapsed .top {
+  .collapsed .top [data-collapsible],
+  .collapsed .top svg {
+    display: none;
+  }
+
+  .collapsed .top button {
     justify-content: center;
     padding: 0;
   }
@@ -149,9 +133,5 @@
 
   .open {
     transform: none;
-  }
-
-  .collapseButton {
-    display: none;
   }
 }

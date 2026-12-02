@@ -9,31 +9,41 @@
   font-size: 15px;
 }
 
-.meta {
+.trigger {
   display: flex;
-  gap: 6px;
+  gap: 10px;
   align-items: center;
-  overflow: hidden;
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
 }
 
-.meta > span {
+.avatar {
+  display: grid;
   flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.meta > * + *::before {
-  margin-right: 6px;
-  content: '·';
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.meta .seasonPick {
-  max-width: calc(100% + 20px);
-  margin: -6px -10px;
-  padding: 6px 10px;
-  color: var(--text);
+.name {
   font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.season {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .adding {

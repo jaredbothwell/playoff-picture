@@ -1,36 +1,45 @@
-import { Outlet, useParams } from '@tanstack/react-router';
+import { Outlet } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Icon } from '../ui/Icon';
+import { TopBarSlot } from '../ui/topBarSlot';
 import styles from './RootLayout.module.css';
-import { findSaved } from './savedLeagues';
 import { Sidebar } from './Sidebar';
-import { useShell } from './store';
+import { shellActions, useShell } from './store';
 
-function MobileBar({ onMenu }: { readonly onMenu: () => void }) {
-  const { leagueId, season } = useParams({ strict: false });
-  const savedLeagues = useShell((s) => s.savedLeagues);
-  const name = leagueId ? findSaved(savedLeagues, leagueId)?.name : undefined;
+const MOBILE_QUERY = '(width <= 900px)';
+
+function TopBar({
+  onMenu,
+  slotRef,
+}: {
+  readonly onMenu: () => void;
+  readonly slotRef: (element: HTMLDivElement | null) => void;
+}) {
+  const collapsed = useShell((s) => s.sidebarCollapsed);
   return (
     <header className={styles.bar}>
       <button
         type="button"
-        className={styles.menu}
-        aria-label="Open menu"
+        className={styles.toggle}
+        aria-label="Toggle sidebar"
         aria-controls="sidebar"
-        onClick={onMenu}
+        aria-expanded={!collapsed}
+        onClick={() => {
+          if (window.matchMedia(MOBILE_QUERY).matches) onMenu();
+          else shellActions.setSidebarCollapsed(!collapsed);
+        }}
       >
-        <Icon name="menu" size={22} />
+        <Icon name="sidebar" size={20} />
       </button>
-      <span className={styles.barTitle}>
-        {name ?? 'Playoff Picture'}
-        {season && <span className={styles.barMeta}> · {season}</span>}
-      </span>
+      <span className={styles.divider} aria-hidden />
+      <div ref={slotRef} className={styles.slot} />
     </header>
   );
 }
 
 export function RootLayout() {
   const [open, setOpen] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   return (
     <div className={styles.shell}>
       <Sidebar open={open} onClose={() => setOpen(false)} />
@@ -43,8 +52,10 @@ export function RootLayout() {
         />
       )}
       <div className={styles.content}>
-        <MobileBar onMenu={() => setOpen(true)} />
-        <Outlet />
+        <TopBar onMenu={() => setOpen(true)} slotRef={setSlot} />
+        <TopBarSlot value={slot}>
+          <Outlet />
+        </TopBarSlot>
       </div>
     </div>
   );

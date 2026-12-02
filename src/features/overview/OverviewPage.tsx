@@ -43,7 +43,7 @@ export function OverviewPage() {
   );
 
   return (
-    <Page>
+    <Page title="Overview">
       <Section title="Your team">
         {mine ? (
           <TeamSnapshot

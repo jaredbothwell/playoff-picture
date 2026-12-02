@@ -7,7 +7,7 @@ import { useTeamLink } from '../../shell/useTeamLink';
 import { Dropdown } from '../../ui/Dropdown';
 import { FieldGroup } from '../../ui/Field';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { SectionBody } from '../../ui/Section';
 import text from '../../ui/text.module.css';
 import styles from './PowerPage.module.css';
 import { PowerTable } from './PowerTable';
@@ -31,23 +31,23 @@ export function PowerPage() {
   const started = league.lastFinalWeek >= league.firstWeek;
 
   return (
-    <Page>
-      <Section
-        title="Power rankings"
-        hint={started ? `After week ${league.lastFinalWeek}` : undefined}
-        actions={
-          <FieldGroup label="Method" inline>
-            <Dropdown
-              label="Method"
-              value={method}
-              options={methodOptions}
-              onChange={(next) =>
-                void navigate({ search: (prev) => ({ ...prev, method: next }), replace: true })
-              }
-            />
-          </FieldGroup>
-        }
-      >
+    <Page
+      title="Power rankings"
+      hint={started ? `After week ${league.lastFinalWeek}` : undefined}
+      actions={
+        <FieldGroup label="Method" inline>
+          <Dropdown
+            label="Method"
+            value={method}
+            options={methodOptions}
+            onChange={(next) =>
+              void navigate({ search: (prev) => ({ ...prev, method: next }), replace: true })
+            }
+          />
+        </FieldGroup>
+      }
+    >
+      <SectionBody>
         {started ? (
           <PowerTable
             rows={result.rows}
@@ -69,7 +69,7 @@ export function PowerPage() {
             {result.note && <li>{result.note}</li>}
           </ul>
         </details>
-      </Section>
+      </SectionBody>
     </Page>
   );
 }

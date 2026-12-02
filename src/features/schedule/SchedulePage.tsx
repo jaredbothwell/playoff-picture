@@ -4,7 +4,7 @@ import { scheduleStrength } from '../../analytics/schedule';
 import { standings } from '../../analytics/standings';
 import { useSeason } from '../../shell/useSeason';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { Section, SectionBody } from '../../ui/Section';
 import { Segmented } from '../../ui/Segmented';
 import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
@@ -33,13 +33,13 @@ export function SchedulePage() {
   const order = useMemo(() => standings(league).map((r) => r.teamId), [league]);
 
   return (
-    <Page>
-      <Section
-        title="Season schedule"
-        actions={
-          <Segmented label="Odds model" options={oddsModels} value={model} onChange={setModel} />
-        }
-      >
+    <Page
+      title="Schedule"
+      actions={
+        <Segmented label="Odds model" options={oddsModels} value={model} onChange={setModel} />
+      }
+    >
+      <SectionBody>
         <SeasonMatrix
           matrix={matrix}
           order={order}
@@ -49,7 +49,7 @@ export function SchedulePage() {
           wrapTeam={wrapTeam}
           matchupLink={matchupLink}
         />
-      </Section>
+      </SectionBody>
       <Section title="Strength of schedule">
         <ScheduleStrength
           rows={rows}

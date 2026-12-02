@@ -33,6 +33,7 @@ const variantClass: Readonly<Record<PickerVariant, string>> = {
   [PickerVariant.Plain]: styles.plain ?? '',
   [PickerVariant.Field]: styles.field ?? '',
   [PickerVariant.Bare]: styles.bare ?? '',
+  [PickerVariant.Switcher]: styles.switcher ?? '',
 };
 
 function menuItems(menu: HTMLElement): HTMLElement[] {
@@ -95,9 +96,19 @@ export function Picker({
         aria-haspopup="menu"
       >
         <span className={styles.value}>{trigger}</span>
-        <svg className={styles.chevron} viewBox="0 0 10 6" aria-hidden>
-          <path d="M1 1l4 4 4-4" />
-        </svg>
+        {variant === PickerVariant.Switcher ? (
+          <svg
+            className={`${styles.chevron} ${styles.chevronTall}`}
+            viewBox="0 0 10 16"
+            aria-hidden
+          >
+            <path d="M2 6l3-3 3 3M2 10l3 3 3-3" />
+          </svg>
+        ) : (
+          <svg className={styles.chevron} viewBox="0 0 10 6" aria-hidden>
+            <path d="M1 1l4 4 4-4" />
+          </svg>
+        )}
       </button>
       {createPortal(
         <div

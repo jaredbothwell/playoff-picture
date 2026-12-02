@@ -6,7 +6,7 @@ import { useTeamLink } from '../../shell/useTeamLink';
 import { Dropdown } from '../../ui/Dropdown';
 import { FieldGroup } from '../../ui/Field';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { Section, SectionBody } from '../../ui/Section';
 import text from '../../ui/text.module.css';
 import { EfficiencyTable } from './EfficiencyTable';
 import { LineupViewer } from './LineupViewer';
@@ -34,8 +34,8 @@ export function LineupsPage() {
 
   if (players === null) {
     return (
-      <Page>
-        <Section title="Lineups">
+      <Page title="Lineups">
+        <SectionBody>
           <div className={`${text.muted} ${styles.notice}`}>
             <p>Player positions couldn't be loaded, so lineup efficiency can't be calculated.</p>
             <p>
@@ -43,24 +43,24 @@ export function LineupsPage() {
               dev server, restart it so the Worker route is picked up.
             </p>
           </div>
-        </Section>
+        </SectionBody>
       </Page>
     );
   }
   if (report.slots.length === 0 || weeks.length === 0) {
     return (
-      <Page>
-        <Section title="Lineups">
+      <Page title="Lineups">
+        <SectionBody>
           <p className={`${text.muted} ${text.empty}`}>
             No lineup data yet. Weekly lineups appear once games have been scored.
           </p>
-        </Section>
+        </SectionBody>
       </Page>
     );
   }
 
   return (
-    <Page>
+    <Page title="Lineups">
       <Section title="Manager efficiency">
         <EfficiencyTable
           teams={report.teams}

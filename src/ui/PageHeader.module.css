@@ -1,0 +1,19 @@
+.title {
+  flex: none;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.hint {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}

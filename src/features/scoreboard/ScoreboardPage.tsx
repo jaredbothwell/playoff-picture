@@ -8,7 +8,7 @@ import { MatchupCard, MatchupList } from '../../ui/MatchupCard';
 import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { Section, SectionBody } from '../../ui/Section';
 import text from '../../ui/text.module.css';
 import { WeekPicker } from './WeekPicker';
 import { Highlights, WeekRanking } from './WeekRecap';
@@ -35,21 +35,21 @@ export function ScoreboardPage() {
   const live = source.liveWeek?.week === week && !liveScores;
 
   return (
-    <Page>
-      <Section
-        title="Scoreboard"
-        hint={live ? 'Live' : undefined}
-        actions={
-          <WeekPicker
-            weeks={weeks}
-            week={week}
-            lastRegularWeek={league.lastRegularWeek}
-            onChange={(next) =>
-              void navigate({ search: (prev) => ({ ...prev, week: next }), replace: true })
-            }
-          />
-        }
-      >
+    <Page
+      title="Scoreboard"
+      hint={live ? 'Live' : undefined}
+      actions={
+        <WeekPicker
+          weeks={weeks}
+          week={week}
+          lastRegularWeek={league.lastRegularWeek}
+          onChange={(next) =>
+            void navigate({ search: (prev) => ({ ...prev, week: next }), replace: true })
+          }
+        />
+      }
+    >
+      <SectionBody>
         {recap.games.length === 0 ? (
           <p className={`${text.muted} ${text.empty}`}>No games this week.</p>
         ) : (
@@ -69,7 +69,7 @@ export function ScoreboardPage() {
             ))}
           </MatchupList>
         )}
-      </Section>
+      </SectionBody>
       <Section title="Week highlights">
         <Highlights recap={recap} teams={teams} />
       </Section>

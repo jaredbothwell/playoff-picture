@@ -7,7 +7,7 @@ import { useSeason } from '../../shell/useSeason';
 import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { Section, SectionBody } from '../../ui/Section';
 import { Stat, StatGrid } from '../../ui/StatGrid';
 import { StatTone } from '../../ui/statTone';
 import { MineTag } from '../../ui/TeamCell';
@@ -38,7 +38,7 @@ export function TeamPage() {
 
   if (!team || !row || !detail) {
     return (
-      <Page>
+      <Page title="Team">
         <p className={`${text.muted} ${text.empty}`}>That team isn't in this season.</p>
       </Page>
     );
@@ -47,15 +47,15 @@ export function TeamPage() {
   const luck = schedule?.luck ?? 0;
 
   return (
-    <Page>
-      <Section
-        title="Team"
-        actions={
-          <Link className={styles.back} to="/$leagueId/$season/teams" params={{ leagueId, season }}>
-            ‹ All teams
-          </Link>
-        }
-      >
+    <Page
+      title="Team"
+      actions={
+        <Link className={styles.back} to="/$leagueId/$season/teams" params={{ leagueId, season }}>
+          ‹ All teams
+        </Link>
+      }
+    >
+      <SectionBody>
         <div className={styles.identity}>
           <TeamAvatar team={team} size={48} />
           <div className={styles.names}>
@@ -129,7 +129,7 @@ export function TeamPage() {
             />
           )}
         </StatGrid>
-      </Section>
+      </SectionBody>
       <Section title="Points by week">
         {detail.weekly.length > 0 ? (
           <ScoreChart points={detail.weekly} />

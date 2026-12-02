@@ -6,7 +6,7 @@ import { useSeason } from '../../shell/useSeason';
 import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { Section, SectionBody } from '../../ui/Section';
 import { H2HMatrix } from './H2HMatrix';
 import styles from './HeadToHeadPage.module.css';
 import { PairGames } from './PairGames';
@@ -25,27 +25,27 @@ export function HeadToHeadPage() {
   const selected = a && b && teams.has(a) && teams.has(b) ? { a, b } : null;
 
   return (
-    <Page>
-      <Section
-        title="Head to head"
-        actions={
-          league.postseasonGames.length > 0 ? (
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={includePlayoffs}
-                onChange={(e) =>
-                  void navigate({
-                    search: (prev) => ({ ...prev, playoffs: e.target.checked ? true : undefined }),
-                    replace: true,
-                  })
-                }
-              />
-              Include playoffs
-            </label>
-          ) : undefined
-        }
-      >
+    <Page
+      title="Head to head"
+      actions={
+        league.postseasonGames.length > 0 ? (
+          <label className={styles.toggle}>
+            <input
+              type="checkbox"
+              checked={includePlayoffs}
+              onChange={(e) =>
+                void navigate({
+                  search: (prev) => ({ ...prev, playoffs: e.target.checked ? true : undefined }),
+                  replace: true,
+                })
+              }
+            />
+            Include playoffs
+          </label>
+        ) : undefined
+      }
+    >
+      <SectionBody>
         <H2HMatrix
           order={order}
           teams={teams}
@@ -57,7 +57,7 @@ export function HeadToHeadPage() {
           }
           wrapTeam={wrapTeam}
         />
-      </Section>
+      </SectionBody>
       {selected && (
         <Section title="Matchup">
           <PairGames

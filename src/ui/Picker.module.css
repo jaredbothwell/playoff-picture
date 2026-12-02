@@ -26,8 +26,8 @@
   stroke-width: 1.5;
 }
 
-.plain .value {
-  overflow: visible;
+.chevronTall {
+  height: 16px;
 }
 
 .plain {
@@ -79,6 +79,23 @@
 .bare:focus-visible {
   background: var(--surface-3);
   outline: none;
+}
+
+.switcher {
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px;
+}
+
+.switcher:hover,
+.switcher:focus-visible {
+  background: var(--surface-2);
+  outline: none;
+}
+
+.switcher .value {
+  flex: 1;
+  overflow: visible;
 }
 
 .menu {

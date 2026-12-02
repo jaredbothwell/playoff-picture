@@ -12,7 +12,48 @@
 }
 
 .bar {
-  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  height: 52px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.slot {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
 }
 
 .backdrop {
@@ -34,42 +75,15 @@
 
 @media (width <= 900px) {
   .bar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    flex: none;
-    gap: 8px;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 52px;
+    padding: 8px;
+  }
+
+  .slot {
+    flex-wrap: wrap;
     align-items: center;
-    height: 52px;
-    padding: 0 8px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-  }
-
-  .barTitle {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 14px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .barMeta {
-    color: var(--muted);
-    font-weight: 400;
-  }
-
-  .menu {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    background: none;
   }
 
   .backdrop {

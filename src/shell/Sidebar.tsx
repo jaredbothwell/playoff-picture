@@ -157,18 +157,7 @@ export function Sidebar({ open, onClose }: Props) {
       }}
     >
       <div className={styles.top}>
-        <div className={styles.full}>
-          <LeagueSwitcher />
-        </div>
-        <button
-          type="button"
-          className={`${styles.iconButton} ${styles.collapseButton}`}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          onClick={() => shellActions.setSidebarCollapsed(!collapsed)}
-        >
-          <Icon name={collapsed ? 'expand' : 'collapse'} />
-        </button>
+        <LeagueSwitcher />
       </div>
       {inSeason && <SeasonNav onNavigate={onClose} />}
       <div className={`${styles.bottom} ${styles.full}`}>

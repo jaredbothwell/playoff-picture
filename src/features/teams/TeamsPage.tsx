@@ -3,7 +3,7 @@ import { standings } from '../../analytics/standings';
 import { TeamCard } from '../../shell/TeamLink';
 import { useSeason } from '../../shell/useSeason';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { SectionBody } from '../../ui/Section';
 import { TeamAvatar } from '../../ui/TeamAvatar';
 import styles from './TeamsPage.module.css';
 
@@ -11,8 +11,8 @@ export function TeamsPage() {
   const { league, teams, myTeamId } = useSeason();
   const rows = useMemo(() => standings(league), [league]);
   return (
-    <Page>
-      <Section title="Teams">
+    <Page title="Teams">
+      <SectionBody>
         <div className={styles.grid}>
           {rows.map((r) => {
             const team = teams.get(r.teamId);
@@ -34,7 +34,7 @@ export function TeamsPage() {
             );
           })}
         </div>
-      </Section>
+      </SectionBody>
     </Page>
   );
 }

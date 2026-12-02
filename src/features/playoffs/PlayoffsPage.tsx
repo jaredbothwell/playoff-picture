@@ -3,6 +3,7 @@ import { resolveConsolationMode } from '../../analytics/bracket';
 import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useSeason } from '../../shell/useSeason';
 import { useTeamLink } from '../../shell/useTeamLink';
+import { PageHeader } from '../../ui/PageHeader';
 import { PlayoffsView } from './PlayoffsView';
 import { SolveStatus } from './SolveStatus';
 import { playoffsActions, usePlayoffs } from './store';
@@ -32,6 +33,7 @@ export function PlayoffsPage() {
 
   return (
     <>
+      <PageHeader title="Playoffs" />
       <Toolbar
         settings={settings}
         onSettings={playoffsActions.updateSettings}

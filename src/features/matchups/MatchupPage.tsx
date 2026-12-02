@@ -6,7 +6,7 @@ import type { PlayerDirectory } from '../../domain/player';
 import { useSeason } from '../../shell/useSeason';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
-import { Section } from '../../ui/Section';
+import { SectionBody } from '../../ui/Section';
 import text from '../../ui/text.module.css';
 import { MatchupHeader } from './MatchupHeader';
 import styles from './MatchupPage.module.css';
@@ -31,7 +31,7 @@ export function MatchupPage() {
 
   if (!detail) {
     return (
-      <Page>
+      <Page title="Matchup">
         <p className={`${text.muted} ${text.empty}`}>That matchup isn't in this season.</p>
       </Page>
     );
@@ -59,21 +59,21 @@ export function MatchupPage() {
   );
 
   return (
-    <Page>
-      <Section
-        title={title}
-        hint={label}
-        actions={
-          <Link
-            className={styles.back}
-            to="/$leagueId/$season/scoreboard"
-            params={{ leagueId, season }}
-            search={{ week: game.week }}
-          >
-            ‹ Scoreboard
-          </Link>
-        }
-      >
+    <Page
+      title={title}
+      hint={label}
+      actions={
+        <Link
+          className={styles.back}
+          to="/$leagueId/$season/scoreboard"
+          params={{ leagueId, season }}
+          search={{ week: game.week }}
+        >
+          ‹ Scoreboard
+        </Link>
+      }
+    >
+      <SectionBody>
         <MatchupHeader
           detail={detail}
           teams={teams}
@@ -85,7 +85,7 @@ export function MatchupPage() {
           {side(game.home, detail.home, detail.homeCurrent)}
           {side(game.away, detail.away, detail.awayCurrent, true)}
         </div>
-      </Section>
+      </SectionBody>
     </Page>
   );
 }

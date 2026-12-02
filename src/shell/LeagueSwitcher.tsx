@@ -3,10 +3,16 @@ import { useState } from 'react';
 import { z } from 'zod';
 import { LeagueId } from '../data/sleeper/schemas';
 import { Picker, type PickerSection } from '../ui/Picker';
-import text from '../ui/text.module.css';
+import { PickerVariant } from '../ui/pickerVariant';
 import styles from './LeagueSwitcher.module.css';
 import { findSaved } from './savedLeagues';
 import { shellActions, useShell } from './store';
+
+function initials(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words.slice(0, 2).map((w) => w.charAt(0)) : [name.slice(0, 2)];
+  return letters.join('').toUpperCase();
+}
 
 function AddLeagueForm({ onCancel }: { readonly onCancel: (() => void) | null }) {
   const navigate = useNavigate();
@@ -85,7 +91,7 @@ export function LeagueSwitcher() {
     );
   }
 
-  const leagueSections: PickerSection[] = [
+  const sections: PickerSection[] = [
     {
       key: 'saved',
       title: 'Saved leagues',
@@ -98,6 +104,27 @@ export function LeagueSwitcher() {
         },
       })),
     },
+    ...(active && seasons.length > 1
+      ? [
+          {
+            key: 'seasons',
+            title: 'Season',
+            items: seasons.map((s) => ({
+              key: s.id,
+              label: s.season,
+              selected: s.season === season,
+              onSelect: () => {
+                if (s.season === season) return;
+                void navigate({
+                  to: '.',
+                  params: (prev) => ({ ...prev, leagueId: active.id, season: s.season }),
+                  search: {},
+                });
+              },
+            })),
+          },
+        ]
+      : []),
     {
       key: 'manage',
       items: [
@@ -121,50 +148,25 @@ export function LeagueSwitcher() {
       ],
     },
   ];
-  const seasonSections: PickerSection[] = [
-    {
-      key: 'seasons',
-      items: seasons.map((s) => ({
-        key: s.id,
-        label: s.season,
-        selected: s.season === season,
-        onSelect: () => {
-          if (s.season === season || !active) return;
-          void navigate({
-            to: '.',
-            params: (prev) => ({ ...prev, leagueId: active.id, season: s.season }),
-            search: {},
-          });
-        },
-      })),
-    },
-  ];
+
+  const name = active?.name ?? 'Choose a league';
 
   return (
-    <div className={styles.brand}>
-      <h1>
-        <Picker
-          label="League"
-          trigger={active?.name ?? 'Choose a league'}
-          sections={leagueSections}
-        />
-      </h1>
-      {season && (
-        <p className={`${styles.meta} ${text.muted}`}>
-          {seasons.length > 1 ? (
-            <span>
-              <Picker
-                label="Season"
-                className={styles.seasonPick}
-                trigger={season}
-                sections={seasonSections}
-              />
-            </span>
-          ) : (
-            <span>{season}</span>
-          )}
-        </p>
-      )}
-    </div>
+    <Picker
+      label="League and season"
+      variant={PickerVariant.Switcher}
+      trigger={
+        <span className={styles.trigger}>
+          <span className={styles.avatar} aria-hidden>
+            {initials(name)}
+          </span>
+          <span className={styles.text} data-collapsible>
+            <span className={styles.name}>{name}</span>
+            {season && <span className={styles.season}>{season}</span>}
+          </span>
+        </span>
+      }
+      sections={sections}
+    />
   );
 }
