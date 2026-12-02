@@ -1,89 +1,73 @@
 .head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
   padding: 22px var(--gutter);
 }
 
 .side {
   display: flex;
-  gap: 12px;
-  align-items: center;
+  flex-direction: column;
+  gap: 10px;
   min-width: 0;
 }
 
 .away {
-  flex-direction: row-reverse;
+  align-items: flex-end;
   text-align: right;
 }
 
-.names {
-  min-width: 0;
-}
-
-.name {
+.top {
   display: flex;
+  gap: 12px;
   align-items: center;
-  overflow-wrap: anywhere;
-  font-size: 16px;
-  font-weight: 600;
 }
 
-.alt {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.away .name {
+.away .top {
   flex-direction: row-reverse;
-  justify-content: flex-start;
-}
-
-.loser .name {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.scores {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  font-size: 28px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .score {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  line-height: 1.15;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
-.homeScore {
+.away .score {
   align-items: flex-end;
 }
 
-.awayScore {
-  align-items: flex-start;
+.points {
+  font-size: 28px;
+  font-weight: 600;
 }
 
 .max {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 400;
+  font-size: 13px;
 }
 
-.dash {
-  padding-top: 8px;
+.loser .points {
   color: var(--muted);
-  font-size: 18px;
-  font-weight: 400;
+  font-weight: 500;
 }
 
-.dim {
+.name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.away .name {
+  flex-direction: row-reverse;
+}
+
+.loser .name {
   color: var(--muted);
   font-weight: 500;
 }
@@ -107,17 +91,15 @@
 
 @media (width <= 640px) {
   .head {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 12px 16px;
+    padding: 16px var(--gutter);
   }
 
-  .away {
-    flex-direction: row;
-    text-align: left;
+  .points {
+    font-size: 24px;
   }
 
-  .scores {
-    justify-content: center;
-    order: -1;
+  .name {
+    font-size: 15px;
   }
 }

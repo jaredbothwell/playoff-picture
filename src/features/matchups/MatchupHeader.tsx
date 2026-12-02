@@ -15,6 +15,8 @@ interface Props {
   readonly maxPoints: { readonly home: number | null; readonly away: number | null };
 }
 
+const AVATAR_SIZE = 48;
+
 const score = (points: number | null) => (points === null ? '–' : points.toFixed(2));
 
 function upcomingSummary(detail: MatchupDetail, teams: Props['teams']): string | null {
@@ -28,6 +30,8 @@ function Side({
   teamId,
   away,
   loser,
+  points,
+  max,
   teams,
   myTeamId,
   wrapTeam,
@@ -35,6 +39,8 @@ function Side({
   readonly teamId: string;
   readonly away: boolean;
   readonly loser: boolean;
+  readonly points: number | null;
+  readonly max: number | null;
   readonly teams: Props['teams'];
   readonly myTeamId: string | null;
   readonly wrapTeam: WrapTeam;
@@ -44,21 +50,18 @@ function Side({
     <div
       className={`${styles.side}${away ? ` ${styles.away}` : ''}${loser ? ` ${styles.loser}` : ''}`}
     >
-      {wrapTeam(teamId, <TeamAvatar team={team} size={44} />)}
-      <div className={styles.names}>
-        <div className={styles.name}>
-          {wrapTeam(teamId, <span>{team?.name ?? teamId}</span>)}
-          {teamId === myTeamId && <MineTag />}
+      <div className={styles.top}>
+        {wrapTeam(teamId, <TeamAvatar team={team} size={AVATAR_SIZE} />)}
+        <div className={styles.score}>
+          <span className={styles.points}>{score(points)}</span>
+          {max !== null && <span className={styles.max}>{max.toFixed(1)}</span>}
         </div>
-        <div className={styles.alt}>{team?.altName}</div>
+      </div>
+      <div className={styles.name}>
+        {wrapTeam(teamId, <span>{team?.name ?? teamId}</span>)}
+        {teamId === myTeamId && <MineTag />}
       </div>
     </div>
-  );
-}
-
-function MaxPoints({ value }: { readonly value: number | null }) {
-  return (
-    <span className={styles.max}>{value === null ? '\u00a0' : `Max ${value.toFixed(1)}`}</span>
   );
 }
 
@@ -68,35 +71,25 @@ export function MatchupHeader({ detail, teams, myTeamId, wrapTeam, maxPoints }: 
   const upcoming = upcomingSummary(detail, teams);
   const homeLoses = decided && homePoints < awayPoints;
   const awayLoses = decided && awayPoints < homePoints;
+  const shared = { teams, myTeamId, wrapTeam };
   return (
     <>
       <div className={styles.head}>
         <Side
+          {...shared}
           teamId={game.home}
           away={false}
           loser={homeLoses}
-          teams={teams}
-          myTeamId={myTeamId}
-          wrapTeam={wrapTeam}
+          points={homePoints}
+          max={maxPoints.home}
         />
-        <div className={styles.scores}>
-          <div className={`${styles.score} ${styles.homeScore}`}>
-            <span className={homeLoses ? styles.dim : undefined}>{score(homePoints)}</span>
-            <MaxPoints value={maxPoints.home} />
-          </div>
-          <span className={styles.dash}>–</span>
-          <div className={`${styles.score} ${styles.awayScore}`}>
-            <span className={awayLoses ? styles.dim : undefined}>{score(awayPoints)}</span>
-            <MaxPoints value={maxPoints.away} />
-          </div>
-        </div>
         <Side
+          {...shared}
           teamId={game.away}
           away
           loser={awayLoses}
-          teams={teams}
-          myTeamId={myTeamId}
-          wrapTeam={wrapTeam}
+          points={awayPoints}
+          max={maxPoints.away}
         />
       </div>
       {upcoming && <p className={styles.summary}>{upcoming}</p>}
