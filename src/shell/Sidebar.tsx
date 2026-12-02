@@ -41,6 +41,7 @@ function SeasonNav({ onNavigate }: NavProps) {
     readonly to:
       | '/$leagueId/$season/overview'
       | '/$leagueId/$season/scoreboard'
+      | '/$leagueId/$season/power'
       | '/$leagueId/$season/teams'
       | '/$leagueId/$season/playoffs'
       | '/$leagueId/$season/schedule';
@@ -49,6 +50,7 @@ function SeasonNav({ onNavigate }: NavProps) {
   }[] = [
     { to: '/$leagueId/$season/overview', label: 'Overview', icon: 'overview' },
     { to: '/$leagueId/$season/scoreboard', label: 'Scoreboard', icon: 'scoreboard' },
+    { to: '/$leagueId/$season/power', label: 'Power', icon: 'power' },
     { to: '/$leagueId/$season/teams', label: 'Teams', icon: 'teams' },
     { to: '/$leagueId/$season/playoffs', label: 'Playoffs', icon: 'playoffs' },
     { to: '/$leagueId/$season/schedule', label: 'Schedule', icon: 'schedule' },

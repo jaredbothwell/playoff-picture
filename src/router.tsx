@@ -1,6 +1,8 @@
 import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { loadLeague, loadSeasons } from './data/seasons';
 import { liveScoresByDefault } from './domain/league';
+import { PowerMethod } from './analytics/power';
+import { PowerPage } from './features/power/PowerPage';
 import { TeamPage } from './features/teams/TeamPage';
 import { TeamsPage } from './features/teams/TeamsPage';
 import { OverviewPage } from './features/overview/OverviewPage';
@@ -86,6 +88,16 @@ const overviewRoute = createRoute({
   component: OverviewPage,
 });
 
+const powerRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'power',
+  validateSearch: (search: Record<string, unknown>): { method?: PowerMethod } => {
+    const method = Object.values(PowerMethod).find((m) => m === search['method']);
+    return method ? { method } : {};
+  },
+  component: PowerPage,
+});
+
 const teamsRoute = createRoute({ getParentRoute: () => seasonRoute, path: 'teams' });
 
 const teamsIndexRoute = createRoute({
@@ -130,6 +142,7 @@ const routeTree = rootRoute.addChildren([
       seasonIndexRoute,
       overviewRoute,
       scoreboardRoute,
+      powerRoute,
       teamsRoute.addChildren([teamsIndexRoute, teamRoute]),
       playoffsRoute,
       scheduleRoute,
