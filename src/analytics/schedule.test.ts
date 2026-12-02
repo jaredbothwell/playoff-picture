@@ -31,6 +31,7 @@ function tinyLeague(): League {
   const teams = ['a', 'b', 'c', 'd'].map((id) => ({
     id,
     name: id,
+    ownerId: id,
     ownerName: id,
     avatarUrl: null,
     divisionId: null,

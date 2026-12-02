@@ -5,6 +5,7 @@ export const UNCLAIMED_OWNER = 'Unclaimed';
 export interface Team {
   readonly id: TeamId;
   readonly name: string;
+  readonly ownerId: string | null;
   readonly ownerName: string;
   readonly avatarUrl: string | null;
   readonly divisionId: string | null;
@@ -57,6 +58,8 @@ export interface League {
   readonly season: string;
   readonly teams: readonly Team[];
   readonly games: readonly Game[];
+  readonly postseasonGames: readonly Game[];
+  readonly complete: boolean;
   readonly firstWeek: number;
   readonly lastRegularWeek: number;
   readonly lastFinalWeek: number;

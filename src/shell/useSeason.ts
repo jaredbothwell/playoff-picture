@@ -27,7 +27,7 @@ export function useSeason(): SeasonView {
   const navigate = seasonRoute.useNavigate();
   const nameMode = useShell((s) => s.nameMode);
   const liveOverride = useShell((s) => s.liveScores[source.id]);
-  const savedTeamId = useShell((s) => s.myTeams[source.id]);
+  const myOwnerId = useShell((s) => s.myOwners[leagueId]);
 
   const liveScores = liveOverride ?? liveByDefault;
   const league = useMemo(() => (liveScores ? withLiveWeek(source) : source), [source, liveScores]);
@@ -36,7 +36,7 @@ export function useSeason(): SeasonView {
     [league, nameMode],
   );
   const exists = (id: string | undefined) => (id !== undefined && teams.has(id) ? id : null);
-  const myTeamId = exists(savedTeamId);
+  const myTeamId = league.teams.find((t) => t.ownerId === myOwnerId)?.id ?? null;
   const focusTeamId = exists(team) ?? myTeamId ?? league.teams[0]?.id ?? null;
 
   return {
@@ -49,7 +49,8 @@ export function useSeason(): SeasonView {
     myTeamId,
     focusTeamId,
     setLiveScores: (on) => shellActions.setLiveScores(source.id, on),
-    setMyTeam: (teamId) => shellActions.setMyTeam(source.id, teamId),
+    setMyTeam: (teamId) =>
+      shellActions.setMyOwner(leagueId, league.teams.find((t) => t.id === teamId)?.ownerId ?? null),
     setFocus: (teamId) => {
       void navigate({ search: (prev) => ({ ...prev, team: teamId }), replace: true });
     },

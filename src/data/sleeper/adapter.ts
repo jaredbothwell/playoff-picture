@@ -66,6 +66,7 @@ export function adaptSleeper(raw: SleeperRaw): League {
     return {
       id: String(rosterId),
       name: teamName(user, rosterId),
+      ownerId,
       ownerName: (user && optStr(user['display_name'])) ?? UNCLAIMED_OWNER,
       avatarUrl: avatar ? `https://sleepercdn.com/avatars/thumbs/${avatar}` : null,
       divisionId: divisionCount > 1 && division !== null ? String(division) : null,
@@ -78,35 +79,47 @@ export function adaptSleeper(raw: SleeperRaw): League {
   const lastScored = optNum(settings['last_scored_leg']) ?? firstWeek - 1;
   const lastFinalWeek = Math.min(lastScored, lastRegularWeek);
 
-  const games: Game[] = [];
   const liveScores: Record<string, { homePoints: number; awayPoints: number }> = {};
   const liveWeekNumber = lastFinalWeek + 1;
-  for (let week = firstWeek; week <= lastRegularWeek; week++) {
+
+  const gamesForWeek = (week: number, isFinal: boolean): Game[] => {
     const byMatchup = new Map<number, MatchupEntry[]>();
     for (const entry of parseMatchups(raw.matchups.get(week) ?? [], week)) {
       const list = byMatchup.get(entry.matchupId) ?? [];
       list.push(entry);
       byMatchup.set(entry.matchupId, list);
     }
-    for (const [matchupId, entries] of [...byMatchup].sort(([a], [b]) => a - b)) {
-      const [home, away] = entries;
-      if (!home || !away || entries.length !== 2) continue;
-      const id = `${week}-${matchupId}`;
-      if (week === liveWeekNumber) {
-        liveScores[id] = { homePoints: home.points, awayPoints: away.points };
-      }
-      games.push({
-        id,
-        week,
-        home: String(home.rosterId),
-        away: String(away.rosterId),
-        status:
-          week <= lastFinalWeek
-            ? { kind: 'final', homePoints: home.points, awayPoints: away.points }
-            : { kind: 'scheduled' },
+    return [...byMatchup]
+      .sort(([a], [b]) => a - b)
+      .flatMap(([matchupId, entries]) => {
+        const [home, away] = entries;
+        if (!home || !away || entries.length !== 2) return [];
+        const id = `${week}-${matchupId}`;
+        if (week === liveWeekNumber) {
+          liveScores[id] = { homePoints: home.points, awayPoints: away.points };
+        }
+        return [
+          {
+            id,
+            week,
+            home: String(home.rosterId),
+            away: String(away.rosterId),
+            status: isFinal
+              ? ({ kind: 'final', homePoints: home.points, awayPoints: away.points } as const)
+              : ({ kind: 'scheduled' } as const),
+          },
+        ];
       });
-    }
+  };
+
+  const games: Game[] = [];
+  for (let week = firstWeek; week <= lastRegularWeek; week++) {
+    games.push(...gamesForWeek(week, week <= lastFinalWeek));
   }
+  const postseasonGames = [...raw.matchups.keys()]
+    .filter((week) => week > lastRegularWeek)
+    .sort((a, b) => a - b)
+    .flatMap((week) => gamesForWeek(week, week <= lastScored));
 
   const playoffTeams = num(settings['playoff_teams'], 'playoff_teams');
   const divisions = Array.from({ length: divisionCount > 1 ? divisionCount : 0 }, (_, i) => ({
@@ -121,6 +134,8 @@ export function adaptSleeper(raw: SleeperRaw): League {
     season: optStr(league['season']) ?? '',
     teams,
     games,
+    postseasonGames,
+    complete: optStr(league['status']) === 'complete',
     firstWeek,
     lastRegularWeek,
     lastFinalWeek,

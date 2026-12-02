@@ -5,6 +5,7 @@ import { displayTeam, NameMode } from './names';
 const team: Team = {
   id: '1',
   name: 'Первый секретарь Ботвелин',
+  ownerId: 'u1',
   ownerName: 'jaredbothwell',
   avatarUrl: null,
   divisionId: null,

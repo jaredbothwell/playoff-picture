@@ -63,6 +63,7 @@ const seasonRoute = createRoute({
     if (!entry) throw new Error(`No ${params.season} season for this league`);
     const source = await loadLeague(entry.id);
     shellActions.rememberVisit(params.leagueId, source, seasons);
+    shellActions.adoptLegacyTeam(params.leagueId, source);
     return { seasons, source, liveByDefault: liveScoresByDefault(source, new Date()) };
   },
 });

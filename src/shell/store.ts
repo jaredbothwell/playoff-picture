@@ -3,13 +3,14 @@ import { loadLeague, loadSeasons } from '../data/seasons';
 import type { League, LeagueSeason } from '../domain/league';
 import { NameMode } from '../ui/names';
 import {
-  loadMyTeams,
+  loadLegacyTeams,
+  loadMyOwners,
   loadNameMode,
   loadSavedLeagues,
   loadSidebarCollapsed,
   loadThemeMode,
   saveLastLeague,
-  saveMyTeams,
+  saveMyOwners,
   saveNameMode,
   saveSavedLeagues,
   saveSidebarCollapsed,
@@ -29,7 +30,7 @@ interface ShellState {
   readonly sidebarCollapsed: boolean;
   readonly nameMode: NameMode;
   readonly savedLeagues: readonly SavedLeague[];
-  readonly myTeams: Readonly<Record<string, string>>;
+  readonly myOwners: Readonly<Record<string, string>>;
   readonly liveScores: Readonly<Record<string, boolean>>;
 }
 
@@ -38,7 +39,7 @@ export const useShell = create<ShellState>(() => ({
   sidebarCollapsed: loadSidebarCollapsed(),
   nameMode: loadNameMode(),
   savedLeagues: loadSavedLeagues(),
-  myTeams: loadMyTeams(),
+  myOwners: loadMyOwners(),
   liveScores: {},
 }));
 
@@ -65,13 +66,20 @@ export const shellActions = {
     saveNameMode(nameMode);
   },
 
-  setMyTeam(leagueId: string, teamId: string | null): void {
+  setMyOwner(leagueId: string, ownerId: string | null): void {
     const rest = Object.fromEntries(
-      Object.entries(useShell.getState().myTeams).filter(([id]) => id !== leagueId),
+      Object.entries(useShell.getState().myOwners).filter(([id]) => id !== leagueId),
     );
-    const myTeams = teamId === null ? rest : { ...rest, [leagueId]: teamId };
-    useShell.setState({ myTeams });
-    saveMyTeams(myTeams);
+    const myOwners = ownerId === null ? rest : { ...rest, [leagueId]: ownerId };
+    useShell.setState({ myOwners });
+    saveMyOwners(myOwners);
+  },
+
+  adoptLegacyTeam(leagueId: string, league: League): void {
+    if (useShell.getState().myOwners[leagueId] !== undefined) return;
+    const rosterId = loadLegacyTeams()[league.id];
+    const ownerId = league.teams.find((t) => t.id === rosterId)?.ownerId;
+    if (ownerId) shellActions.setMyOwner(leagueId, ownerId);
   },
 
   setLiveScores(leagueId: string, on: boolean): void {
@@ -104,5 +112,4 @@ export const shellActions = {
 
 export function initShell(): void {
   applyTheme(useShell.getState().themeMode);
-  saveMyTeams(useShell.getState().myTeams);
 }

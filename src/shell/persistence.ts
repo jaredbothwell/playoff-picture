@@ -8,9 +8,10 @@ const LAST_LEAGUE = `${PREFIX}:last-league`;
 const NAME_MODE = `${PREFIX}:name-display`;
 const THEME_MODE = `${PREFIX}:theme`;
 const SAVED_LEAGUES = `${PREFIX}:leagues`;
-const MY_TEAMS = `${PREFIX}:my-teams`;
+const MY_OWNERS = `${PREFIX}:my-owners`;
 const SIDEBAR = `${PREFIX}:sidebar-collapsed`;
 const LEGACY_PREFS = `${PREFIX}:league:`;
+const LEGACY_MY_TEAMS = `${PREFIX}:my-teams`;
 
 export interface SavedLeague {
   readonly id: string;
@@ -84,19 +85,23 @@ function stringRecord(value: unknown): Record<string, string> {
   );
 }
 
-export function loadMyTeams(): Record<string, string> {
-  const legacy = Object.fromEntries(
+export function loadMyOwners(): Record<string, string> {
+  return stringRecord(read(MY_OWNERS));
+}
+
+export function saveMyOwners(owners: Readonly<Record<string, string>>): void {
+  write(MY_OWNERS, owners);
+}
+
+export function loadLegacyTeams(): Record<string, string> {
+  const fromPrefs = Object.fromEntries(
     keysWithPrefix(LEGACY_PREFS).flatMap((key) => {
       const prefs = read(key);
       const teamId = isRecord(prefs) ? prefs['myTeamId'] : null;
       return typeof teamId === 'string' ? [[key.slice(LEGACY_PREFS.length), teamId]] : [];
     }),
   );
-  return { ...legacy, ...stringRecord(read(MY_TEAMS)) };
-}
-
-export function saveMyTeams(teams: Readonly<Record<string, string>>): void {
-  write(MY_TEAMS, teams);
+  return { ...fromPrefs, ...stringRecord(read(LEGACY_MY_TEAMS)) };
 }
 
 export function loadSidebarCollapsed(): boolean {

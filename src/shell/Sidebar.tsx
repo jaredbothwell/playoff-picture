@@ -76,11 +76,13 @@ function SeasonNav({ onNavigate }: NavProps) {
             onChange={(e) => season.setMyTeam(e.target.value || null)}
           >
             <option value="">None</option>
-            {[...season.teams.values()].map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
+            {[...season.teams.values()]
+              .filter((t) => t.ownerId !== null)
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
           </select>
         </Field>
         {season.source.liveWeek && (
