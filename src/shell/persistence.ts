@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ConsolationMode } from '../analytics/bracket';
 import { lenientArray, lenientRecord } from '../data/validate';
 import type { LeagueSeason } from '../domain/league';
 import { NameMode } from '../ui/names';
@@ -10,6 +11,7 @@ const NAME_MODE = `${PREFIX}:name-display`;
 const THEME_MODE = `${PREFIX}:theme`;
 const SAVED_LEAGUES = `${PREFIX}:leagues`;
 const MY_OWNERS = `${PREFIX}:my-owners`;
+const CONSOLATION_MODES = `${PREFIX}:consolation-modes`;
 const SIDEBAR = `${PREFIX}:sidebar-collapsed`;
 const LEGACY_PREFS = `${PREFIX}:league:`;
 const LEGACY_MY_TEAMS = `${PREFIX}:my-teams`;
@@ -34,12 +36,15 @@ const themeMode = z.enum(ThemeMode).catch(ThemeMode.Auto);
 const lastLeague = z.string().nullable().catch(null);
 const sidebarCollapsed = z.boolean().catch(false);
 const stringRecord = lenientRecord(z.string()).catch({});
+const consolationModes = lenientRecord(z.enum(ConsolationMode)).catch({});
 const legacyPrefs = z.looseObject({ myTeamId: z.string() });
 
 export const parseSavedLeagues = (value: unknown): SavedLeague[] => savedLeagues.parse(value);
 export const parseNameMode = (value: unknown): NameMode => nameMode.parse(value);
 export const parseThemeMode = (value: unknown): ThemeMode => themeMode.parse(value);
 export const parseLastLeague = (value: unknown): string | null => lastLeague.parse(value);
+export const parseConsolationModes = (value: unknown): Record<string, ConsolationMode> =>
+  consolationModes.parse(value);
 export const parseSidebarCollapsed = (value: unknown): boolean => sidebarCollapsed.parse(value);
 export const parseStringRecord = (value: unknown): Record<string, string> =>
   stringRecord.parse(value);
@@ -84,3 +89,8 @@ export function loadLegacyTeams(): Record<string, string> {
   );
   return parseLegacyTeams(prefs, read(LEGACY_MY_TEAMS));
 }
+
+export const loadConsolationModes = (): Record<string, ConsolationMode> =>
+  parseConsolationModes(read(CONSOLATION_MODES));
+export const saveConsolationModes = (modes: Readonly<Record<string, ConsolationMode>>): void =>
+  write(CONSOLATION_MODES, modes);

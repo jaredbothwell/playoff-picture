@@ -10,7 +10,7 @@ const BASE = 'https://api.sleeper.app/v1';
 const MAX_SEASONS = 30;
 const MAX_NFL_WEEK = 18;
 const POSTSEASON_WEEKS = 4;
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 
 async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
   const res = await fetch(`${BASE}${path}`, { signal: signal ?? null });
@@ -27,14 +27,21 @@ function cacheKey(id: string): string {
 export function parseCachedRaw(value: unknown): SleeperRaw | null {
   const result = CachedRaw.safeParse(value);
   if (!result.success) return null;
-  return { ...result.data, matchups: new Map(result.data.matchups) };
+  return {
+    ...result.data,
+    winnersBracket: result.data.winnersBracket ?? [],
+    losersBracket: result.data.losersBracket ?? [],
+    matchups: new Map(result.data.matchups),
+  };
 }
 
 async function fetchRaw(id: string, signal?: AbortSignal): Promise<SleeperRaw> {
-  const [league, rosters, users] = await Promise.all([
+  const [league, rosters, users, winnersBracket, losersBracket] = await Promise.all([
     getJson(`/league/${id}`, signal),
     getJson(`/league/${id}/rosters`, signal),
     getJson(`/league/${id}/users`, signal),
+    getJson(`/league/${id}/winners_bracket`, signal).catch(() => []),
+    getJson(`/league/${id}/losers_bracket`, signal).catch(() => []),
   ]);
   const { settings } = parse(SleeperLeague, league, 'Sleeper league');
   const firstWeek = settings.start_week ?? 1;
@@ -44,7 +51,14 @@ async function fetchRaw(id: string, signal?: AbortSignal): Promise<SleeperRaw> {
   const matchupLists = await Promise.all(
     weeks.map((w) => getJson(`/league/${id}/matchups/${w}`, signal).catch(() => [])),
   );
-  return { league, rosters, users, matchups: new Map(weeks.map((w, i) => [w, matchupLists[i]])) };
+  return {
+    league,
+    rosters,
+    users,
+    winnersBracket,
+    losersBracket,
+    matchups: new Map(weeks.map((w, i) => [w, matchupLists[i]])),
+  };
 }
 
 export function createSleeperProvider(store: KeyValueStore): LeagueProvider {

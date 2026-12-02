@@ -26,6 +26,7 @@ export const SleeperLeague = z.looseObject({
     last_scored_leg: optionalNumber,
     divisions: optionalNumber,
     league_average_match: optionalNumber,
+    playoff_round_type: optionalNumber,
   }),
   roster_positions: z.array(z.string()).nullish(),
 });
@@ -64,6 +65,21 @@ export const SleeperMatchup = z.looseObject({
   starters_points: z.array(z.number().nullable()).nullish(),
 });
 
+const bracketRef = z.looseObject({ w: z.number().nullish(), l: z.number().nullish() }).nullish();
+
+export const SleeperBracketMatch = z.looseObject({
+  r: z.number(),
+  m: z.number(),
+  t1: z.union([z.number(), bracketRef]).nullish(),
+  t2: z.union([z.number(), bracketRef]).nullish(),
+  t1_from: bracketRef,
+  t2_from: bracketRef,
+  w: z.number().nullish(),
+  l: z.number().nullish(),
+  p: z.number().nullish(),
+});
+export type SleeperBracketMatch = z.output<typeof SleeperBracketMatch>;
+
 export const SleeperRosters = z.array(SleeperRoster);
 export const SleeperUsers = z.array(SleeperUser);
 export const SleeperMatchups = z.array(SleeperMatchup);
@@ -73,6 +89,8 @@ export const CachedRaw = z.object({
   rosters: z.unknown(),
   users: z.unknown(),
   matchups: z.array(z.tuple([z.number(), z.unknown()])),
+  winnersBracket: z.unknown().optional(),
+  losersBracket: z.unknown().optional(),
 });
 
 export function metadataText(

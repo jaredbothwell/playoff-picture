@@ -17,7 +17,12 @@ describe('sleeper fixture', () => {
     expect(league.lastFinalWeek).toBe(11);
     expect(league.lastRegularWeek).toBe(14);
     expect(league.games.filter((g) => g.status.kind === 'scheduled')).toHaveLength(15);
-    expect(league.playoff).toEqual({ teams: 6, byes: 2, divisionWinnersFirst: false });
+    expect(league.playoff).toEqual({
+      teams: 6,
+      byes: 2,
+      divisionWinnersFirst: false,
+      roundType: 'oneWeek',
+    });
   });
 
   it('matches Sleeper current seeding with points-for tiebreak', () => {

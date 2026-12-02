@@ -1,9 +1,14 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
+import { biggestLoser, bracketRounds, ConsolationMode, podium } from '../../analytics/bracket';
 import type { League } from '../../domain/league';
 import { Section, SectionBody } from '../../ui/Section';
 import type { DisplayTeam } from '../../ui/names';
+import { Segmented } from '../../ui/Segmented';
+import type { MatchupLink, WrapTeam } from '../../ui/wrapTeam';
 import text from '../../ui/text.module.css';
 import { BiggestGames } from './BiggestGames';
+import { BracketTree } from './bracket/BracketTree';
+import { Podium } from './bracket/Podium';
 import {
   PointsMode,
   type MedianOutcome,
@@ -33,10 +38,27 @@ interface Props {
   readonly onLock: (gameId: string, outcome: Outcome | null) => void;
   readonly onMedianLock: (week: number, teamId: string, outcome: MedianOutcome | null) => void;
   readonly onClearLocks: () => void;
+  readonly wrapTeam: WrapTeam;
+  readonly matchupLink: MatchupLink;
+  readonly consolationMode: ConsolationMode;
+  readonly onConsolationMode: (mode: ConsolationMode) => void;
 }
+
+const consolationModes: readonly { value: ConsolationMode; label: string }[] = [
+  { value: ConsolationMode.Consolation, label: 'Consolation' },
+  { value: ConsolationMode.ToiletBowl, label: 'Toilet bowl' },
+];
 
 export const PlayoffsView = memo(function PlayoffsView(props: Props) {
   const { league, teams, scenario, settings, result, focusTeamId, myTeamId } = props;
+  const { winners, consolation } = league.brackets;
+  const winnerRounds = useMemo(() => bracketRounds(league, winners), [league, winners]);
+  const consolationRounds = useMemo(
+    () => bracketRounds(league, consolation, { consolation: true, mode: props.consolationMode }),
+    [league, consolation, props.consolationMode],
+  );
+  const results = useMemo(() => podium(winners), [winners]);
+  const toiletBowl = props.consolationMode === ConsolationMode.ToiletBowl;
   const games = new Map(league.games.map((g) => [g.id, g]));
   const impacts = new Map((result?.games ?? []).map((g) => [g.gameId, g]));
   const focusIndex = result && focusTeamId ? result.teamIds.indexOf(focusTeamId) : -1;
@@ -76,6 +98,62 @@ export const PlayoffsView = memo(function PlayoffsView(props: Props) {
               <p className={`${text.muted} ${text.empty}`}>Calculating…</p>
             )}
           </Section>
+          {winnerRounds.length > 0 && (
+            <Section title="Playoff bracket">
+              <Podium
+                places={[
+                  { label: 'Champion', teamId: results.champion, emphasis: true },
+                  { label: 'Runner-up', teamId: results.runnerUp, emphasis: false },
+                  { label: 'Third place', teamId: results.third, emphasis: false },
+                ]}
+                teams={teams}
+                myTeamId={myTeamId}
+                wrapTeam={props.wrapTeam}
+              />
+              <BracketTree
+                rounds={winnerRounds}
+                teams={teams}
+                myTeamId={myTeamId}
+                wrapTeam={props.wrapTeam}
+                matchupLink={props.matchupLink}
+              />
+            </Section>
+          )}
+          {consolationRounds.length > 0 && (
+            <Section
+              title={toiletBowl ? 'Toilet bowl' : 'Consolation bracket'}
+              actions={
+                <Segmented
+                  label="Consolation format"
+                  options={consolationModes}
+                  value={props.consolationMode}
+                  onChange={props.onConsolationMode}
+                />
+              }
+            >
+              {toiletBowl && (
+                <Podium
+                  places={[
+                    {
+                      label: 'Biggest loser',
+                      teamId: biggestLoser(consolationRounds),
+                      emphasis: true,
+                    },
+                  ]}
+                  teams={teams}
+                  myTeamId={myTeamId}
+                  wrapTeam={props.wrapTeam}
+                />
+              )}
+              <BracketTree
+                rounds={consolationRounds}
+                teams={teams}
+                myTeamId={myTeamId}
+                wrapTeam={props.wrapTeam}
+                matchupLink={props.matchupLink}
+              />
+            </Section>
+          )}
           <Section
             title="Remaining schedule"
             actions={

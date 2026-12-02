@@ -1,0 +1,58 @@
+.scroller {
+  padding: 16px var(--gutter) 28px;
+  overflow-x: auto;
+}
+
+.labels {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.label {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.canvas {
+  position: relative;
+}
+
+.links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.link {
+  fill: none;
+  opacity: 0.55;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.node {
+  position: absolute;
+  transform: translateY(-50%);
+}
+
+.bye {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+}
+
+.mine {
+  border-color: var(--accent);
+}
+
+.byeLabel {
+  font-size: 11px;
+  font-weight: 600;
+}

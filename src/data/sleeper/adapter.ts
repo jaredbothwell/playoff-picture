@@ -2,16 +2,21 @@ import {
   byesFor,
   HeadToHeadRule,
   UNCLAIMED_OWNER,
+  type BracketFeed,
+  type BracketMatch,
+  type BracketSlot,
   type Game,
   type League,
   type Lineup,
+  PlayoffRoundType,
   type RosterLineup,
   type Team,
 } from '../../domain/league';
 import type { z } from 'zod';
-import { parse } from '../validate';
+import { lenientArray, parse } from '../validate';
 import {
   metadataText,
+  SleeperBracketMatch,
   SleeperLeague,
   SleeperMatchup,
   SleeperMatchups,
@@ -23,6 +28,8 @@ export interface SleeperRaw {
   readonly league: unknown;
   readonly rosters: unknown;
   readonly users: unknown;
+  readonly winnersBracket?: unknown;
+  readonly losersBracket?: unknown;
   readonly matchups: ReadonlyMap<number, unknown>;
 }
 
@@ -63,6 +70,47 @@ function parseMatchups(raw: unknown, week: number): MatchupEntry[] {
         ],
   );
 }
+
+const bracketList = lenientArray(SleeperBracketMatch).catch([]);
+
+function feedOf(ref: SleeperBracketMatch['t1_from']): BracketFeed | null {
+  if (ref?.w !== undefined && ref.w !== null) return { kind: 'winnerOf', match: ref.w };
+  if (ref?.l !== undefined && ref.l !== null) return { kind: 'loserOf', match: ref.l };
+  return null;
+}
+
+function slotOf(
+  team: SleeperBracketMatch['t1'],
+  from: SleeperBracketMatch['t1_from'],
+): BracketSlot {
+  const feed = feedOf(from) ?? (typeof team === 'object' ? feedOf(team) : null);
+  if (typeof team === 'number') {
+    return feed
+      ? { kind: 'team', teamId: String(team), from: feed }
+      : { kind: 'team', teamId: String(team) };
+  }
+  return feed ?? { kind: 'tbd' };
+}
+
+function adaptBracket(raw: unknown): BracketMatch[] {
+  return bracketList
+    .parse(raw)
+    .sort((a, b) => a.r - b.r || a.m - b.m)
+    .map((m) => ({
+      round: m.r,
+      match: m.m,
+      placement: m.p ?? null,
+      slots: [slotOf(m.t1, m.t1_from), slotOf(m.t2, m.t2_from)],
+      winner: m.w == null ? null : String(m.w),
+      loser: m.l == null ? null : String(m.l),
+    }));
+}
+
+const roundTypes = [
+  PlayoffRoundType.OneWeek,
+  PlayoffRoundType.TwoWeekFinal,
+  PlayoffRoundType.TwoWeekRounds,
+] as const;
 
 export function adaptSleeper(raw: SleeperRaw): League {
   const league = parse(SleeperLeague, raw.league, 'Sleeper league');
@@ -184,6 +232,10 @@ export function adaptSleeper(raw: SleeperRaw): League {
     rosterPositions: league.roster_positions ?? [],
     lineups,
     rosters: rosterLineups,
+    brackets: {
+      winners: adaptBracket(raw.winnersBracket ?? []),
+      consolation: adaptBracket(raw.losersBracket ?? []),
+    },
     complete: league.status === 'complete',
     firstWeek,
     lastRegularWeek,
@@ -192,6 +244,7 @@ export function adaptSleeper(raw: SleeperRaw): League {
       teams: playoffTeams,
       byes: byesFor(playoffTeams),
       divisionWinnersFirst: divisions.length > 1,
+      roundType: roundTypes[settings.playoff_round_type ?? 0] ?? PlayoffRoundType.OneWeek,
     },
     headToHead: HeadToHeadRule.None,
     medianGame: settings.league_average_match === 1,

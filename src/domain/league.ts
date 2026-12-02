@@ -35,10 +35,18 @@ export interface Division {
   readonly name: string;
 }
 
+export const PlayoffRoundType = {
+  OneWeek: 'oneWeek',
+  TwoWeekFinal: 'twoWeekFinal',
+  TwoWeekRounds: 'twoWeekRounds',
+} as const;
+export type PlayoffRoundType = (typeof PlayoffRoundType)[keyof typeof PlayoffRoundType];
+
 export interface PlayoffFormat {
   readonly teams: number;
   readonly byes: number;
   readonly divisionWinnersFirst: boolean;
+  readonly roundType: PlayoffRoundType;
 }
 
 export interface LineupPlayer {
@@ -65,6 +73,31 @@ export interface RosterLineup {
 
 export const EMPTY_SLOT = '0';
 
+export interface BracketFeed {
+  readonly kind: 'winnerOf' | 'loserOf';
+  readonly match: number;
+}
+
+export type BracketSlot =
+  | { readonly kind: 'team'; readonly teamId: TeamId; readonly from?: BracketFeed }
+  | { readonly kind: 'winnerOf'; readonly match: number }
+  | { readonly kind: 'loserOf'; readonly match: number }
+  | { readonly kind: 'tbd' };
+
+export interface BracketMatch {
+  readonly round: number;
+  readonly match: number;
+  readonly placement: number | null;
+  readonly slots: readonly [BracketSlot, BracketSlot];
+  readonly winner: TeamId | null;
+  readonly loser: TeamId | null;
+}
+
+export interface Brackets {
+  readonly winners: readonly BracketMatch[];
+  readonly consolation: readonly BracketMatch[];
+}
+
 export interface LiveScore {
   readonly homePoints: number;
   readonly awayPoints: number;
@@ -86,6 +119,7 @@ export interface League {
   readonly rosterPositions: readonly string[];
   readonly lineups: readonly Lineup[];
   readonly rosters: readonly RosterLineup[];
+  readonly brackets: Brackets;
   readonly complete: boolean;
   readonly firstWeek: number;
   readonly lastRegularWeek: number;

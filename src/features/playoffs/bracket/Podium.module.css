@@ -1,0 +1,23 @@
+.podium {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px var(--gutter);
+  border-right: 1px solid var(--border);
+}
+
+.label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.champion {
+  font-size: 15px;
+  font-weight: 600;
+}
