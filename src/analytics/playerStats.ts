@@ -12,17 +12,14 @@ export interface PlayerStats {
   readonly ranked: number;
 }
 
-interface Totals {
+export interface SeasonTotals {
   games: number;
   total: number;
   best: number;
 }
 
-export function playerStats(
-  league: League,
-  players: PlayerDirectory,
-): ReadonlyMap<string, PlayerStats> {
-  const totals = new Map<string, Totals>();
+export function seasonTotals(league: League): Map<string, SeasonTotals> {
+  const totals = new Map<string, SeasonTotals>();
   for (const lineup of league.lineups) {
     for (const p of [...lineup.starters, ...lineup.bench]) {
       if (p.points === 0) continue;
@@ -33,6 +30,14 @@ export function playerStats(
       totals.set(p.playerId, entry);
     }
   }
+  return totals;
+}
+
+export function playerStats(
+  league: League,
+  players: PlayerDirectory,
+): ReadonlyMap<string, PlayerStats> {
+  const totals = seasonTotals(league);
 
   const byPosition = new Map<string, string[]>();
   for (const id of totals.keys()) {

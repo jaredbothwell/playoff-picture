@@ -2,7 +2,7 @@ import { EMPTY_SLOT, type League, type Lineup, type LineupPlayer } from '../doma
 import type { PlayerDirectory } from '../domain/player';
 import { maximizeAssignment } from './assignment';
 
-const FLEX_SLOTS: Readonly<Record<string, readonly string[]>> = {
+export const FLEX_SLOTS: Readonly<Record<string, readonly string[]>> = {
   QB: ['QB'],
   RB: ['RB'],
   WR: ['WR'],

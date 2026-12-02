@@ -1,0 +1,27 @@
+.qb {
+  --tone: #e5484d;
+}
+
+.rb {
+  --tone: #30a46c;
+}
+
+.wr {
+  --tone: #3e63dd;
+}
+
+.te {
+  --tone: #f5a524;
+}
+
+.k {
+  --tone: #a855f7;
+}
+
+.def {
+  --tone: #8b8d98;
+}
+
+.other {
+  --tone: #6b7280;
+}

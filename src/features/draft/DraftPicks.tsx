@@ -1,0 +1,157 @@
+import { useMemo, useState } from 'react';
+import { PickVerdict, type DraftAnalysis } from '../../analytics/draft';
+import type { Draft } from '../../domain/draft';
+import { Badge } from '../../ui/Badge';
+import { BadgeTone } from '../../ui/badgeTone';
+import { Dropdown } from '../../ui/Dropdown';
+import type { DisplayTeam } from '../../ui/names';
+import { positionTone } from '../../ui/position';
+import { Segmented } from '../../ui/Segmented';
+import { TeamCell } from '../../ui/TeamCell';
+import { TeamCellLayout } from '../../ui/teamCellLayout';
+import text from '../../ui/text.module.css';
+import type { WrapTeam } from '../../ui/wrapTeam';
+import styles from './DraftPicks.module.css';
+
+interface Props {
+  readonly draft: Draft;
+  readonly analysis: DraftAnalysis;
+  readonly teams: ReadonlyMap<string, DisplayTeam>;
+  readonly myTeamId: string | null;
+  readonly wrapTeam: WrapTeam;
+}
+
+const ALL = 'all';
+type Filter = typeof ALL | PickVerdict;
+
+const filterOptions: readonly { value: Filter; label: string }[] = [
+  { value: ALL, label: 'All' },
+  { value: PickVerdict.Steal, label: 'Steals' },
+  { value: PickVerdict.Reach, label: 'Reaches' },
+  { value: PickVerdict.Keeper, label: 'Keepers' },
+];
+
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}`;
+
+function Verdict({ verdict }: { readonly verdict: PickVerdict }) {
+  if (verdict === PickVerdict.Steal) return <Badge tone={BadgeTone.Good}>Steal</Badge>;
+  if (verdict === PickVerdict.Reach) return <Badge tone={BadgeTone.Warn}>Reach</Badge>;
+  if (verdict === PickVerdict.Keeper) return <Badge tone={BadgeTone.Neutral}>Keeper</Badge>;
+  return null;
+}
+
+export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props) {
+  const [filter, setFilter] = useState<Filter>(ALL);
+  const [teamId, setTeamId] = useState<string>(ALL);
+  const teamOptions = [
+    { value: ALL, label: 'All teams' },
+    ...draft.slotTeams.flatMap((id) =>
+      id ? [{ value: id, label: teams.get(id)?.name ?? `Team ${id}` }] : [],
+    ),
+  ];
+  const rows = useMemo(
+    () =>
+      draft.picks.filter((p) => {
+        if (teamId !== ALL && p.teamId !== teamId) return false;
+        if (filter === ALL) return true;
+        return analysis.picks.get(p.pickNo)?.verdict === filter;
+      }),
+    [draft.picks, analysis, filter, teamId],
+  );
+
+  if (draft.picks.length === 0) {
+    return <p className={`${text.muted} ${text.empty}`}>No picks have been made yet.</p>;
+  }
+
+  return (
+    <div>
+      <div className={styles.toolbar}>
+        {analysis.ready && (
+          <Segmented
+            label="Pick type"
+            options={filterOptions}
+            value={filter}
+            onChange={setFilter}
+          />
+        )}
+        <div className={styles.team}>
+          <Dropdown label="Team" value={teamId} options={teamOptions} onChange={setTeamId} />
+        </div>
+      </div>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th>Pick</th>
+            <th>Player</th>
+            <th>Team</th>
+            <th className={styles.num}>Points</th>
+            {analysis.ready && (
+              <>
+                <th className={styles.num}>Finish</th>
+                <th className={styles.num}>Value</th>
+                <th />
+              </>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((p) => {
+            const graded = analysis.picks.get(p.pickNo);
+            return (
+              <tr key={p.pickNo}>
+                <td>
+                  <div className={styles.pick}>
+                    <span className={styles.overall}>{p.pickNo}</span>
+                    <span className={styles.round}>
+                      {p.round}.{String(p.slot).padStart(2, '0')}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <div className={styles.player}>
+                    <span className={`${styles.pos} ${positionTone(p.position)}`}>
+                      {p.position}
+                    </span>
+                    <span className={styles.names}>
+                      <span className={styles.name}>{p.name}</span>
+                      {p.nflTeam && <span className={styles.meta}>{p.nflTeam}</span>}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  {wrapTeam(
+                    p.teamId,
+                    <TeamCell
+                      team={teams.get(p.teamId)}
+                      layout={TeamCellLayout.Wide}
+                      mine={p.teamId === myTeamId}
+                    />,
+                  )}
+                </td>
+                <td className={styles.num}>{graded ? graded.points.toFixed(1) : '–'}</td>
+                {analysis.ready && (
+                  <>
+                    <td className={styles.num}>{graded?.finish ?? '–'}</td>
+                    <td
+                      className={`${styles.num} ${
+                        graded && graded.value >= 0 ? styles.up : styles.down
+                      }`}
+                    >
+                      {graded && graded.verdict !== PickVerdict.Keeper ? signed(graded.value) : '–'}
+                    </td>
+                    <td className={styles.verdict}>
+                      {graded && <Verdict verdict={graded.verdict} />}
+                    </td>
+                  </>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {rows.length === 0 && (
+        <p className={`${text.muted} ${text.empty}`}>No picks match these filters.</p>
+      )}
+    </div>
+  );
+}

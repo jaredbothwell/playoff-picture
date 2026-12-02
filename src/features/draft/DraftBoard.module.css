@@ -1,0 +1,171 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chip {
+  padding: 1px 8px;
+  border-left: 3px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.key {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.mark {
+  font-size: 9px;
+}
+
+.steal {
+  color: var(--bye);
+}
+
+.reach {
+  color: var(--danger);
+}
+
+.keeper {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+.scroller {
+  padding: 0 0 var(--gutter);
+  overflow-x: auto;
+}
+
+.grid {
+  display: grid;
+  gap: 6px;
+  min-width: min-content;
+  padding: 16px var(--gutter) 0;
+}
+
+.row {
+  display: contents;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.corner {
+  left: 0;
+  z-index: 3;
+}
+
+.slotLabel {
+  color: var(--muted);
+}
+
+.round {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 84px;
+  min-width: 0;
+  padding: 8px 10px 9px;
+  border-left: 3px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, var(--bg));
+}
+
+.cell:hover {
+  background: color-mix(in srgb, var(--tone) 22%, var(--bg));
+}
+
+.top {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.number {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.top .keeper,
+.top .mark {
+  margin-left: auto;
+}
+
+.top .keeper + .mark {
+  margin-left: 0;
+}
+
+.player {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.via {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.empty {
+  justify-content: space-between;
+  border-left: 3px solid transparent;
+  background: var(--surface-2);
+}
+
+.moved {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.owner {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mine {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
