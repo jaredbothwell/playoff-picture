@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { BracketMatch, Game, League } from '../domain/league';
 import { sleeperFixture } from '../test/leagues';
-import { bracketRounds, biggestLoser, detectConsolationMode, podium } from './bracket';
+import {
+  bracketRounds,
+  biggestLoser,
+  detectConsolationMode,
+  podium,
+  resolveConsolationMode,
+} from './bracket';
 
 const team = (teamId: string) => ({ kind: 'team', teamId }) as const;
 
@@ -148,6 +154,34 @@ describe('consolation and toilet bowl brackets', () => {
   it('cannot tell before any consolation game has been played', () => {
     const none = { ...league([]), brackets: { winners: [], consolation: lowerAdvances } };
     expect(detectConsolationMode(none)).toBeNull();
+  });
+});
+
+describe('resolveConsolationMode', () => {
+  const lowerAdvances: BracketMatch[] = [
+    { round: 1, match: 1, placement: 1, slots: [team('5'), team('6')], winner: '5', loser: '6' },
+  ];
+  const withSetting = (mode: 'consolation' | 'toiletBowl' | null, games: Game[]): League => {
+    const base = league(games);
+    return {
+      ...base,
+      playoff: { ...base.playoff, consolationMode: mode },
+      brackets: { winners: [], consolation: lowerAdvances },
+    };
+  };
+
+  it('uses the league’s own setting when no consolation game has been played', () => {
+    expect(resolveConsolationMode(withSetting('toiletBowl', []))).toBe('toiletBowl');
+    expect(resolveConsolationMode(withSetting('consolation', []))).toBe('consolation');
+  });
+
+  it('trusts what actually happened over the setting', () => {
+    const played = [game(15, '5', '6', 90, 130)];
+    expect(resolveConsolationMode(withSetting('consolation', played))).toBe('toiletBowl');
+  });
+
+  it('defaults to a standard consolation bracket when nothing is known', () => {
+    expect(resolveConsolationMode(withSetting(null, []))).toBe('consolation');
   });
 });
 

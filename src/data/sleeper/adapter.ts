@@ -3,6 +3,7 @@ import {
   HeadToHeadRule,
   UNCLAIMED_OWNER,
   type BracketFeed,
+  ConsolationMode,
   type BracketMatch,
   type BracketSlot,
   type Game,
@@ -245,6 +246,12 @@ export function adaptSleeper(raw: SleeperRaw): League {
       byes: byesFor(playoffTeams),
       divisionWinnersFirst: divisions.length > 1,
       roundType: roundTypes[settings.playoff_round_type ?? 0] ?? PlayoffRoundType.OneWeek,
+      consolationMode:
+        settings.playoff_type === 0
+          ? ConsolationMode.ToiletBowl
+          : settings.playoff_type === 1
+            ? ConsolationMode.Consolation
+            : null,
     },
     headToHead: HeadToHeadRule.None,
     medianGame: settings.league_average_match === 1,

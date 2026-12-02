@@ -210,6 +210,19 @@ describe('playoff bracket data', () => {
     expect(adaptSleeper({ ...raw(), league: withType(2) }).playoff.roundType).toBe('twoWeekRounds');
   });
 
+  it('reads the consolation format from the league’s playoff type', () => {
+    const withType = (type: number | null) => ({
+      ...fixture.league,
+      settings: { ...fixture.league.settings, playoff_type: type },
+    });
+    const mode = (type: number | null) =>
+      adaptSleeper({ ...raw(), league: withType(type) }).playoff.consolationMode;
+    expect(mode(0)).toBe('toiletBowl');
+    expect(mode(1)).toBe('consolation');
+    expect(mode(null)).toBeNull();
+    expect(mode(7)).toBeNull();
+  });
+
   it('loads the bracket through the provider and keeps it in the cache for finished seasons', async () => {
     stubFetch('complete');
     const provider = createSleeperProvider(memoryStore());

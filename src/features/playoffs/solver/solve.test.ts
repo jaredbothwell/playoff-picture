@@ -22,6 +22,7 @@ describe('sleeper fixture', () => {
       byes: 2,
       divisionWinnersFirst: false,
       roundType: 'oneWeek',
+      consolationMode: 'toiletBowl',
     });
   });
 

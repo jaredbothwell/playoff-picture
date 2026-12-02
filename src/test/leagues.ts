@@ -77,6 +77,7 @@ export function randomLeague(seed: number, teams: number, weeks: number, played:
       byes: 0,
       divisionWinnersFirst: false,
       roundType: 'oneWeek',
+      consolationMode: null,
     },
     headToHead: HeadToHeadRule.None,
     medianGame: false,

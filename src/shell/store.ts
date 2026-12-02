@@ -1,10 +1,8 @@
 import { create } from 'zustand';
 import { loadLeague, loadSeasons } from '../data/seasons';
 import type { League, LeagueSeason } from '../domain/league';
-import type { ConsolationMode } from '../analytics/bracket';
 import { NameMode } from '../ui/names';
 import {
-  loadConsolationModes,
   loadLegacyTeams,
   loadMyOwners,
   loadNameMode,
@@ -12,7 +10,6 @@ import {
   loadSidebarCollapsed,
   loadThemeMode,
   saveLastLeague,
-  saveConsolationModes,
   saveMyOwners,
   saveNameMode,
   saveSavedLeagues,
@@ -31,7 +28,6 @@ export interface AddedLeague {
 interface ShellState {
   readonly themeMode: ThemeMode;
   readonly sidebarCollapsed: boolean;
-  readonly consolationModes: Readonly<Record<string, ConsolationMode>>;
   readonly nameMode: NameMode;
   readonly savedLeagues: readonly SavedLeague[];
   readonly myOwners: Readonly<Record<string, string>>;
@@ -41,7 +37,6 @@ interface ShellState {
 export const useShell = create<ShellState>(() => ({
   themeMode: loadThemeMode(),
   sidebarCollapsed: loadSidebarCollapsed(),
-  consolationModes: loadConsolationModes(),
   nameMode: loadNameMode(),
   savedLeagues: loadSavedLeagues(),
   myOwners: loadMyOwners(),
@@ -64,12 +59,6 @@ export const shellActions = {
   setSidebarCollapsed(sidebarCollapsed: boolean): void {
     useShell.setState({ sidebarCollapsed });
     saveSidebarCollapsed(sidebarCollapsed);
-  },
-
-  setConsolationMode(leagueId: string, mode: ConsolationMode): void {
-    const consolationModes = { ...useShell.getState().consolationModes, [leagueId]: mode };
-    useShell.setState({ consolationModes });
-    saveConsolationModes(consolationModes);
   },
 
   setNameMode(nameMode: NameMode): void {

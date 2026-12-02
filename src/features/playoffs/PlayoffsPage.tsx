@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { ConsolationMode, detectConsolationMode } from '../../analytics/bracket';
-import { shellActions, useShell } from '../../shell/store';
+import { resolveConsolationMode } from '../../analytics/bracket';
 import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useSeason } from '../../shell/useSeason';
 import { useTeamLink } from '../../shell/useTeamLink';
@@ -10,12 +9,10 @@ import { playoffsActions, usePlayoffs } from './store';
 import { Toolbar } from './Toolbar';
 
 export function PlayoffsPage() {
-  const { leagueId, league, teams, myTeamId, focusTeamId, setFocus } = useSeason();
+  const { league, teams, myTeamId, focusTeamId, setFocus } = useSeason();
   const wrapTeam = useTeamLink();
   const matchupLink = useMatchupLink();
-  const savedMode = useShell((s) => s.consolationModes[leagueId]);
-  const detectedMode = useMemo(() => detectConsolationMode(league), [league]);
-  const consolationMode = savedMode ?? detectedMode ?? ConsolationMode.Consolation;
+  const consolationMode = useMemo(() => resolveConsolationMode(league), [league]);
   const syncedLeague = usePlayoffs((s) => s.league);
   const settings = usePlayoffs((s) => s.settings);
   const scenario = usePlayoffs((s) => s.scenario);
@@ -58,7 +55,6 @@ export function PlayoffsPage() {
         wrapTeam={wrapTeam}
         matchupLink={matchupLink}
         consolationMode={consolationMode}
-        onConsolationMode={(mode) => shellActions.setConsolationMode(leagueId, mode)}
       />
     </>
   );

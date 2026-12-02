@@ -42,11 +42,15 @@ export const PlayoffRoundType = {
 } as const;
 export type PlayoffRoundType = (typeof PlayoffRoundType)[keyof typeof PlayoffRoundType];
 
+export const ConsolationMode = { Consolation: 'consolation', ToiletBowl: 'toiletBowl' } as const;
+export type ConsolationMode = (typeof ConsolationMode)[keyof typeof ConsolationMode];
+
 export interface PlayoffFormat {
   readonly teams: number;
   readonly byes: number;
   readonly divisionWinnersFirst: boolean;
   readonly roundType: PlayoffRoundType;
+  readonly consolationMode: ConsolationMode | null;
 }
 
 export interface LineupPlayer {

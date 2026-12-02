@@ -3,7 +3,6 @@ import { biggestLoser, bracketRounds, ConsolationMode, podium } from '../../anal
 import type { League } from '../../domain/league';
 import { Section, SectionBody } from '../../ui/Section';
 import type { DisplayTeam } from '../../ui/names';
-import { Segmented } from '../../ui/Segmented';
 import type { MatchupLink, WrapTeam } from '../../ui/wrapTeam';
 import text from '../../ui/text.module.css';
 import { BiggestGames } from './BiggestGames';
@@ -41,13 +40,7 @@ interface Props {
   readonly wrapTeam: WrapTeam;
   readonly matchupLink: MatchupLink;
   readonly consolationMode: ConsolationMode;
-  readonly onConsolationMode: (mode: ConsolationMode) => void;
 }
-
-const consolationModes: readonly { value: ConsolationMode; label: string }[] = [
-  { value: ConsolationMode.Consolation, label: 'Consolation' },
-  { value: ConsolationMode.ToiletBowl, label: 'Toilet bowl' },
-];
 
 export const PlayoffsView = memo(function PlayoffsView(props: Props) {
   const { league, teams, scenario, settings, result, focusTeamId, myTeamId } = props;
@@ -120,17 +113,7 @@ export const PlayoffsView = memo(function PlayoffsView(props: Props) {
             </Section>
           )}
           {consolationRounds.length > 0 && (
-            <Section
-              title={toiletBowl ? 'Toilet bowl' : 'Consolation bracket'}
-              actions={
-                <Segmented
-                  label="Consolation format"
-                  options={consolationModes}
-                  value={props.consolationMode}
-                  onChange={props.onConsolationMode}
-                />
-              }
-            >
+            <Section title={toiletBowl ? 'Toilet bowl' : 'Consolation bracket'}>
               {toiletBowl && (
                 <Podium
                   places={[

@@ -27,6 +27,7 @@ export const SleeperLeague = z.looseObject({
     divisions: optionalNumber,
     league_average_match: optionalNumber,
     playoff_round_type: optionalNumber,
+    playoff_type: optionalNumber,
   }),
   roster_positions: z.array(z.string()).nullish(),
 });

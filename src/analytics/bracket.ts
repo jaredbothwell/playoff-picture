@@ -1,8 +1,7 @@
 import type { BracketMatch, BracketSlot, League } from '../domain/league';
-import { PlayoffRoundType } from '../domain/league';
+import { ConsolationMode, PlayoffRoundType } from '../domain/league';
 
-export const ConsolationMode = { Consolation: 'consolation', ToiletBowl: 'toiletBowl' } as const;
-export type ConsolationMode = (typeof ConsolationMode)[keyof typeof ConsolationMode];
+export { ConsolationMode } from '../domain/league';
 
 export type BracketSide =
   | { readonly kind: 'team'; readonly teamId: string; readonly points: number | null }
@@ -194,4 +193,10 @@ export function detectConsolationMode(league: League): ConsolationMode | null {
 export function biggestLoser(rounds: readonly BracketRound[]): string | null {
   const last = rounds[rounds.length - 1];
   return last?.matches.find((m) => m.placement === 1)?.winnerId ?? null;
+}
+
+export function resolveConsolationMode(league: League): ConsolationMode {
+  return (
+    detectConsolationMode(league) ?? league.playoff.consolationMode ?? ConsolationMode.Consolation
+  );
 }
