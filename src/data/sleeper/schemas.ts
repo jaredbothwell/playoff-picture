@@ -27,6 +27,7 @@ export const SleeperLeague = z.looseObject({
     divisions: optionalNumber,
     league_average_match: optionalNumber,
   }),
+  roster_positions: z.array(z.string()).nullish(),
 });
 export type SleeperLeague = z.output<typeof SleeperLeague>;
 
@@ -39,6 +40,10 @@ export const SleeperRoster = z.looseObject({
   roster_id: z.number(),
   owner_id: text,
   settings: z.looseObject({ division: optionalNumber }).nullish(),
+  starters: z.array(z.string()).nullish(),
+  players: z.array(z.string()).nullish(),
+  reserve: z.array(z.string()).nullish(),
+  taxi: z.array(z.string()).nullish(),
 });
 
 export const SleeperUser = z.looseObject({
@@ -53,6 +58,10 @@ export const SleeperMatchup = z.looseObject({
   matchup_id: optionalNumber,
   points: optionalNumber,
   custom_points: optionalNumber,
+  starters: z.array(z.string()).nullish(),
+  players: z.array(z.string()).nullish(),
+  players_points: z.record(z.string(), z.number().nullable()).nullish(),
+  starters_points: z.array(z.number().nullable()).nullish(),
 });
 
 export const SleeperRosters = z.array(SleeperRoster);

@@ -7,6 +7,7 @@ const paths = {
   overview: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   teams: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 11a2.5 2.5 0 100-5M17 14a5 5 0 014 6',
   h2h: 'M7 7h11l-3-3M17 17H6l3 3',
+  lineups: 'M4 6h16M4 12h10M4 18h13M18 12l2 2 3-4',
   power: 'M5 20V11M12 20V4M19 20v-6',
   scoreboard: 'M4 5h16v14H4zM12 5v14M4 12h16',
   schedule: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4',

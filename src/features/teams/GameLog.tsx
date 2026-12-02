@@ -3,7 +3,7 @@ import type { WeeklyPoint } from '../../analytics/teamSeason';
 import { ordinal, pct } from '../../ui/format';
 import type { DisplayTeam } from '../../ui/names';
 import { TeamCell } from '../../ui/TeamCell';
-import type { WrapTeam } from '../../ui/wrapTeam';
+import { noMatchupLink, type MatchupLink, type WrapTeam } from '../../ui/wrapTeam';
 import styles from './GameLog.module.css';
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
   readonly weekly: readonly WeeklyPoint[];
   readonly teams: ReadonlyMap<string, DisplayTeam>;
   readonly wrapTeam: WrapTeam;
+  readonly matchupLink?: MatchupLink;
 }
 
 const resultClass: Readonly<Record<GameResult, string>> = {
@@ -19,7 +20,7 @@ const resultClass: Readonly<Record<GameResult, string>> = {
   [GameResult.Tie]: styles.tie ?? '',
 };
 
-export function GameLog({ games, weekly, teams, wrapTeam }: Props) {
+export function GameLog({ games, weekly, teams, wrapTeam, matchupLink = noMatchupLink }: Props) {
   const byWeek = new Map(weekly.map((w) => [w.week, w]));
   return (
     <div className={styles.wrap}>
@@ -40,7 +41,7 @@ export function GameLog({ games, weekly, teams, wrapTeam }: Props) {
             const played = g.points !== null && g.opponentPoints !== null;
             return (
               <tr key={g.gameId} className={played ? undefined : styles.upcoming}>
-                <td>{g.week}</td>
+                <td>{matchupLink(g.gameId, `Week ${g.week} ›`, styles.weekLink)}</td>
                 <td>{wrapTeam(g.opponentId, <TeamCell team={teams.get(g.opponentId)} />)}</td>
                 <td className={g.result ? resultClass[g.result] : undefined}>
                   {g.result ??

@@ -67,6 +67,10 @@
   border-bottom: 0;
 }
 
+.table .teamCol {
+  width: 100%;
+}
+
 .table .num {
   text-align: right;
 }

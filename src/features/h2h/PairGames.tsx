@@ -3,7 +3,7 @@ import { GameResult } from '../../analytics/matrix';
 import type { DisplayTeam } from '../../ui/names';
 import { TeamCell } from '../../ui/TeamCell';
 import text from '../../ui/text.module.css';
-import { noWrap, type WrapTeam } from '../../ui/wrapTeam';
+import { noMatchupLink, noWrap, type MatchupLink, type WrapTeam } from '../../ui/wrapTeam';
 import styles from './PairGames.module.css';
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
   readonly records: ReadonlyMap<string, PairRecord>;
   readonly teams: ReadonlyMap<string, DisplayTeam>;
   readonly wrapTeam?: WrapTeam;
+  readonly matchupLink?: MatchupLink;
 }
 
 const resultClass: Readonly<Record<GameResult, string>> = {
@@ -29,7 +30,14 @@ const verdict: Readonly<Record<GameResult, string>> = {
 const tally = (r: PairRecord) =>
   r.ties > 0 ? `${r.wins}-${r.losses}-${r.ties}` : `${r.wins}-${r.losses}`;
 
-export function PairGames({ a, b, records, teams, wrapTeam = noWrap }: Props) {
+export function PairGames({
+  a,
+  b,
+  records,
+  teams,
+  wrapTeam = noWrap,
+  matchupLink = noMatchupLink,
+}: Props) {
   const record = pairRecord(records, a, b);
   const nameA = teams.get(a)?.name ?? a;
   return (
@@ -37,7 +45,9 @@ export function PairGames({ a, b, records, teams, wrapTeam = noWrap }: Props) {
       <div className={styles.head}>
         <div className={styles.side}>{wrapTeam(a, <TeamCell team={teams.get(a)} size={28} />)}</div>
         <div className={styles.score}>{tally(record)}</div>
-        <div className={styles.side}>{wrapTeam(b, <TeamCell team={teams.get(b)} size={28} />)}</div>
+        <div className={styles.side}>
+          {wrapTeam(b, <TeamCell team={teams.get(b)} size={28} mirror />)}
+        </div>
       </div>
       {record.games.length === 0 ? (
         <p className={`${text.muted} ${styles.empty}`}>
@@ -54,6 +64,7 @@ export function PairGames({ a, b, records, teams, wrapTeam = noWrap }: Props) {
                 <th>Result for {nameA}</th>
                 <th className={styles.num}>Score</th>
                 <th className={styles.num}>Margin</th>
+                <th className={styles.num}>Lineups</th>
               </tr>
             </thead>
             <tbody>
@@ -68,6 +79,7 @@ export function PairGames({ a, b, records, teams, wrapTeam = noWrap }: Props) {
                     {g.points.toFixed(2)}–{g.opponentPoints.toFixed(2)}
                   </td>
                   <td className={styles.num}>{Math.abs(g.points - g.opponentPoints).toFixed(2)}</td>
+                  <td className={styles.num}>{matchupLink(g.gameId, 'View ›', styles.view)}</td>
                 </tr>
               ))}
             </tbody>

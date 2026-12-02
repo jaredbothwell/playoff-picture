@@ -4,6 +4,7 @@
 }
 
 .row {
+  position: relative;
   display: grid;
   grid-template-areas: 'home homeScore dash awayScore away foot';
   grid-template-columns: minmax(0, 1fr) 72px 16px 72px minmax(0, 1fr) 100px;
@@ -24,6 +25,30 @@
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+.row:hover {
+  background: var(--surface-2);
+}
+
+.mine:hover {
+  background: var(--accent-soft);
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+}
+
+.home,
+.away {
+  pointer-events: none;
+}
+
+.home a,
+.away a {
+  position: relative;
+  pointer-events: auto;
+}
+
 .home {
   grid-area: home;
   min-width: 0;
@@ -32,6 +57,13 @@
 .away {
   grid-area: away;
   min-width: 0;
+}
+
+@media (width > 640px) {
+  .away {
+    display: flex;
+    justify-content: flex-end;
+  }
 }
 
 .score {

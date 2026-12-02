@@ -1,5 +1,5 @@
 import { GameResult, type MatrixCell, type SeasonMatrix as Matrix } from '../../analytics/matrix';
-import type { WrapTeam } from '../../ui/wrapTeam';
+import type { MatchupLink, WrapTeam } from '../../ui/wrapTeam';
 import { pct } from '../../ui/format';
 import type { DisplayTeam } from '../../ui/names';
 import { TeamAvatar } from '../../ui/TeamAvatar';
@@ -13,6 +13,7 @@ interface Props {
   readonly myTeamId: string | null;
   readonly currentWeek: number;
   readonly wrapTeam: WrapTeam;
+  readonly matchupLink: MatchupLink;
 }
 
 const resultClass: Readonly<Record<GameResult, string>> = {
@@ -49,7 +50,15 @@ function Cell({
   );
 }
 
-export function SeasonMatrix({ matrix, order, teams, myTeamId, currentWeek, wrapTeam }: Props) {
+export function SeasonMatrix({
+  matrix,
+  order,
+  teams,
+  myTeamId,
+  currentWeek,
+  wrapTeam,
+  matchupLink,
+}: Props) {
   const rows = new Map(matrix.rows.map((r) => [r.teamId, r]));
   return (
     <div className={styles.wrap}>
@@ -82,7 +91,11 @@ export function SeasonMatrix({ matrix, order, teams, myTeamId, currentWeek, wrap
                       key={matrix.weeks[i]}
                       className={cell.result ? resultClass[cell.result] : styles.upcoming}
                     >
-                      <Cell cell={cell} teams={teams} />
+                      {matchupLink(
+                        cell.gameId,
+                        <Cell cell={cell} teams={teams} />,
+                        styles.cellLink,
+                      )}
                     </td>
                   ) : (
                     <td key={matrix.weeks[i]} className={styles.bye}>

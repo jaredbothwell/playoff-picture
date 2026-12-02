@@ -41,6 +41,30 @@ export interface PlayoffFormat {
   readonly divisionWinnersFirst: boolean;
 }
 
+export interface LineupPlayer {
+  readonly playerId: string;
+  readonly points: number;
+}
+
+export interface Lineup {
+  readonly week: number;
+  readonly teamId: TeamId;
+  readonly starters: readonly LineupPlayer[];
+  readonly bench: readonly LineupPlayer[];
+  readonly reserve?: readonly LineupPlayer[];
+  readonly taxi?: readonly LineupPlayer[];
+}
+
+export interface RosterLineup {
+  readonly teamId: TeamId;
+  readonly starters: readonly string[];
+  readonly bench: readonly string[];
+  readonly reserve: readonly string[];
+  readonly taxi: readonly string[];
+}
+
+export const EMPTY_SLOT = '0';
+
 export interface LiveScore {
   readonly homePoints: number;
   readonly awayPoints: number;
@@ -59,6 +83,9 @@ export interface League {
   readonly teams: readonly Team[];
   readonly games: readonly Game[];
   readonly postseasonGames: readonly Game[];
+  readonly rosterPositions: readonly string[];
+  readonly lineups: readonly Lineup[];
+  readonly rosters: readonly RosterLineup[];
   readonly complete: boolean;
   readonly firstWeek: number;
   readonly lastRegularWeek: number;

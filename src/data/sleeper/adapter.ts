@@ -4,12 +4,16 @@ import {
   UNCLAIMED_OWNER,
   type Game,
   type League,
+  type Lineup,
+  type RosterLineup,
   type Team,
 } from '../../domain/league';
+import type { z } from 'zod';
 import { parse } from '../validate';
 import {
   metadataText,
   SleeperLeague,
+  SleeperMatchup,
   SleeperMatchups,
   SleeperRosters,
   SleeperUsers,
@@ -26,6 +30,23 @@ interface MatchupEntry {
   readonly rosterId: number;
   readonly matchupId: number;
   readonly points: number;
+  readonly lineup: Omit<Lineup, 'week' | 'teamId'> | null;
+}
+
+function lineupOf(entry: z.output<typeof SleeperMatchup>): MatchupEntry['lineup'] {
+  const { starters, players, players_points: pointsById, starters_points: startersPoints } = entry;
+  if (!starters || !pointsById) return null;
+  const starterIds = new Set(starters);
+  const bench = (players ?? Object.keys(pointsById))
+    .filter((id) => !starterIds.has(id))
+    .map((id) => ({ playerId: id, points: pointsById[id] ?? 0 }));
+  return {
+    starters: starters.map((id, i) => ({
+      playerId: id,
+      points: pointsById[id] ?? startersPoints?.[i] ?? 0,
+    })),
+    bench,
+  };
 }
 
 function parseMatchups(raw: unknown, week: number): MatchupEntry[] {
@@ -37,6 +58,7 @@ function parseMatchups(raw: unknown, week: number): MatchupEntry[] {
             rosterId: entry.roster_id,
             matchupId: entry.matchup_id,
             points: entry.custom_points ?? entry.points ?? 0,
+            lineup: lineupOf(entry),
           },
         ],
   );
@@ -71,9 +93,18 @@ export function adaptSleeper(raw: SleeperRaw): League {
   const liveScores: Record<string, { homePoints: number; awayPoints: number }> = {};
   const liveWeekNumber = lastFinalWeek + 1;
 
+  const parsedWeeks = new Map<number, MatchupEntry[]>();
+  const entriesOf = (week: number): MatchupEntry[] => {
+    const cached = parsedWeeks.get(week);
+    if (cached) return cached;
+    const parsed = parseMatchups(raw.matchups.get(week) ?? [], week);
+    parsedWeeks.set(week, parsed);
+    return parsed;
+  };
+
   const gamesForWeek = (week: number, isFinal: boolean): Game[] => {
     const byMatchup = new Map<number, MatchupEntry[]>();
-    for (const entry of parseMatchups(raw.matchups.get(week) ?? [], week)) {
+    for (const entry of entriesOf(week)) {
       const list = byMatchup.get(entry.matchupId) ?? [];
       list.push(entry);
       byMatchup.set(entry.matchupId, list);
@@ -110,6 +141,32 @@ export function adaptSleeper(raw: SleeperRaw): League {
     .sort((a, b) => a - b)
     .flatMap((week) => gamesForWeek(week, week <= lastScored));
 
+  const liveWeek =
+    liveWeekNumber <= lastRegularWeek &&
+    Object.values(liveScores).some((s) => s.homePoints > 0 || s.awayPoints > 0)
+      ? { week: liveWeekNumber, scores: liveScores }
+      : null;
+  const lineups: Lineup[] = [...raw.matchups.keys()]
+    .filter((week) => week >= firstWeek && (week <= lastScored || week === liveWeek?.week))
+    .sort((a, b) => a - b)
+    .flatMap((week) =>
+      entriesOf(week).flatMap((entry) =>
+        entry.lineup ? [{ week, teamId: String(entry.rosterId), ...entry.lineup }] : [],
+      ),
+    );
+
+  const rosterLineups: RosterLineup[] = rosters.map((roster) => {
+    const starters = roster.starters ?? [];
+    const unavailable = new Set([...starters, ...(roster.reserve ?? []), ...(roster.taxi ?? [])]);
+    return {
+      teamId: String(roster.roster_id),
+      starters,
+      bench: (roster.players ?? []).filter((id) => !unavailable.has(id)),
+      reserve: roster.reserve ?? [],
+      taxi: roster.taxi ?? [],
+    };
+  });
+
   const playoffTeams = settings.playoff_teams;
   const divisions = Array.from({ length: divisionCount > 1 ? divisionCount : 0 }, (_, i) => ({
     id: String(i + 1),
@@ -124,6 +181,9 @@ export function adaptSleeper(raw: SleeperRaw): League {
     teams,
     games,
     postseasonGames,
+    rosterPositions: league.roster_positions ?? [],
+    lineups,
+    rosters: rosterLineups,
     complete: league.status === 'complete',
     firstWeek,
     lastRegularWeek,
@@ -136,10 +196,6 @@ export function adaptSleeper(raw: SleeperRaw): League {
     headToHead: HeadToHeadRule.None,
     medianGame: settings.league_average_match === 1,
     divisions,
-    liveWeek:
-      liveWeekNumber <= lastRegularWeek &&
-      Object.values(liveScores).some((s) => s.homePoints > 0 || s.awayPoints > 0)
-        ? { week: liveWeekNumber, scores: liveScores }
-        : null,
+    liveWeek,
   };
 }

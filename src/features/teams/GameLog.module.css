@@ -41,6 +41,15 @@
   text-align: right;
 }
 
+.weekLink {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.weekLink:hover {
+  text-decoration: underline;
+}
+
 .win {
   color: var(--bye);
   font-weight: 600;

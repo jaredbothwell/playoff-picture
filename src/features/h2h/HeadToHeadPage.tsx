@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { headToHead } from '../../analytics/headToHead';
 import { standings } from '../../analytics/standings';
 import { useSeason } from '../../shell/useSeason';
+import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
@@ -18,6 +19,7 @@ export function HeadToHeadPage() {
   const { a, b, playoffs } = route.useSearch();
   const navigate = route.useNavigate();
   const wrapTeam = useTeamLink();
+  const matchupLink = useMatchupLink();
   const includePlayoffs = playoffs === true && league.postseasonGames.length > 0;
   const records = useMemo(() => headToHead(league, includePlayoffs), [league, includePlayoffs]);
   const order = useMemo(() => standings(league).map((r) => r.teamId), [league]);
@@ -66,6 +68,7 @@ export function HeadToHeadPage() {
             records={records}
             teams={teams}
             wrapTeam={wrapTeam}
+            matchupLink={matchupLink}
           />
         ) : (
           <p className={`${text.muted} ${styles.prompt}`}>

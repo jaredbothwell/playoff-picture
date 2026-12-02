@@ -9,6 +9,7 @@ interface Props {
   readonly layout?: TeamCellLayout;
   readonly mine?: boolean;
   readonly hideAvatarOnPhone?: boolean;
+  readonly mirror?: boolean;
   readonly asButton?: boolean;
   readonly onClick?: () => void;
 }
@@ -29,10 +30,11 @@ export function TeamCell({
   layout = TeamCellLayout.Truncate,
   mine = false,
   hideAvatarOnPhone = false,
+  mirror = false,
   asButton = false,
   onClick,
 }: Props) {
-  const className = `${styles.cell} ${layoutClass[layout]}`;
+  const className = `${styles.cell} ${layoutClass[layout]}${mirror ? ` ${styles.mirror}` : ''}`;
   const content = (
     <>
       <span className={hideAvatarOnPhone ? styles.phoneHidden : styles.avatar}>

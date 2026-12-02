@@ -7,8 +7,10 @@ export default {
     observability: {
       enabled: true,
     },
+    entrypoint: './src/worker/index.ts',
     assets: {
       notFoundHandling: 'single-page-application',
+      runWorkerFirst: ['/api/*'],
     },
   },
 } satisfies CloudflareConfig;

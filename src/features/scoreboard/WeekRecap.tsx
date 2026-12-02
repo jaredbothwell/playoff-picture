@@ -73,7 +73,7 @@ export function WeekRanking({ recap, teams, myTeamId, medianGame, wrapTeam = noW
         <thead>
           <tr>
             <th className={styles.num}>#</th>
-            <th>Team</th>
+            <th className={styles.teamCol}>Team</th>
             <th className={styles.num}>Points</th>
             <th className={styles.num}>Beat</th>
             {medianGame && median !== null && <th className={styles.num}>Median</th>}
@@ -83,7 +83,7 @@ export function WeekRanking({ recap, teams, myTeamId, medianGame, wrapTeam = noW
           {scores.map((s) => (
             <tr key={s.teamId} className={s.teamId === myTeamId ? styles.mine : undefined}>
               <td className={`${styles.num} ${text.muted}`}>{s.rank}</td>
-              <td>
+              <td className={styles.teamCol}>
                 {wrapTeam(
                   s.teamId,
                   <TeamCell team={teams.get(s.teamId)} mine={s.teamId === myTeamId} />,

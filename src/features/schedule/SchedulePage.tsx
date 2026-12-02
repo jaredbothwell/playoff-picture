@@ -6,6 +6,7 @@ import { useSeason } from '../../shell/useSeason';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
 import { Segmented } from '../../ui/Segmented';
+import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { AllPlayWeeks, ScheduleStrength } from './ScheduleStrength';
 import { SeasonMatrix } from './SeasonMatrix';
@@ -21,6 +22,7 @@ const oddsModels: readonly { value: OddsModel; label: string }[] = [
 export function SchedulePage() {
   const { league, source, teams, myTeamId, focusTeamId, setFocus } = useSeason();
   const wrapTeam = useTeamLink();
+  const matchupLink = useMatchupLink();
   const [model, setModel] = useState<OddsModel>(OddsModel.Scoring);
   const rows = useMemo(
     () => scheduleStrength(league, model === OddsModel.CoinFlip),
@@ -46,6 +48,7 @@ export function SchedulePage() {
           myTeamId={myTeamId}
           currentWeek={currentWeek}
           wrapTeam={wrapTeam}
+          matchupLink={matchupLink}
         />
       </Section>
       <Section

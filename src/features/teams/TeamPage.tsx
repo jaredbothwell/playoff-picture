@@ -4,6 +4,7 @@ import { scheduleStrength } from '../../analytics/schedule';
 import { StreakKind, standings } from '../../analytics/standings';
 import { teamSeason } from '../../analytics/teamSeason';
 import { useSeason } from '../../shell/useSeason';
+import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
@@ -26,6 +27,7 @@ export function TeamPage() {
   const { leagueId, season, teamId } = route.useParams();
   const { league, teams, myTeamId } = useSeason();
   const wrapTeam = useTeamLink();
+  const matchupLink = useMatchupLink();
   const team = teams.get(teamId);
   const row = useMemo(() => standings(league).find((r) => r.teamId === teamId), [league, teamId]);
   const schedule = useMemo(
@@ -136,7 +138,13 @@ export function TeamPage() {
         )}
       </Section>
       <Section title="Game log">
-        <GameLog games={detail.games} weekly={detail.weekly} teams={teams} wrapTeam={wrapTeam} />
+        <GameLog
+          games={detail.games}
+          weekly={detail.weekly}
+          teams={teams}
+          wrapTeam={wrapTeam}
+          matchupLink={matchupLink}
+        />
       </Section>
     </Page>
   );

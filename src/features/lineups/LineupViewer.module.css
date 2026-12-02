@@ -1,0 +1,44 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.column + .column {
+  border-left: 1px solid var(--border);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px var(--gutter) 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.total {
+  font-variant-numeric: tabular-nums;
+}
+
+.benchHead {
+  padding: 12px var(--gutter) 6px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.empty {
+  padding: 28px var(--gutter);
+}
+
+@media (width <= 900px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .column + .column {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}

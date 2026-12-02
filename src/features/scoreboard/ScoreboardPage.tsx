@@ -4,6 +4,7 @@ import { weekRecap, weeksWithGames } from '../../analytics/scoreboard';
 import { withLiveWeek } from '../../domain/league';
 import { useSeason } from '../../shell/useSeason';
 import { MatchupCard, MatchupList } from '../../ui/MatchupCard';
+import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
@@ -18,6 +19,7 @@ export function ScoreboardPage() {
   const { week: requested } = route.useSearch();
   const navigate = route.useNavigate();
   const wrapTeam = useTeamLink();
+  const matchupLink = useMatchupLink();
 
   const games = useMemo(() => {
     const view = source.liveWeek ? withLiveWeek(source) : league;
@@ -57,6 +59,7 @@ export function ScoreboardPage() {
                 teams={teams}
                 myTeamId={myTeamId}
                 wrapTeam={wrapTeam}
+                matchupLink={matchupLink}
               />
             ))}
           </MatchupList>

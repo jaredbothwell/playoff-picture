@@ -1,6 +1,9 @@
 import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
+import { loadPlayers } from './data/players';
 import { loadLeague, loadSeasons } from './data/seasons';
 import { liveScoresByDefault } from './domain/league';
+import { MatchupPage } from './features/matchups/MatchupPage';
+import { LineupsPage } from './features/lineups/LineupsPage';
 import { HeadToHeadPage } from './features/h2h/HeadToHeadPage';
 import { PowerPage } from './features/power/PowerPage';
 import { TeamPage } from './features/teams/TeamPage';
@@ -97,6 +100,21 @@ const h2hRoute = createRoute({
   component: HeadToHeadPage,
 });
 
+const lineupsRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'lineups',
+  validateSearch: (search) => scoreboardSearchSchema.parse(search),
+  loader: () => loadPlayers(),
+  component: LineupsPage,
+});
+
+const matchupRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'matchups/$gameId',
+  loader: () => loadPlayers(),
+  component: MatchupPage,
+});
+
 const powerRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: 'power',
@@ -147,6 +165,8 @@ const routeTree = rootRoute.addChildren([
       scoreboardRoute,
       powerRoute,
       h2hRoute,
+      lineupsRoute,
+      matchupRoute,
       teamsRoute.addChildren([teamsIndexRoute, teamRoute]),
       playoffsRoute,
       scheduleRoute,

@@ -1,0 +1,21 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+
+.back {
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+@media (width <= 900px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

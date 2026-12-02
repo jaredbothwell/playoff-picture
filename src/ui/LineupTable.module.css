@@ -1,0 +1,81 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  height: 46px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  height: 30px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--gutter);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--gutter);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right !important;
+}
+
+.slot {
+  width: 56px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.player {
+  max-width: 220px;
+}
+
+.out td {
+  background: var(--danger-bg);
+}
+
+.in td {
+  background: var(--bye-bg);
+}
+
+.empty {
+  color: var(--muted);
+}
+
+@media (width > 900px) {
+  .mirror {
+    direction: rtl;
+  }
+
+  .mirror th,
+  .mirror td {
+    direction: ltr;
+  }
+
+  .mirror .num {
+    text-align: left !important;
+  }
+
+  .mirror th,
+  .mirror .slot {
+    text-align: right;
+  }
+}

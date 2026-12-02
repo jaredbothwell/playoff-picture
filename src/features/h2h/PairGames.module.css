@@ -7,8 +7,13 @@
   border-bottom: 1px solid var(--border);
 }
 
+.side {
+  min-width: 0;
+}
+
 .side:last-child {
-  justify-self: end;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .score {
@@ -77,6 +82,15 @@
   font-weight: 600;
 }
 
+.view {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.view:hover {
+  text-decoration: underline;
+}
+
 .empty {
   padding: 28px var(--gutter);
 }
@@ -88,6 +102,6 @@
   }
 
   .side:last-child {
-    justify-self: start;
+    justify-content: flex-start;
   }
 }

@@ -1,0 +1,22 @@
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-3);
+  object-fit: cover;
+  object-position: top;
+}
+
+.logo {
+  border-radius: 0;
+  background: none;
+  object-fit: contain;
+  object-position: center;
+}
+
+.fallback {
+  display: inline-grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}

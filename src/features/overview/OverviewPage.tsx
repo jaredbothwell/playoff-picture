@@ -6,6 +6,7 @@ import { standings } from '../../analytics/standings';
 import { withLiveWeek } from '../../domain/league';
 import { useSeason } from '../../shell/useSeason';
 import { MatchupCard, MatchupList } from '../../ui/MatchupCard';
+import { useMatchupLink } from '../../shell/useMatchupLink';
 import { useTeamLink } from '../../shell/useTeamLink';
 import { Page } from '../../ui/Page';
 import { Section } from '../../ui/Section';
@@ -17,6 +18,7 @@ import { TeamSnapshot } from './TeamSnapshot';
 export function OverviewPage() {
   const { league, source, teams, myTeamId } = useSeason();
   const wrapTeam = useTeamLink();
+  const matchupLink = useMatchupLink();
   const rows = useMemo(() => standings(league), [league]);
   const schedule = useMemo(
     () => new Map(scheduleStrength(league, false).map((s) => [s.teamId, s])),
@@ -67,6 +69,7 @@ export function OverviewPage() {
                 teams={teams}
                 myTeamId={myTeamId}
                 wrapTeam={wrapTeam}
+                matchupLink={matchupLink}
               />
             ))}
           </MatchupList>
