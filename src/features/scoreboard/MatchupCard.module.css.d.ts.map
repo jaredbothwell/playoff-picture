@@ -1,0 +1,1 @@
+{"version":3,"sources":["./MatchupCard.module.css"],"names":["card","mine","row","won","score","pending","foot"],"mappings":"AAAA;AAAA,E,aAAAA,M,WAAA;AAAA,E,aASAC,M,WATA;AAAA,E,aAaAC,K,WAbA;AAAA,E,aAsBAC,K,WAtBA;AAAA,E,aA2BAC,O,WA3BA;AAAA,E,aAgCAC,S,WAhCA;AAAA,E,aAoCAC,M,WApCA;AAAA;AAAA","file":"MatchupCard.module.css.d.ts","sourceRoot":""}

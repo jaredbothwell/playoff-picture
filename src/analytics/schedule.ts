@@ -123,15 +123,3 @@ export function scheduleStrength(league: League, coinFlip: boolean): TeamSchedul
     };
   });
 }
-
-const winShare = (r: WinLoss) => {
-  const games = r.wins + r.losses + r.ties;
-  return games > 0 ? (r.wins + r.ties / 2) / games : 0;
-};
-
-export function standingsOrder(rows: readonly TeamSchedule[]): string[] {
-  return rows
-    .slice()
-    .sort((a, b) => winShare(b.record) - winShare(a.record) || b.pointsFor - a.pointsFor)
-    .map((r) => r.teamId);
-}

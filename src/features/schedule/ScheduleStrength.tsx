@@ -3,6 +3,7 @@ import type { Team } from '../../domain/league';
 import type { TeamSchedule, WinLoss } from '../../analytics/schedule';
 import { ordinal } from '../../ui/format';
 import { TeamCell } from '../../ui/TeamCell';
+import { noWrap, type WrapTeam } from '../../ui/wrapTeam';
 import text from '../../ui/text.module.css';
 import styles from './ScheduleStrength.module.css';
 
@@ -12,6 +13,7 @@ interface TableProps {
   readonly order: readonly string[];
   readonly focusTeamId: string | null;
   readonly onFocus: (teamId: string) => void;
+  readonly wrapTeam?: WrapTeam;
 }
 
 const SortKey = {
@@ -87,7 +89,14 @@ function SortHeader({
   );
 }
 
-export function ScheduleStrength({ rows, teams, order, focusTeamId, onFocus }: TableProps) {
+export function ScheduleStrength({
+  rows,
+  teams,
+  order,
+  focusTeamId,
+  onFocus,
+  wrapTeam = noWrap,
+}: TableProps) {
   const [sortKey, setSortKey] = useState<SortKey>(SortKey.Standings);
   const rank = new Map(order.map((id, i) => [id, i]));
   const sorted = rows
@@ -154,9 +163,7 @@ export function ScheduleStrength({ rows, teams, order, focusTeamId, onFocus }: T
               className={row.teamId === focusTeamId ? styles.focused : undefined}
               onClick={() => onFocus(row.teamId)}
             >
-              <td>
-                <TeamCell team={teams.get(row.teamId)} />
-              </td>
+              <td>{wrapTeam(row.teamId, <TeamCell team={teams.get(row.teamId)} />)}</td>
               <td className={styles.num}>{recordText(row.record)}</td>
               <td
                 className={styles.num}
@@ -201,6 +208,7 @@ export function AllPlayWeeks({
   order,
   focusTeamId,
   onFocus,
+  wrapTeam = noWrap,
 }: TableProps & { readonly teamCount: number }) {
   const byId = new Map(rows.map((r) => [r.teamId, r]));
   const weeks = [...new Set(rows.flatMap((r) => r.weeks.map((w) => w.week)))].sort((a, b) => a - b);
@@ -233,9 +241,7 @@ export function AllPlayWeeks({
                 className={teamId === focusTeamId ? styles.focused : undefined}
                 onClick={() => onFocus(teamId)}
               >
-                <td>
-                  <TeamCell team={teams.get(teamId)} />
-                </td>
+                <td>{wrapTeam(teamId, <TeamCell team={teams.get(teamId)} />)}</td>
                 {weeks.map((week) => {
                   const w = byWeek.get(week);
                   if (!w) return <td key={week} className={`${styles.num} ${styles.muted}`} />;

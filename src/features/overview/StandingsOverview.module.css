@@ -1,0 +1,68 @@
+.wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  height: 44px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  height: 36px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--gutter);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--gutter);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .num {
+  text-align: right;
+}
+
+.table tr.cutoff td {
+  border-bottom: 1px dashed var(--bye);
+}
+
+.mine td {
+  background: var(--accent-soft);
+}
+
+.good {
+  color: var(--bye);
+}
+
+.bad {
+  color: var(--danger);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@media (width <= 640px) {
+  .hideOnPhone {
+    display: none;
+  }
+}

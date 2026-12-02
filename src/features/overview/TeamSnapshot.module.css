@@ -1,0 +1,9 @@
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 14px var(--gutter);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}

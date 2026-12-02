@@ -1,3 +1,4 @@
+import { medianWinners } from '../../../analytics/median';
 import { HeadToHeadRule, type League } from '../../../domain/league';
 import type { Scenario, SolverSettings } from '../scenario';
 import { bestSeed, TeamPath, worstSeed } from './bounds';
@@ -8,7 +9,6 @@ import {
   compile,
   defaultCompileOptions,
   HOME,
-  medianWinners,
   NO_LOCK,
   resultCode,
   type Problem,

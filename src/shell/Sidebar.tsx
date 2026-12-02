@@ -38,10 +38,18 @@ function SeasonNav({ onNavigate }: NavProps) {
   const season = useSeason();
   const params = { leagueId: season.leagueId, season: season.season };
   const items: readonly {
-    readonly to: '/$leagueId/$season/playoffs' | '/$leagueId/$season/schedule';
+    readonly to:
+      | '/$leagueId/$season/overview'
+      | '/$leagueId/$season/scoreboard'
+      | '/$leagueId/$season/teams'
+      | '/$leagueId/$season/playoffs'
+      | '/$leagueId/$season/schedule';
     readonly label: string;
     readonly icon: IconName;
   }[] = [
+    { to: '/$leagueId/$season/overview', label: 'Overview', icon: 'overview' },
+    { to: '/$leagueId/$season/scoreboard', label: 'Scoreboard', icon: 'scoreboard' },
+    { to: '/$leagueId/$season/teams', label: 'Teams', icon: 'teams' },
     { to: '/$leagueId/$season/playoffs', label: 'Playoffs', icon: 'playoffs' },
     { to: '/$leagueId/$season/schedule', label: 'Schedule', icon: 'schedule' },
   ];

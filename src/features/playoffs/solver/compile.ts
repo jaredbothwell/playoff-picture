@@ -8,6 +8,7 @@ import {
   type Scenario,
   type SolverSettings,
 } from '../scenario';
+import { medianWinners } from '../../../analytics/median';
 import { buildScoreModels, winProbability, type ScoreModel } from '../../../analytics/scoring';
 
 export const HOME = 0;
@@ -163,11 +164,6 @@ function outcomeProbs(
 
 export function resultCode(homePoints: number, awayPoints: number): number {
   return homePoints > awayPoints ? HOME : homePoints < awayPoints ? AWAY : TIE;
-}
-
-export function medianWinners<T>(scores: readonly { team: T; points: number }[]): T[] {
-  const sorted = scores.slice().sort((a, b) => b.points - a.points);
-  return sorted.slice(0, Math.floor(sorted.length / 2)).map((s) => s.team);
 }
 
 function binomial(n: number, k: number): number {

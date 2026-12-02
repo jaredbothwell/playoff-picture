@@ -1,7 +1,11 @@
 import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { loadLeague, loadSeasons } from './data/seasons';
 import { liveScoresByDefault } from './domain/league';
+import { TeamPage } from './features/teams/TeamPage';
+import { TeamsPage } from './features/teams/TeamsPage';
+import { OverviewPage } from './features/overview/OverviewPage';
 import { PlayoffsPage } from './features/playoffs/PlayoffsPage';
+import { ScoreboardPage } from './features/scoreboard/ScoreboardPage';
 import { SchedulePage } from './features/schedule/SchedulePage';
 import { RootLayout, WelcomePage } from './shell/RootLayout';
 import { Failed, Pending } from './shell/RouteStates';
@@ -72,8 +76,28 @@ const seasonIndexRoute = createRoute({
   getParentRoute: () => seasonRoute,
   path: '/',
   beforeLoad: ({ params }) => {
-    throw redirect({ to: '/$leagueId/$season/playoffs', params, search: (prev) => prev });
+    throw redirect({ to: '/$leagueId/$season/overview', params, search: (prev) => prev });
   },
+});
+
+const overviewRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'overview',
+  component: OverviewPage,
+});
+
+const teamsRoute = createRoute({ getParentRoute: () => seasonRoute, path: 'teams' });
+
+const teamsIndexRoute = createRoute({
+  getParentRoute: () => teamsRoute,
+  path: '/',
+  component: TeamsPage,
+});
+
+const teamRoute = createRoute({
+  getParentRoute: () => teamsRoute,
+  path: '$teamId',
+  component: TeamPage,
 });
 
 const playoffsRoute = createRoute({
@@ -88,11 +112,28 @@ const scheduleRoute = createRoute({
   component: SchedulePage,
 });
 
+const scoreboardRoute = createRoute({
+  getParentRoute: () => seasonRoute,
+  path: 'scoreboard',
+  validateSearch: (search: Record<string, unknown>): { week?: number } => {
+    const week = Number(search['week']);
+    return Number.isInteger(week) && week > 0 ? { week } : {};
+  },
+  component: ScoreboardPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   leagueRoute.addChildren([
     leagueIndexRoute,
-    seasonRoute.addChildren([seasonIndexRoute, playoffsRoute, scheduleRoute]),
+    seasonRoute.addChildren([
+      seasonIndexRoute,
+      overviewRoute,
+      scoreboardRoute,
+      teamsRoute.addChildren([teamsIndexRoute, teamRoute]),
+      playoffsRoute,
+      scheduleRoute,
+    ]),
   ]),
 ]);
 
