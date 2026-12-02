@@ -33,6 +33,18 @@ export function seasonTotals(league: League): Map<string, SeasonTotals> {
   return totals;
 }
 
+export function weeklyScores(league: League): Map<number, Map<string, number>> {
+  const weeks = new Map<number, Map<string, number>>();
+  for (const lineup of league.lineups) {
+    const scores = weeks.get(lineup.week) ?? new Map<string, number>();
+    for (const p of [...lineup.starters, ...lineup.bench]) {
+      if (p.points !== 0) scores.set(p.playerId, (scores.get(p.playerId) ?? 0) + p.points);
+    }
+    weeks.set(lineup.week, scores);
+  }
+  return weeks;
+}
+
 export function playerStats(
   league: League,
   players: PlayerDirectory,

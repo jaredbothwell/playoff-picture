@@ -182,7 +182,8 @@ const draftRoute = createRoute({
     const parent = await parentMatchPromise;
     const source = parent.loaderData?.source;
     if (!source) throw new Error('League is not loaded');
-    return { data: await loadDraftData(source) };
+    const [data, players] = await Promise.all([loadDraftData(source), loadPlayers()]);
+    return { data, players };
   },
   component: DraftPage,
 });

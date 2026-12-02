@@ -25,7 +25,7 @@ const statusLabel = {
 } as const;
 
 export function DraftPage() {
-  const { data } = route.useLoaderData();
+  const { data, players } = route.useLoaderData();
   const { league, teams, myTeamId } = useSeason();
   const wrapTeam = useTeamLink();
   const [view, setView] = useState<DraftView>(DraftView.Board);
@@ -33,7 +33,10 @@ export function DraftPage() {
   const [capitalSeason, setCapitalSeason] = useState<string | null>(null);
 
   const draft = data.drafts.find((d) => d.id === chosen) ?? data.drafts[0];
-  const analysis = useMemo(() => (draft ? analyzeDraft(draft, league) : null), [draft, league]);
+  const analysis = useMemo(
+    () => (draft ? analyzeDraft(draft, league, players) : null),
+    [draft, league, players],
+  );
   const trades = useMemo(
     () => [...(draft?.trades ?? []), ...data.futurePicks],
     [draft, data.futurePicks],

@@ -87,6 +87,7 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
             <th className={styles.num}>Points</th>
             {analysis.ready && (
               <>
+                <th className={styles.num}>Over repl.</th>
                 <th className={styles.num}>Finish</th>
                 <th className={styles.num}>Value</th>
                 <th />
@@ -131,6 +132,11 @@ export function DraftPicks({ draft, analysis, teams, myTeamId, wrapTeam }: Props
                 <td className={styles.num}>{graded ? graded.points.toFixed(1) : '–'}</td>
                 {analysis.ready && (
                   <>
+                    <td className={styles.num}>
+                      {graded && graded.verdict !== PickVerdict.Keeper
+                        ? graded.vorp.toFixed(1)
+                        : '–'}
+                    </td>
                     <td className={styles.num}>{graded?.finish ?? '–'}</td>
                     <td
                       className={`${styles.num} ${

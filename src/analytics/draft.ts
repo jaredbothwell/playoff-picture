@@ -2,7 +2,9 @@ import type { Draft, DraftPick, PickTrade } from '../domain/draft';
 import { DraftStatus, DraftType } from '../domain/draft';
 import type { League } from '../domain/league';
 import { FLEX_SLOTS, startingSlots } from './lineups';
-import { seasonTotals } from './playerStats';
+import type { PlayerDirectory } from '../domain/player';
+import { positionLabel } from '../ui/playerLabel';
+import { seasonTotals, weeklyScores } from './playerStats';
 
 export const PickVerdict = {
   Steal: 'steal',
@@ -27,6 +29,7 @@ export interface TeamDraftGrade {
   readonly teamId: string;
   readonly picks: readonly GradedPick[];
   readonly points: number;
+  readonly vorp: number;
   readonly value: number;
   readonly z: number;
   readonly grade: string;
@@ -73,24 +76,34 @@ export function startersPerPosition(rosterPositions: readonly string[]): Map<str
   return result;
 }
 
-export function replacementLevels(
-  totals: ReadonlyMap<string, { readonly total: number }>,
-  positions: ReadonlyMap<string, string>,
+export function valueOverReplacement(
+  weeks: ReadonlyMap<number, ReadonlyMap<string, number>>,
+  positionOf: (playerId: string) => string,
   starters: ReadonlyMap<string, number>,
   teamCount: number,
 ): Map<string, number> {
-  const byPosition = new Map<string, number[]>();
-  for (const [id, t] of totals) {
-    const position = positions.get(id);
-    if (position) byPosition.set(position, [...(byPosition.get(position) ?? []), t.total]);
+  const result = new Map<string, number>();
+  for (const scores of weeks.values()) {
+    const pools = new Map<string, number[]>();
+    for (const [id, points] of scores) {
+      const position = positionOf(id);
+      pools.set(position, [...(pools.get(position) ?? []), points]);
+    }
+    const baseline = new Map<string, number>();
+    for (const [position, points] of pools) {
+      const slots = starters.get(position);
+      const rank = Math.max(1, Math.round(teamCount * (slots ?? 0)));
+      baseline.set(
+        position,
+        slots === undefined ? 0 : (points.sort((a, b) => b - a)[rank - 1] ?? 0),
+      );
+    }
+    for (const [id, points] of scores) {
+      const above = points - (baseline.get(positionOf(id)) ?? 0);
+      if (above > 0) result.set(id, (result.get(id) ?? 0) + above);
+    }
   }
-  const levels = new Map<string, number>();
-  for (const [position, points] of byPosition) {
-    const rank = Math.max(1, Math.round(teamCount * (starters.get(position) ?? 0)));
-    const sorted = points.sort((a, b) => b - a);
-    levels.set(position, starters.has(position) ? (sorted[rank - 1] ?? 0) : 0);
-  }
-  return levels;
+  return result;
 }
 
 export function nonIncreasingFit(values: readonly number[]): number[] {
@@ -113,30 +126,34 @@ const deviation = (xs: readonly number[]) => {
   return Math.sqrt(mean(xs.map((x) => (x - m) ** 2)));
 };
 
-export function analyzeDraft(draft: Draft, league: League): DraftAnalysis {
+export function analyzeDraft(
+  draft: Draft,
+  league: League,
+  players: PlayerDirectory | null = null,
+): DraftAnalysis {
   const weeksPlayed = Math.max(0, league.lastFinalWeek - league.firstWeek + 1);
   const ready = draft.status === DraftStatus.Complete && weeksPlayed >= MIN_WEEKS;
   const totals = seasonTotals(league);
-  const positions = new Map(draft.picks.map((p) => [p.playerId, p.position]));
-  const levels = replacementLevels(
-    totals,
-    positions,
+  const drafted = new Map(draft.picks.map((p) => [p.playerId, p.position]));
+  const directory = players ?? new Map();
+  const vor = valueOverReplacement(
+    weeklyScores(league),
+    (id) => drafted.get(id) ?? positionLabel(id, directory),
     startersPerPosition(league.rosterPositions),
     draft.teamCount,
   );
 
   const graded = draft.picks.map((pick) => {
     const t = totals.get(pick.playerId);
-    const points = t?.total ?? 0;
-    const vorp = pick.keeper ? 0 : points - (levels.get(pick.position) ?? 0);
-    return { pick, games: t?.games ?? 0, points, vorp };
+    const vorp = pick.keeper ? 0 : (vor.get(pick.playerId) ?? 0);
+    return { pick, games: t?.games ?? 0, points: t?.total ?? 0, vorp };
   });
   const open = graded.filter((g) => !g.pick.keeper);
   const fit = nonIncreasingFit(open.map((g) => g.vorp));
   const finish = new Map(
     open
       .slice()
-      .sort((a, b) => b.vorp - a.vorp)
+      .sort((a, b) => b.vorp - a.vorp || b.points - a.points)
       .map((g, i) => [g.pick.pickNo, i + 1]),
   );
   const expected = new Map(open.map((g, i) => [g.pick.pickNo, fit[i] ?? 0]));
@@ -171,6 +188,7 @@ export function analyzeDraft(draft: Draft, league: League): DraftAnalysis {
       teamId,
       picks: own,
       points: own.reduce((a, g) => a + g.points, 0),
+      vorp: counted.reduce((a, g) => a + g.vorp, 0),
       value: counted.reduce((a, g) => a + g.value, 0),
       best: byValue[0] ?? null,
       worst: byValue.at(-1) ?? null,

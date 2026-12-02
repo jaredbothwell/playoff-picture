@@ -10,7 +10,7 @@ import {
   nonIncreasingFit,
   overallPick,
   PickVerdict,
-  replacementLevels,
+  valueOverReplacement,
   startersPerPosition,
 } from './draft';
 
@@ -61,11 +61,16 @@ describe('helpers', () => {
     expect(starters.get('TE')).toBeCloseTo(1 / 3);
   });
 
-  it('sets replacement level at the last starter for each position', () => {
-    const totals = new Map([100, 80, 60, 40].map((total, i) => [`p${i}`, { total }]));
-    const positions = new Map([...totals.keys()].map((id) => [id, 'RB']));
-    const levels = replacementLevels(totals, positions, new Map([['RB', 1]]), 2);
-    expect(levels.get('RB')).toBe(80);
+  it('credits only the weekly points above the last starter at each position', () => {
+    const week = (scores: Record<string, number>) => new Map(Object.entries(scores));
+    const weeks = new Map([
+      [1, week({ a: 30, b: 20, c: 10, d: 4 })],
+      [2, week({ a: 5, b: 20, c: 25 })],
+    ]);
+    const vor = valueOverReplacement(weeks, () => 'RB', new Map([['RB', 1]]), 2);
+    expect(vor.get('a')).toBe(10);
+    expect(vor.get('b')).toBeUndefined();
+    expect(vor.get('c')).toBe(5);
   });
 });
 

@@ -140,8 +140,8 @@ export function DraftGrades({ draft, analysis, teams, myTeamId, wrapTeam, comple
                   <span className={t.value >= 0 ? styles.up : styles.down}>{signed(t.value)}</span>
                 </div>
                 <div>
-                  <span className={styles.label}>Points from picks</span>
-                  <span>{t.points.toFixed(0)}</span>
+                  <span className={styles.label}>Points over replacement</span>
+                  <span>{t.vorp.toFixed(0)}</span>
                 </div>
               </div>
               <div className={styles.mix} aria-hidden>
